@@ -1,0 +1,19 @@
+{
+  "id": "DEC-008",
+  "kind": "question",
+  "status": "withdrawn",
+  "title": "Carrier's test environment",
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "context: Carrier",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "question": "Does the carrier offer a test environment for waybill requests?",
+  "withdrawn_on": "2026-12-03",
+  "withdrawn_reason": "Found in the carrier's public developer guide; no need to ask."
+}

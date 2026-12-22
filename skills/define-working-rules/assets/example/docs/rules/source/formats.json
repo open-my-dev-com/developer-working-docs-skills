@@ -1,0 +1,34 @@
+{
+  "branch": {
+    "shape": "<type>/<issue number>-<short-name>",
+    "pattern": "^(feature|fix|docs)/[0-9]+-[a-z0-9]+(-[a-z0-9]+)*$",
+    "examples": [
+      "feature/123-cancel-order",
+      "fix/131-refund-amount"
+    ],
+    "counter_examples": [
+      "Feature/123",
+      "cancel-order"
+    ],
+    "note": "`type` is feature, fix or docs."
+  },
+  "commit": {
+    "shape": "<what changed> (#<issue number>)",
+    "pattern": "^\\S.{0,71} \\(#[0-9]+\\)$",
+    "examples": [
+      "Refuse cancelling a shipped order (#123)"
+    ],
+    "counter_examples": [
+      "fixed stuff",
+      "(#123)"
+    ],
+    "note": "The issue number goes at the end. A line that starts with `#` is a comment to git and is dropped when the message is written in an editor."
+  },
+  "issue_reference": {
+    "shape": "#<issue number>",
+    "pattern": "#[0-9]+",
+    "examples": [
+      "#123"
+    ]
+  }
+}

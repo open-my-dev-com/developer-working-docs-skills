@@ -1,0 +1,136 @@
+{
+  "environments": [
+    {
+      "key": "dev",
+      "name": "Development",
+      "purpose": "Developers try their changes.",
+      "nodes": [
+        {
+          "key": "vpc",
+          "kind": "network",
+          "name": "VPC",
+          "children": [
+            {
+              "key": "alb",
+              "kind": "load_balancer",
+              "name": "Load balancer",
+              "service": "Application Load Balancer"
+            },
+            {
+              "key": "app",
+              "kind": "service",
+              "name": "Shop API",
+              "service": "Amazon ECS on Fargate",
+              "runs": [
+                "api"
+              ]
+            },
+            {
+              "key": "db",
+              "kind": "database",
+              "name": "Shop database",
+              "service": "Amazon RDS for PostgreSQL",
+              "runs": [
+                "db"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "files",
+          "kind": "storage",
+          "name": "Product images",
+          "service": "Amazon S3"
+        }
+      ]
+    },
+    {
+      "key": "stg",
+      "name": "Staging",
+      "purpose": "Acceptance tests and release rehearsal.",
+      "nodes": [
+        {
+          "key": "vpc",
+          "kind": "network",
+          "name": "VPC",
+          "children": [
+            {
+              "key": "alb",
+              "kind": "load_balancer",
+              "name": "Load balancer",
+              "service": "Application Load Balancer"
+            },
+            {
+              "key": "app",
+              "kind": "service",
+              "name": "Shop API",
+              "service": "Amazon ECS on Fargate",
+              "runs": [
+                "api"
+              ]
+            },
+            {
+              "key": "db",
+              "kind": "database",
+              "name": "Shop database",
+              "service": "Amazon RDS for PostgreSQL",
+              "runs": [
+                "db"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "files",
+          "kind": "storage",
+          "name": "Product images",
+          "service": "Amazon S3"
+        }
+      ]
+    },
+    {
+      "key": "prod",
+      "name": "Production",
+      "purpose": "What members and staff use.",
+      "nodes": [
+        {
+          "key": "vpc",
+          "kind": "network",
+          "name": "VPC",
+          "children": [
+            {
+              "key": "alb",
+              "kind": "load_balancer",
+              "name": "Load balancer",
+              "service": "Application Load Balancer"
+            },
+            {
+              "key": "app",
+              "kind": "service",
+              "name": "Shop API",
+              "service": "Amazon ECS on Fargate",
+              "runs": [
+                "api"
+              ]
+            },
+            {
+              "key": "db",
+              "kind": "database",
+              "name": "Shop database",
+              "service": "Amazon RDS for PostgreSQL",
+              "runs": [
+                "db"
+              ]
+            }
+          ]
+        },
+        {
+          "key": "files",
+          "kind": "storage",
+          "name": "Product images",
+          "service": "Amazon S3"
+        }
+      ]
+    }
+  ]
+}

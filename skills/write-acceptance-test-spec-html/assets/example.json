@@ -1,0 +1,155 @@
+{
+  "lang": "en",
+  "code": "UAT-ORD",
+  "title": "Order handling",
+  "date": "2026-12-11",
+  "author": "Example Author",
+  "updated": "",
+  "updated_by": "",
+  "history": [
+    {
+      "date": "2026-12-11",
+      "author": "Example Author",
+      "changes": [
+        "Initial version"
+      ]
+    }
+  ],
+  "summary": "The customer's order clerks and warehouse workers judge whether order handling does what was agreed in the requirements for this area.",
+  "scope": [
+    "The requirements of the area Order handling.",
+    "Run by the people who will use the system, in the way they do their work.",
+    "Not included: the other requirement areas, each of which has its own acceptance specification."
+  ],
+  "environment": [
+    "Acceptance environment with a copy of the customer's product and customer master data.",
+    "Accounts of the people taking part, with the roles they will have in production."
+  ],
+  "entry_criteria": [
+    "The system test `ST-ORD` reached its exit criteria.",
+    "The people taking part were shown the screens once."
+  ],
+  "exit_criteria": [
+    "Every acceptance criterion of the area is covered by a case with a result.",
+    "The person named by the customer recorded the verdict for the area."
+  ],
+  "signoff": {
+    "verdict": "",
+    "by": "",
+    "on": "",
+    "conditions": []
+  },
+  "scenarios": [
+    {
+      "title": "Taking an order by telephone",
+      "description": "A clerk takes an order while the customer is on the line and can tell the customer at once whether the goods are available.",
+      "preconditions": [
+        "You are logged in with your own account",
+        "Product `P-100` has 5 pieces in stock"
+      ],
+      "cases": [
+        {
+          "code": "UAT-ORD-01",
+          "title": "An order for goods in stock",
+          "purpose": "The everyday case: the order is saved and the stock goes down.",
+          "covers": [
+            {
+              "requirement": "REQ-ORD-001",
+              "criteria": [
+                1,
+                2
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "action": "Open [Orders] > [New order] and enter an order of customer `C-0001` for 2 pieces of `P-100`, then click [Save].",
+              "checks": [
+                {
+                  "expected": "The order is saved and shows the status `Received`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                },
+                {
+                  "expected": "The stock of `P-100` is now 3 pieces.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "code": "UAT-ORD-02",
+          "title": "An order for more than is in stock",
+          "purpose": "The clerk sees at once that the goods are not enough and the order is not saved.",
+          "covers": [
+            {
+              "requirement": "REQ-ORD-001",
+              "criteria": [
+                3
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "action": "Enter an order of customer `C-0001` for 9 pieces of `P-100`, then click [Save].",
+              "checks": [
+                {
+                  "expected": "A message says that only 5 pieces are in stock, and the order is not in the order list.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Shipping an order",
+      "description": "The warehouse ships what was ordered and the customer is told.",
+      "preconditions": [
+        "You are logged in with your own account",
+        "The order from the first case is in the picking list"
+      ],
+      "cases": [
+        {
+          "code": "UAT-ORD-03",
+          "title": "Picking and shipping",
+          "purpose": "The order leaves the warehouse and the customer receives the notice.",
+          "covers": [
+            {
+              "requirement": "REQ-ORD-002",
+              "criteria": [
+                1
+              ]
+            }
+          ],
+          "steps": [
+            {
+              "action": "Mark the order as picked in the picking list, then ship it on the shipment page.",
+              "checks": [
+                {
+                  "expected": "The order shows the status `Shipped`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                },
+                {
+                  "expected": "The customer's mailbox holds the shipment notice with the order number.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

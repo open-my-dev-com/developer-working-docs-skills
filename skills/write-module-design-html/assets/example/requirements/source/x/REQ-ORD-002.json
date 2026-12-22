@@ -1,0 +1,7 @@
+{
+ "id": "REQ-ORD-002",
+ "title": "Order cancellation",
+ "statement": "A buyer can cancel a paid order when it is within 1 hour of the payment time and picking has not started. When the order is cancelled, the full paid amount is refunded.",
+ "status": "agreed",
+ "category": "functional"
+}

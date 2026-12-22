@@ -1,0 +1,144 @@
+{
+  "type": "aws_security_group",
+  "name": "aws_security_group",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/security_group.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "description",
+      "required": false,
+      "default": "Managed by Terraform",
+      "security": true
+    },
+    {
+      "key": "egress",
+      "required": false,
+      "fields": [
+        {
+          "key": "from_port",
+          "required": true
+        },
+        {
+          "key": "to_port",
+          "required": true
+        },
+        {
+          "key": "cidr_blocks",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "description",
+          "required": false
+        },
+        {
+          "key": "ipv6_cidr_blocks",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "prefix_list_ids",
+          "required": false
+        },
+        {
+          "key": "protocol",
+          "required": true
+        },
+        {
+          "key": "security_groups",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "self",
+          "required": false,
+          "security": true
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "ingress",
+      "required": false,
+      "fields": [
+        {
+          "key": "from_port",
+          "required": true
+        },
+        {
+          "key": "to_port",
+          "required": true
+        },
+        {
+          "key": "protocol",
+          "required": true
+        },
+        {
+          "key": "cidr_blocks",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "description",
+          "required": false
+        },
+        {
+          "key": "ipv6_cidr_blocks",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "prefix_list_ids",
+          "required": false
+        },
+        {
+          "key": "security_groups",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "self",
+          "required": false,
+          "security": true
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "name_prefix",
+      "required": false
+    },
+    {
+      "key": "name",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "revoke_rules_on_delete",
+      "required": false
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "vpc_id",
+      "required": false,
+      "default": "the region's default VPC",
+      "security": true
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

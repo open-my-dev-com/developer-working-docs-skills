@@ -1,0 +1,65 @@
+{
+  "roles": [
+    {
+      "key": "dev",
+      "name": "Developer",
+      "who": "The development team"
+    },
+    {
+      "key": "ops",
+      "name": "Operator",
+      "who": "Two named people of the development team, and the customer's IT team"
+    },
+    {
+      "key": "review",
+      "name": "Reviewer",
+      "who": "The customer's reviewers"
+    }
+  ],
+  "rules": [
+    {
+      "role": "dev",
+      "environments": [
+        "dev"
+      ],
+      "can": "Everything",
+      "how": "Single sign-on, permission set `shop-developer` of the account",
+      "basis": "Permission sets are made by the customer's cloud team with the account (customer's cloud standard, section 2)."
+    },
+    {
+      "role": "dev",
+      "environments": [
+        "stg",
+        "prod"
+      ],
+      "can": "Read logs and metrics",
+      "how": "Single sign-on, permission set `shop-readonly`",
+      "basis": "As above."
+    },
+    {
+      "role": "ops",
+      "environments": [
+        "dev",
+        "stg",
+        "prod"
+      ],
+      "can": "Run the code of this design, release, change settings",
+      "how": "Single sign-on, permission set `shop-operator`. How the database itself is reached is open.",
+      "approval": "Production: approved change request",
+      "requirements": [
+        "REQ-COM-009"
+      ],
+      "decisions": [
+        "DEC-068"
+      ]
+    },
+    {
+      "role": "review",
+      "environments": [
+        "stg"
+      ],
+      "can": "Use the application",
+      "how": "From the customer's office network only (rule of the load balancer's security group); no account in AWS"
+    }
+  ]
+}

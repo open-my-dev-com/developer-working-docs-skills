@@ -1,0 +1,105 @@
+{
+  "id": "S-04",
+  "kind": "failure",
+  "status": "draft",
+  "title": "The production database is lost or its data is damaged",
+  "severity": "1",
+  "resources": [
+    "db"
+  ],
+  "cause": "The instance cannot be brought back, or data was deleted or overwritten by mistake or by an attack.",
+  "impact": "The shop is down or shows wrong data until the restore is done; everything written after the chosen time is lost.",
+  "requirements": [
+    "REQ-COM-007"
+  ],
+  "by": "ops",
+  "escalate": "lead",
+  "noticed": [
+    {
+      "how": "S-03 does not end: the instance does not come back"
+    },
+    {
+      "how": "The customer reports missing or wrong orders"
+    }
+  ],
+  "restores": {
+    "resource": "db",
+    "from": "the automated backups, kept 35 days"
+  },
+  "objective": {
+    "decisions": [
+      "DEC-070"
+    ]
+  },
+  "decisions": [
+    "DEC-068"
+  ],
+  "confirm": [
+    {
+      "look": "The lead, with the customer's IT team: is the loss or the damage real, and from what time on?",
+      "pass": "Both agree, and a time in UTC is written in the record"
+    },
+    {
+      "look": "`aws rds describe-db-instances --db-instance-identifier shop-prod-db --query 'DBInstances[0].LatestRestorableTime'`",
+      "pass": "Later than the chosen time"
+    }
+  ],
+  "risk": "Everything written after the chosen time is lost for good. Never start without the lead's decision in the record. The damaged instance is kept, not deleted: it is evidence and the only copy of the newer data.",
+  "tools": "AWS CLI, psql, Terraform",
+  "permissions": "Permission set `shop-operator` in production; the way into the database is open (DEC-068)",
+  "steps": [
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": [
+        "`export AT=...` with the time of the record, like `2026-12-10T03:15:00Z`",
+        "`aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier shop-prod-db --target-db-instance-identifier shop-prod-db-restore --restore-time $AT --db-subnet-group-name shop-prod-db --vpc-security-group-ids $(terraform -chdir=infra/network output -raw sg_db_id) --multi-az --no-publicly-accessible --query 'DBInstance.DBInstanceStatus' --output text`"
+      ],
+      "look": "The text printed",
+      "pass": "`creating`"
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws rds wait db-instance-available --db-instance-identifier shop-prod-db-restore; echo $?`",
+      "look": "The number printed last",
+      "pass": "`0`",
+      "else": "Read `aws rds describe-events --source-identifier shop-prod-db-restore --source-type db-instance` and tell the lead."
+    },
+    {
+      "where": "`psql` session to the restored instance",
+      "do": "`SELECT count(*), max(created_at) FROM shop.orders;`",
+      "look": "The newest order",
+      "pass": "Within 5 minutes before the chosen time, and not after it",
+      "else": "Stop and tell the lead: the restore is not what was asked for."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": [
+        "`aws rds modify-db-instance --db-instance-identifier shop-prod-db --new-db-instance-identifier shop-prod-db-damaged --apply-immediately`",
+        "`aws rds modify-db-instance --db-instance-identifier shop-prod-db-restore --new-db-instance-identifier shop-prod-db --apply-immediately`",
+        "`aws rds describe-db-instances --db-instance-identifier shop-prod-db --query 'DBInstances[0].DBInstanceStatus' --output text`"
+      ],
+      "look": "The state of `shop-prod-db`",
+      "pass": "`available`"
+    },
+    {
+      "block": "restart_tasks"
+    },
+    {
+      "where": "Infrastructure repository",
+      "do": [
+        "`terraform -chdir=infra/db state rm aws_db_instance.main`",
+        "`terraform -chdir=infra/db import -var-file=../env/prod/common.tfvars -var-file=../env/prod/db.tfvars aws_db_instance.main shop-prod-db`",
+        "`terraform -chdir=infra/db plan -var-file=../env/prod/common.tfvars -var-file=../env/prod/db.tfvars`"
+      ],
+      "look": "The last line of the plan",
+      "pass": "No change to `aws_db_instance.main`",
+      "else": "Give the plan to the owner of the environment design; do not apply it."
+    }
+  ],
+  "after": [
+    "The customer's IT team decides what members are told about the lost orders.",
+    "`shop-prod-db-damaged` is deleted only by a decision of the lead, after the cause is known.",
+    "The contact tells the customer's IT team that it is over, with start, end and cause.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "S-19",
+  "kind": "routine",
+  "status": "candidate",
+  "title": "Raise the minor version of the production database",
+  "resources": [
+    "db"
+  ],
+  "raised": {
+    "by": "Kim",
+    "on": "2026-12-10",
+    "why": "Production does not upgrade by itself (environment design, `auto_minor_version_upgrade`). Is it done regularly, and what happens if it is not?"
+  }
+}

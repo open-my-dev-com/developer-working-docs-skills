@@ -1,0 +1,50 @@
+{
+  "id": "DEC-004",
+  "kind": "proposal",
+  "status": "waiting",
+  "title": "Logs, monitoring and error tracking",
+  "summary": "We recommend the provider's own tool for logs and alarms, and adding a dedicated error tracker later only if errors prove hard to follow.",
+  "context": "Somebody has to learn of a failed order before the member phones. The operator checks one place at most.",
+  "options": [
+    {
+      "name": "Amazon CloudWatch",
+      "description": "Logs, metrics and alarms of the provider.",
+      "pros": [
+        "Already there; one place to look."
+      ],
+      "cons": [
+        "Errors are found by searching logs, not grouped by cause."
+      ],
+      "cost": "About 2 to 15 USD a month by log volume",
+      "operations": "Low"
+    },
+    {
+      "name": "CloudWatch and a dedicated error tracker",
+      "description": "A hosted service that groups errors and shows where in the code they arose.",
+      "pros": [
+        "Developers find the cause faster."
+      ],
+      "cons": [
+        "A second place to look and a second contract.",
+        "Error details, which can hold personal data, leave the country unless the service offers a region in Japan."
+      ],
+      "cost": "Not confirmed",
+      "operations": "Medium"
+    }
+  ],
+  "recommended": "Amazon CloudWatch",
+  "reason": "Fits one operator and keeps all data in Tokyo; the tracker can be added without changing anything else.",
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "components",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "waiting_on": [
+    "Park (customer, project owner)"
+  ]
+}

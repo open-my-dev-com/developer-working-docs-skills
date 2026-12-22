@@ -1,0 +1,67 @@
+{
+  "id": "DEC-002",
+  "kind": "proposal",
+  "status": "waiting",
+  "title": "Server language: Java 21 instead of the in-house Java 8",
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "component: Shop API",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "waiting_on": [
+    "Customer: information systems team"
+  ],
+  "summary": "The in-house standard says Java 8. Current frameworks no longer run on it, so we propose Java 21 for this system.",
+  "context": [
+    "REQ-COM-005 says server applications are written in Java 8, the in-house standard since 2016.",
+    "Spring Boot 3 and later need Java 17 or later."
+  ],
+  "options": [
+    {
+      "name": "Java 8",
+      "pros": [
+        "Matches the customer's other systems."
+      ],
+      "cons": [
+        "Frameworks that still run on it get no free security updates."
+      ],
+      "cost": "A paid support contract for the framework",
+      "operations": "Same as today"
+    },
+    {
+      "name": "Java 21",
+      "pros": [
+        "Runs current frameworks, with free security updates."
+      ],
+      "cons": [
+        "Differs from the in-house standard."
+      ],
+      "cost": "None extra",
+      "operations": "One new runtime to learn"
+    }
+  ],
+  "recommended": "Java 21",
+  "reason": "The system is new and will run for years; starting on a version already out of free support adds cost every year.",
+  "checked": [
+    {
+      "what": "Java version Spring Boot 3 needs",
+      "ref": "https://docs.spring.io/spring-boot/system-requirements.html",
+      "on": "2026-12-01"
+    }
+  ],
+  "progress": [
+    {
+      "date": "2026-12-03",
+      "note": "Sent to the team lead by email with the comparison."
+    },
+    {
+      "date": "2026-12-08",
+      "note": "They will answer after the standards meeting on 12-15."
+    }
+  ]
+}

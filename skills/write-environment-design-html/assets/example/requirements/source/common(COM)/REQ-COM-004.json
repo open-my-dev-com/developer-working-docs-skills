@@ -1,0 +1,7 @@
+{
+  "id": "REQ-COM-004",
+  "title": "Personal data is encrypted at rest",
+  "status": "agreed",
+  "category": "non-functional",
+  "priority": "must"
+}

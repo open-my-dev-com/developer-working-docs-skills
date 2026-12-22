@@ -1,0 +1,70 @@
+{
+  "id": "S-10",
+  "kind": "security",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "A key, a password or an operator's account may be in other hands",
+  "severity": "1",
+  "resources": [
+    "secret_db",
+    "secret_payment",
+    "role_exec",
+    "role_task"
+  ],
+  "cause": "A credential of production is known to somebody who should not have it.",
+  "impact": "Whoever has it can read or change what the credential allows, until it is shut out.",
+  "basis": "Customer's security standard, section 4.4.",
+  "by": "ops",
+  "escalate": "lead",
+  "noticed": [
+    {
+      "how": "A sign-in or a change nobody of the team made"
+    },
+    {
+      "how": "A laptop of an operator is lost, or a secret shows up in a repository, a chat or a log"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "Which credential, and since when it may be known: asked from whoever noticed it",
+      "pass": "The credential is named; a suspicion is enough, proof is not needed"
+    }
+  ],
+  "risk": "Changing the database password or the merchant key restarts the tasks: a short interruption. Do it anyway. Nothing is deleted: logs and resources are evidence.",
+  "tools": "AWS CLI, provider's merchant console",
+  "steps": [
+    {
+      "where": "Incident record",
+      "do": "Write down which credential, since when, and who decided to shut it out.",
+      "look": "The record",
+      "pass": "The entry exists before anything is changed",
+      "evidence": true
+    },
+    {
+      "where": "Phone to the customer's cloud team",
+      "do": "A person's account: ask to disable it and end its sessions, and for its account activity since the time in the record.",
+      "look": "Their answer",
+      "pass": "Disabled, with the time; the activity record is promised"
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "The database password: environment design, build step B-080, operations 1, 2 and 4 with `ALTER ROLE shop_app PASSWORD :'pw';` in place of the statements there.",
+      "look": "`aws secretsmanager describe-secret --secret-id shop/prod/db --query 'LastChangedDate'`",
+      "pass": "A time within the last 10 minutes"
+    },
+    {
+      "where": "Provider's merchant console > Keys",
+      "do": "The merchant key: issue a new one, put it in as in build step B-090, operation 2, and revoke the old one at once.",
+      "look": "The list of keys in the console",
+      "pass": "One active key, issued today"
+    },
+    {
+      "block": "restart_tasks"
+    }
+  ],
+  "after": [
+    "If the activity record shows that data was read: S-09.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

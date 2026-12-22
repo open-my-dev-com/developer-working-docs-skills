@@ -1,0 +1,130 @@
+{
+  "key": "taskdef",
+  "type": "aws_ecs_task_definition",
+  "area": "compute",
+  "title": "Task definition: API",
+  "node": "app",
+  "code": "app/ecs.tf: aws_ecs_task_definition.api",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "note": "A release makes a new revision of this definition with the new image tag: the code is the only thing that changes it.",
+  "args": {
+    "family": {
+      "value": "shop-${env}-api",
+      "basis": "Naming rule."
+    },
+    "requires_compatibilities": {
+      "value": [
+        "FARGATE"
+      ],
+      "basis": "Architecture: ECS on Fargate."
+    },
+    "network_mode": {
+      "value": "awsvpc",
+      "basis": "Provider documentation of the type. The value for Fargate."
+    },
+    "cpu": {
+      "values": {
+        "dev": 512,
+        "stg": 1024,
+        "prod": 1024
+      },
+      "basis": "Agreed with Lee on 2026-12-05. Reviewed after the load test."
+    },
+    "memory": {
+      "values": {
+        "dev": 1024,
+        "stg": 2048,
+        "prod": 2048
+      },
+      "basis": "Agreed with Lee on 2026-12-05.",
+      "unit": "MiB"
+    },
+    "skip_destroy": {
+      "value": true,
+      "basis": "Earlier revisions stay registered when a release makes a new one, so that the platform and the operator can go back to them (release procedure)."
+    },
+    "execution_role_arn": {
+      "ref": "role_exec",
+      "attr": "arn",
+      "basis": "Customer's security standard, section 2.4."
+    },
+    "task_role_arn": {
+      "ref": "role_task",
+      "attr": "arn",
+      "basis": "Customer's security standard, section 2.4."
+    },
+    "container_definitions": {
+      "value": [
+        {
+          "name": "api",
+          "image": "${ecr_api.repository_url}:${release}",
+          "essential": true,
+          "portMappings": [
+            {
+              "containerPort": 8080,
+              "protocol": "tcp"
+            }
+          ],
+          "environment": [
+            {
+              "name": "APP_ENV",
+              "value": "${env}"
+            },
+            {
+              "name": "TZ",
+              "value": "Asia/Tokyo"
+            },
+            {
+              "name": "DB_HOST",
+              "value": "${db.address}"
+            },
+            {
+              "name": "DB_PORT",
+              "value": "5432"
+            },
+            {
+              "name": "DB_NAME",
+              "value": "shop"
+            },
+            {
+              "name": "DB_USER",
+              "value": "shop_app"
+            },
+            {
+              "name": "FILES_BUCKET",
+              "value": "${bucket.id}"
+            }
+          ],
+          "secrets": [
+            {
+              "name": "DB_PASSWORD",
+              "valueFrom": "${secret_db.arn}"
+            },
+            {
+              "name": "PAYMENT_KEY",
+              "valueFrom": "${secret_payment.arn}"
+            }
+          ],
+          "logConfiguration": {
+            "logDriver": "awslogs",
+            "options": {
+              "awslogs-group": "${logs_api.name}",
+              "awslogs-region": "ap-northeast-1",
+              "awslogs-stream-prefix": "api"
+            }
+          },
+          "readonlyRootFilesystem": true
+        }
+      ],
+      "basis": "One container, given to the tool as JSON. Passwords and keys only as `secrets` (Customer's security standard, section 4.1.). Read-only root file system (Customer's security standard, section 4.3.): the application writes nothing to disk. Variable names as in its README."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-api"
+      }
+    }
+  }
+}

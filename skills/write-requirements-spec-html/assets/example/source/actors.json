@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Member",
+    "description": "A person who has signed up and is logged in."
+  },
+  {
+    "name": "Guest",
+    "description": "A person using the shop without logging in."
+  },
+  {
+    "name": "Administrator",
+    "description": "Shop staff with access to the admin site."
+  },
+  {
+    "name": "The system",
+    "description": "The shop system itself, when no person triggers the behaviour."
+  }
+]

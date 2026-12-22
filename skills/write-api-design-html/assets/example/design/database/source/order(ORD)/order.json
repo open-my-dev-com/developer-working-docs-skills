@@ -1,0 +1,183 @@
+{
+  "key": "order",
+  "name": "Order",
+  "kind": "transaction",
+  "definition": "One purchase by a member, delivered to one address.",
+  "requirements": [
+    "REQ-ORD-001",
+    "REQ-ORD-002",
+    "REQ-ORD-003"
+  ],
+  "attributes": [
+    {
+      "key": "order_no",
+      "name": "Order number",
+      "type": "identifier",
+      "identifier": true
+    },
+    {
+      "key": "member_id",
+      "name": "Member ID",
+      "type": "identifier",
+      "required": true,
+      "references": {
+        "entity": "member",
+        "attribute": "member_id"
+      }
+    },
+    {
+      "key": "address_id",
+      "name": "Address ID",
+      "type": "identifier",
+      "required": true,
+      "references": {
+        "entity": "delivery_address",
+        "attribute": "address_id"
+      },
+      "rule": "Can be changed until picking starts.",
+      "requirements": [
+        "REQ-ORD-002"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "type": "code",
+      "required": true,
+      "definition": "How far the order has progressed.",
+      "code_set": "order_status",
+      "requirements": [
+        "REQ-ORD-001"
+      ]
+    },
+    {
+      "key": "ordered_at",
+      "name": "Ordered at",
+      "type": "datetime",
+      "required": true,
+      "definition": "When the order was placed.",
+      "requirements": [
+        "REQ-ORD-004"
+      ]
+    },
+    {
+      "key": "cancelled_at",
+      "name": "Cancelled at",
+      "type": "datetime",
+      "definition": "When the order was cancelled; empty otherwise.",
+      "rule": "Cancellation is possible within 1 hour of payment.",
+      "requirements": [
+        "REQ-ORD-001"
+      ]
+    }
+  ],
+  "normalization": {
+    "form": "3NF",
+    "dependencies": [
+      {
+        "determinant": [
+          "order_no"
+        ],
+        "dependents": [
+          "member_id",
+          "address_id",
+          "status",
+          "ordered_at",
+          "cancelled_at"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "violated": "3NF",
+        "problem": "The member's name was kept on the order, but it depends on the member, not on the order.",
+        "change": "Removed; the name is read from Member."
+      }
+    ]
+  },
+  "physical": {
+    "table": "orders",
+    "columns": [
+      {
+        "attribute": "order_no",
+        "name": "order_no",
+        "type": "bigint",
+        "nullable": false,
+        "options": "GENERATED ALWAYS AS IDENTITY"
+      },
+      {
+        "attribute": "member_id",
+        "name": "member_id",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "attribute": "address_id",
+        "name": "address_id",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "attribute": "status",
+        "name": "status",
+        "type": "varchar(10)",
+        "nullable": false,
+        "default": "'PAID'"
+      },
+      {
+        "attribute": "ordered_at",
+        "name": "ordered_at",
+        "type": "timestamptz",
+        "nullable": false,
+        "default": "now()"
+      },
+      {
+        "attribute": "cancelled_at",
+        "name": "cancelled_at",
+        "type": "timestamptz",
+        "nullable": true
+      },
+      {
+        "attribute": null,
+        "name": "deleted_at",
+        "type": "timestamptz",
+        "nullable": true,
+        "comment": "When the order was hidden from lists; empty while it is visible.",
+        "decisions": [
+          "DEC-001"
+        ]
+      },
+      {
+        "attribute": null,
+        "name": "cancel_reason",
+        "type": "varchar(200)",
+        "nullable": true,
+        "comment": "Why staff cancelled the order."
+      }
+    ],
+    "checks": [
+      {
+        "name": "ck_orders_status",
+        "expression": "status IN ('PAID', 'PICKING', 'SHIPPED', 'CANCELLED')",
+        "reason": "Only the status values of the logical design can be stored."
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_orders_member_ordered",
+        "columns": [
+          "member_id",
+          "ordered_at"
+        ],
+        "definition": "(member_id, ordered_at DESC)",
+        "checked": "https://www.postgresql.org/docs/17/indexes-ordering.html, 2026-12-05",
+        "reason": "A member's order history is listed newest first."
+      }
+    ],
+    "volume": {
+      "magnitude": 5,
+      "growth": "about 44,000 a year at 120 orders a day",
+      "basis": "Phone orders of the last 12 months: 120 a day. Counted three years after launch."
+    }
+  }
+}

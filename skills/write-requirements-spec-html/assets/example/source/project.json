@@ -1,0 +1,53 @@
+{
+  "lang": "en",
+  "title": "Online shop renewal",
+  "summary": "Defines what the renewed online shop must do for members, guests and administrators, as agreed with the customer.",
+  "scope_in": [
+    "Membership, orders, and the parts of payment visible to the shop"
+  ],
+  "scope_out": [
+    "Warehouse management",
+    "Accounting and invoicing"
+  ],
+  "not_applicable": [
+    {
+      "quality": "safety",
+      "reason": "No function can cause physical harm or loss of life.",
+      "by": "System owner",
+      "on": "2026-12-01"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "summary": "First version from the kickoff meeting and the customer request.",
+      "source": {
+        "kind": "meeting",
+        "label": "Kickoff meeting, 2026-12-01",
+        "ref": "docs/meetings/2026-12-01-kickoff.md"
+      },
+      "by": "Kim"
+    },
+    {
+      "date": "2026-12-08",
+      "summary": "Reflected the weekly meeting: cancellation deadline changed, address change added, phone login left undecided, social login dropped.",
+      "source": {
+        "kind": "meeting",
+        "label": "Weekly meeting, 2026-12-08",
+        "ref": "docs/meetings/2026-12-08-weekly.md"
+      },
+      "by": "Kim"
+    },
+    {
+      "date": "2026-12-09",
+      "summary": "Administrator cancellation added after the customer's email.",
+      "source": {
+        "kind": "email",
+        "label": "Email from Tanaka (purchasing), 2026-12-09",
+        "ref": ""
+      },
+      "by": "Kim"
+    }
+  ],
+  "decisions_root": "decisions"
+}

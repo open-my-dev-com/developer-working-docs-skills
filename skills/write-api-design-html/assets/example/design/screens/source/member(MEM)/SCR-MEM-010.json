@@ -1,0 +1,174 @@
+{
+  "id": "SCR-MEM-010",
+  "name": "Sign up",
+  "status": "draft",
+  "frame": "entry",
+  "purpose": "A visitor becomes a member with an email address.",
+  "actors": [
+    "Visitor"
+  ],
+  "requirements": [
+    "REQ-MEM-001"
+  ],
+  "items": [
+    {
+      "key": "email",
+      "label": "Email address",
+      "kind": "input",
+      "required": true,
+      "sample": "park@example.com",
+      "rules": [
+        "An address already in use is refused."
+      ],
+      "requirements": [
+        "REQ-MEM-001"
+      ],
+      "type": "text",
+      "length": 254
+    },
+    {
+      "key": "password",
+      "label": "Password",
+      "kind": "password",
+      "required": true,
+      "sample": "secret12",
+      "help": "At least 8 characters.",
+      "rules": [
+        "At least 8 characters."
+      ],
+      "type": "text",
+      "length": 64
+    },
+    {
+      "key": "agree",
+      "label": "I agree to the terms of use.",
+      "kind": "checkbox",
+      "required": true,
+      "sample": "on"
+    }
+  ],
+  "actions": [
+    {
+      "key": "join",
+      "label": "Sign up",
+      "style": "primary",
+      "does": "Creates the member and sends a verification mail.",
+      "messages": [
+        "sent"
+      ],
+      "otherwise": [
+        {
+          "when": "The address is in use",
+          "stays": "Stays here with the error on the field"
+        }
+      ],
+      "requirements": [
+        "REQ-MEM-001"
+      ],
+      "checks": [
+        "email_form",
+        "pw_len"
+      ],
+      "steps": [
+        "Run the checks.",
+        "Refuse an address already in use.",
+        "Create the member, not yet verified.",
+        "Send the verification mail."
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "key": "sent",
+      "tone": "success",
+      "text": "We sent a verification mail.",
+      "when": "After signing up."
+    },
+    {
+      "key": "used",
+      "tone": "danger",
+      "text": "This address is already in use.",
+      "when": "The address exists."
+    },
+    {
+      "key": "bad_email",
+      "tone": "danger",
+      "text": "Enter a valid email address.",
+      "when": "The address is malformed."
+    },
+    {
+      "key": "short_pw",
+      "tone": "danger",
+      "text": "Use at least 8 characters.",
+      "when": "The password is too short."
+    }
+  ],
+  "layout": [
+    {
+      "type": "card",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Sign up"
+        },
+        {
+          "type": "form",
+          "fields": [
+            "email",
+            "password",
+            "agree"
+          ]
+        },
+        {
+          "type": "actions",
+          "actions": [
+            "join"
+          ]
+        }
+      ]
+    }
+  ],
+  "states": [
+    {
+      "key": "used",
+      "name": "Address in use",
+      "errors": {
+        "email": "used"
+      }
+    }
+  ],
+  "path": "Shop > Sign up",
+  "history": [
+    {
+      "date": "2026-12-09",
+      "summary": "First version.",
+      "by": "Kim"
+    }
+  ],
+  "access": [
+    {
+      "who": "Anyone not signed in",
+      "can": "Sign up"
+    }
+  ],
+  "checks": [
+    {
+      "key": "email_form",
+      "items": [
+        "email"
+      ],
+      "rule": "Has the form of an email address.",
+      "when": "On leaving the field",
+      "message": "bad_email"
+    },
+    {
+      "key": "pw_len",
+      "items": [
+        "password"
+      ],
+      "rule": "At least 8 characters.",
+      "when": "On leaving the field",
+      "message": "short_pw"
+    }
+  ]
+}

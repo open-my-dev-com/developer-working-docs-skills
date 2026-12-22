@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online shop: working rules</title>
+<style>:root{
+  --ink:#18222d; --muted:#5d6b78; --line:#cdd6dc; --head:#e8eef0;
+  --group:#f3f6f7; --paper:#ffffff; --bg:#f5f7f8; --accent:#0b6b5d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:14px/1.6 "Pretendard","Noto Sans KR","Noto Sans JP",-apple-system,BlinkMacSystemFont,
+       "Segoe UI","Hiragino Sans","Yu Gothic UI","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{
+  max-width:1400px; margin:40px auto; padding:40px 44px 48px;
+  background:var(--paper); border:1px solid var(--line); border-radius:10px;
+}
+.kind{
+  display:flex; align-items:center; margin:0 0 8px; color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.08em;
+}
+.kind .code{
+  margin-left:10px; padding:2px 9px; border:1px solid var(--line); border-radius:999px;
+  color:var(--ink); background:var(--group); letter-spacing:.02em;
+  font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+.meta .empty{color:var(--muted)}
+.history{margin:0 0 32px}
+.history summary{
+  display:inline-flex; align-items:center; gap:10px; padding:4px 0;
+  cursor:pointer; list-style:none; font-size:16px; font-weight:700; user-select:none;
+}
+.history summary::-webkit-details-marker{display:none}
+.history summary::before{
+  content:""; width:7px; height:7px; margin:0 3px 2px 2px;
+  border-right:2px solid var(--muted); border-bottom:2px solid var(--muted);
+  transform:rotate(-45deg); transition:transform .15s ease;
+}
+.history[open] summary::before{transform:rotate(45deg)}
+.history .count{
+  padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line);
+  color:var(--muted); font-size:12px; font-weight:600; line-height:18px;
+}
+.history .table-wrap{margin-top:12px}
+.history col.c-date{width:104px}
+.history col.c-author{width:128px}
+.history td.h-key{background:var(--group); text-align:center; white-space:nowrap}
+h1{margin:0 0 24px; font-size:26px; line-height:1.3; font-weight:700; letter-spacing:-.01em}
+.meta{
+  display:grid; grid-template-columns:max-content 1fr max-content 1fr; gap:10px 20px;
+  margin:0 0 20px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.meta dt{color:var(--muted); font-size:12px; font-weight:600; line-height:22px}
+.meta dd{margin:0; line-height:22px}
+.meta .wide{grid-column:2 / -1}
+.bar{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin:0 0 12px}
+h2{margin:0; font-size:16px; font-weight:700}
+.legend{margin:0; color:var(--muted); font-size:12px}
+.legend b{color:var(--ink)}
+.legend .o{color:var(--accent)}
+.table-wrap{overflow-x:auto}
+table{
+  border-collapse:collapse; width:100%; border:1px solid var(--line);
+  font-size:13px; line-height:20px;
+}
+th,td{
+  border:1px solid var(--line); padding:5px 10px; height:32px;
+  vertical-align:middle; text-align:left; font-weight:400;
+}
+thead th{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+col.c-section{width:88px}
+col.c-gutter{width:24px}
+col.c-case{width:44px}
+th.case{padding:8px 0; vertical-align:top}
+th.case span{
+  display:inline-block; writing-mode:vertical-rl; text-orientation:upright; white-space:nowrap;
+  font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  letter-spacing:-.04em;
+}
+th.case .hy{font-style:normal; text-orientation:sideways; margin-inline:3px}
+td.mark{padding-left:0; padding-right:0}
+td.section{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+td.gutter{padding:0; background:var(--group); border-top-style:hidden}
+td.gutter::before{content:""; display:block; width:23px}
+td.item{min-width:260px}
+td.group{background:var(--group); font-weight:600}
+td.cases-empty{background:var(--group)}
+td.mark{text-align:center; font-weight:700; color:var(--accent)}
+code{
+  font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  padding:1px 5px; border-radius:4px; background:var(--group); border:1px solid var(--line);
+}
+td.group code{background:var(--paper)}
+@media (max-width:720px){
+  .sheet{margin:0; padding:24px 16px 32px; border:0; border-radius:0}
+  .meta{grid-template-columns:max-content 1fr}
+  .meta .wide{grid-column:2}
+  .bar{flex-direction:column; gap:4px}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{background:#fff}
+  .sheet{max-width:none; margin:0; padding:0; border:0}
+  .table-wrap{overflow:visible}
+  tr{break-inside:avoid}
+}
+
+h2 .shown{margin-left:8px; color:var(--muted); font-size:12px; font-weight:400}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:0; font-size:12px; color:var(--muted)}
+.chip{padding:1px 9px; border-radius:999px; border:1px solid var(--line); background:var(--group)}
+.chip b{color:var(--ink)}
+.tools{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
+.tools input,.tools select{
+  height:34px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper);
+  color:var(--ink); font:inherit; font-size:13px;
+}
+.tools input{flex:1 1 260px; min-width:200px}
+.tools input:focus,.tools select:focus{outline:2px solid var(--accent); outline-offset:-1px}
+td.code{white-space:nowrap; font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+td.code a,a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--line)}
+a.ref{font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+td.center{text-align:center} td.nowrap,td.center{white-space:nowrap}
+table.list tbody tr{cursor:pointer}
+table.list tbody tr:hover td{background:#f7fafa}
+table.list tr.current td{background:#eef5f4}
+table.list .sub{display:block; color:var(--muted); font-size:12px; line-height:18px}
+.none{margin:12px 0; color:var(--muted); font-size:13px}
+.pill{display:inline-block; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:var(--group); font-size:12px; line-height:18px; white-space:nowrap}
+.status-agreed,.cover-covered{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.status-retired{color:var(--muted); text-decoration:line-through}
+.status-on_hold,.cover-unconfirmed{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.priority-must{color:#b42318; border-color:#f0c4bf; background:#fdf1f0}
+.fold{margin:0 0 6px; font-size:13px}
+.fold summary{display:inline-flex; align-items:center; gap:10px; padding:4px 0; cursor:pointer; list-style:none; font-weight:600; user-select:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:""; width:6px; height:6px; margin:0 3px 2px 2px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(-45deg); transition:transform .15s ease}
+.fold[open] summary::before{transform:rotate(45deg)}
+.fold .count{padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600; line-height:18px}
+.fold .table-wrap{margin:8px 0 14px}
+.meta{grid-template-columns:max-content 1fr}
+.meta .wide{grid-column:2}
+.meta ul{margin:0; padding-left:18px}
+.bar{margin-top:28px}
+.panel{margin:28px 0 0; padding-top:20px; border-top:1px solid var(--line)}
+.js .panel{display:none}
+.js .panel.active{display:block}
+.panel h3{display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:16px}
+.panel h3 .cc{padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:var(--group); font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.panel h4{margin:18px 0 8px; font-size:13px; color:var(--muted)}
+table.detail th.k{width:132px; background:var(--head); font-weight:600; text-align:center; overflow-wrap:anywhere}
+table.detail ul,table.hist ul{margin:0; padding-left:18px}
+.statement{font-size:14px; font-weight:600}
+.wait{display:block; color:var(--muted); font-size:12px}
+ul.progress{margin:4px 0 0; padding-left:16px; color:var(--muted); font-size:12px; line-height:18px}
+ul.progress b{color:var(--ink); font-weight:600}
+h4.party{display:flex; align-items:center; gap:8px; margin:14px 0 0; font-size:13px; color:var(--ink)}
+h4.party:first-of-type{margin-top:10px}
+.fold h4.party + .table-wrap{margin:6px 0 4px}
+table.questions th:first-child{width:128px}
+.wait b{color:var(--ink); font-weight:600}
+.hint{margin:6px 0 0; color:var(--muted); font-size:12px}
+.status-reviewing,.status-proposed{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.generated{margin:32px 0 0; color:var(--muted); font-size:12px}
+@media print{.tools{display:none} .js .panel{display:block !important; break-inside:avoid}}
+.stages{display:flex; flex-wrap:wrap; gap:6px}
+.stage-confirmed{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.stage-draft{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.stage-not_started{color:var(--muted)}
+.tabs{display:flex; gap:4px; margin:28px 0 0; border-bottom:1px solid var(--line)}
+.tabs button{
+  padding:9px 16px; border:1px solid transparent; border-bottom:0; border-radius:8px 8px 0 0; background:none;
+  color:var(--muted); font:inherit; font-weight:600; cursor:pointer; margin-bottom:-1px;
+}
+.tabs button.on{color:var(--ink); background:var(--paper); border-color:var(--line)}
+.tabs button .pill{margin-left:6px}
+.js .tab{display:none}
+.js .tab.on{display:block}
+.tab{padding-top:8px}
+.tab>h2.stage-title{margin:24px 0 4px; font-size:18px}
+.no-js-only{display:block} .js .no-js-only{display:none}
+.diagram{margin:12px 0 8px; padding:8px; border:1px solid var(--line); border-radius:8px; background:#fcfdfd; overflow:auto}
+.diagram svg{display:block; margin:0 auto; max-width:100%; height:auto}
+.diagram.full svg{max-width:none}
+.diagram-bar{display:flex; justify-content:flex-end; margin:12px 0 -6px}
+table .sub{display:block; color:var(--muted); font-size:12px; line-height:18px; font-weight:400}
+table td.name{font-weight:600}
+.mono{font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.diagram-title{margin:20px 0 0; font-size:13px; color:var(--muted); font-weight:600}
+.erd{font-family:inherit}
+.erd .bx{fill:#fff; stroke:#b8c4cb}
+.erd .ghost .bx{stroke-dasharray:4 3; fill:#fafbfb}
+.erd .tt{font-size:13px; font-weight:700; fill:#18222d}
+.erd .st{font-size:11px; fill:#5d6b78; font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.erd .at{font-size:12px; fill:#18222d}
+.erd .at.k{font-weight:600}
+.erd .ty{font-size:11px; fill:#7b8794}
+.erd .km{font-size:9px; font-weight:700; fill:#0b6b5d}
+.erd .sep{stroke:#cdd6dc}
+.erd .ln{fill:none; stroke:#6b7a86; stroke-width:1.2}
+.erd .dashed .ln{stroke-dasharray:5 4}
+.erd .mk{fill:none; stroke:#6b7a86; stroke-width:1.2}
+.erd .mk.o{fill:#fff}
+.erd .lb{font-size:11px; fill:#5d6b78; paint-order:stroke; stroke:#fcfdfd; stroke-width:4px}
+.erd a{cursor:pointer}
+.erd.focus .edge,.erd.focus .ent{opacity:.22}
+.erd.focus .edge.hit,.erd.focus .ent.hit{opacity:1}
+.erd .edge.hit .ln,.erd .edge.hit .mk{stroke:var(--accent); stroke-width:1.8}
+.note{margin:6px 0 0; color:var(--muted); font-size:12px}
+.index{display:flex; flex-wrap:wrap; gap:6px 14px; margin:10px 0 0; font-size:12px}
+.index .area{color:var(--muted); font-weight:600}
+.index .area::after{content:":"}
+.index a{margin-right:8px}
+.index a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line)}
+.browse{display:grid; grid-template-columns:300px minmax(0,1fr); gap:22px; margin-top:22px; align-items:start}
+.picker{position:sticky; top:12px; border:1px solid var(--line); border-radius:8px; background:var(--paper)}
+.picker .tools{margin:0; padding:10px; border-bottom:1px solid var(--line); flex-direction:column}
+.picker .tools input,.picker .tools select{flex:none; width:100%; min-width:0}
+.picker .shown{padding:6px 12px; color:var(--muted); font-size:12px; border-bottom:1px solid var(--line)}
+.picks{max-height:62vh; overflow:auto; margin:0; padding:4px 0; list-style:none}
+.pick{display:block; padding:7px 12px; border-left:3px solid transparent; color:var(--ink); text-decoration:none; cursor:pointer}
+.pick:hover{background:#f7fafa}
+.pick.on{background:#eef5f4; border-left-color:var(--accent)}
+.pick b{display:block; font-size:13px; line-height:18px}
+.pick .pmeta{display:flex; gap:8px; color:var(--muted); font-size:11px; line-height:16px}
+.pick .hitline{display:none; color:var(--accent); font-size:11px; line-height:16px}
+.pick.sub-hit .hitline{display:block}
+.picks .group{padding:8px 12px 2px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.04em}
+.picks .nothing{display:none; padding:10px 12px; color:var(--muted); font-size:12px}
+.js .detail .card{display:none; margin-top:0}
+.js .detail .card.on{display:block}
+tr.hit td{background:#fff8e1}
+@media (max-width:900px){.browse{grid-template-columns:1fr} .picker{position:static} .picks{max-height:240px}}
+.card{margin:22px 0 0; padding:16px 18px 18px; border:1px solid var(--line); border-radius:8px; scroll-margin-top:12px}
+.card:target{border-color:var(--accent); box-shadow:0 0 0 2px #d9ece8}
+.card h3{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 6px; font-size:16px}
+.card h3 .cc{padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:var(--group); font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.card h3 .right{margin-left:auto; display:flex; gap:6px; font-weight:400}
+.card .def{margin:0 0 12px; color:var(--ink)}
+.card h3 .mono{font-size:15px; font-weight:700}
+.card h4{margin:16px 0 6px; font-size:13px; color:var(--muted)}
+.card table td.n{text-align:center; color:var(--muted); width:36px}
+.card table td.k{text-align:center; white-space:nowrap; font:700 11px/20px ui-monospace,"SF Mono",Menlo,Consolas,monospace; color:var(--accent)}
+.card table td.mono,.mono{font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.card table td.name{font-weight:600}
+.card table .sub{display:block; color:var(--muted); font-size:12px; line-height:18px; font-weight:400}
+.dep{margin:0; padding-left:18px}
+.dep .arrow{color:var(--muted); padding:0 6px}
+pre.ddl{margin:6px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:6px; background:#f8fafa; overflow:auto; font:12px/1.55 ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+button.copy{height:26px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); font:inherit; font-size:12px; cursor:pointer}
+button.copy.done{color:var(--accent); border-color:#b9d8d2}
+.warn{color:#8a5a00}
+a.plainlink{color:inherit; text-decoration:none; border-bottom:1px solid var(--line)}
+.detail .card .table-wrap>table{min-width:760px}
+.proposed{margin:16px 0 4px; padding:12px 14px 14px; border:1px solid #ead9b0; border-radius:8px; background:#fffbf0}
+.proposed h2{font-size:14px}
+.proposed .note{margin:2px 0 8px}
+@media print{
+  .tabs,.tools,button.copy{display:none}
+  .js .tab{display:block}
+  .tab{break-before:page}
+  .card{break-inside:avoid}
+  .diagram{overflow:visible; border:0; padding:0}
+  .diagram-bar{display:none}
+  .browse{display:block}
+  .picker{display:none}
+  .js .detail .card{display:block; margin-top:22px}
+}
+@page{size:A4 landscape; margin:12mm}
+
+/* narrow windows: a table wider than the page shows a shade at its right edge until it is scrolled to the end */
+.table-wrap{overflow-x:auto;
+  background:linear-gradient(to left, var(--paper, #fff), var(--paper, #fff)) right center / 24px 100% no-repeat local,
+             linear-gradient(to left, rgba(24,34,45,.26), rgba(24,34,45,0)) right center / 14px 100% no-repeat scroll}
+@media (max-width:760px){
+  .tabs{flex-wrap:wrap; row-gap:4px}
+  td.center, td.nowrap, td.code.nowrap, a.ref{white-space:normal}
+  td, th{overflow-wrap:break-word}
+  thead th, td.num, th.num, td.who, td .pill{white-space:normal}
+  th, td{padding-left:8px; padding-right:8px}
+  td.item{min-width:150px}
+  td.name, table.sum td.name{min-width:110px}
+  table.steps th:nth-child(3), table.steps td:nth-child(3){min-width:150px}
+  table.steps th:nth-child(6), table.steps td:nth-child(6){min-width:110px}
+  table.wide td.w{min-width:130px}
+  table.wait td.q{min-width:170px}
+  table.sum, table.wbs, .table-wrap>table, .detail .card .table-wrap>table, table.cost.short{min-width:0}
+  table.sum td.num .sub, table.wbs td.num .sub{min-width:0}
+  .browse>*, .detail, .detail .card{min-width:0}
+  pre.ddl, pre{max-width:100%; overflow-x:auto}
+}
+@media print{.table-wrap{background:none}}
+
+.card h4{margin:16px 0 6px; font-size:13px} .sheet h3{margin:18px 0 8px; font-size:15px}</style>
+</head>
+<body>
+<main class="sheet">
+<p class="kind">Working rules</p>
+<h1>Online shop: working rules</h1>
+<dl class="meta"><dt>Summary</dt><dd class="wide">How the team of the online shop works together: version control, issues, and the tools it talks and keeps things in.</dd><dt>Status</dt><dd class="wide">Draft</dd><dt>Version control</dt><dd class="wide">Git</dd><dt>Hosting</dt><dd class="wide">GitHub · https://github.com/example-org/online-shop</dd><dt>Default branch</dt><dd class="wide"><code>main</code></dd><dt>Issue tool</dt><dd class="wide">GitHub Issues · https://github.com/example-org/online-shop/issues</dd><dt>How to read</dt><dd class="wide">A rule binds once someone agreed to it; the name and the date are beside it. A proposed rule binds nobody yet. An open point is not decided: ask, do not pick the usual answer.</dd></dl>
+<h3>Roles</h3><div class="table-wrap"><table class=""><thead><tr><th>Role</th><th>Who</th><th>Does</th></tr></thead><tbody><tr><td class="name">Author</td><td></td><td>Opens the issue or takes one, makes the change on a branch, opens the pull request.</td></tr><tr><td class="name">Reviewer</td><td>Lee</td><td>Reads every pull request and approves it or asks for changes.</td></tr><tr><td class="name">Maintainer</td><td>Kim</td><td>Merges approved pull requests and creates release tags.</td></tr></tbody></table></div>
+<details class="fold"><summary>History<span class="count">1</span></summary><div class="table-wrap"><table class=""><thead><tr><th>Date</th><th>Change</th><th>Based on</th><th>By</th></tr></thead><tbody><tr><td class="center nowrap">2026-12-12</td><td>First version, from what the repository showed and what the team confirmed.</td><td>Team meeting on working rules</td><td class="center">Kim</td></tr></tbody></table></div></details>
+<nav class="tabs"><button data-tab="rules">Rules</button><button data-tab="formats">Formats and templates</button><button data-tab="tools">Tools</button></nav>
+<section class="tab" id="tab-rules"><h2 class="stage-title no-js-only">Rules</h2><section class="card" id="t-branch"><h3>Branches</h3><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Rule</th><th>Binds</th><th>State</th></tr></thead><tbody><tr data-part="wr-001 every change is made on a branch taken from `main`; nobody commits to `main` directly."><td class="nowrap mono">WR-001</td><td>Every change is made on a branch taken from <code>main</code>; nobody commits to <code>main</code> directly.<span class="sub"><code>main</code> is what gets deployed.</span></td><td>Everyone</td><td class="center"><span class="pill status-agreed">Agreed</span><span class="sub">Example team, 2026-12-12</span></td></tr><tr data-part="wr-002 a branch belongs to one issue and is deleted after it is merged."><td class="nowrap mono">WR-002</td><td>A branch belongs to one issue and is deleted after it is merged.</td><td>Everyone</td><td class="center"><span class="pill status-agreed">Agreed</span><span class="sub">Example team, 2026-12-12</span></td></tr></tbody></table></div></section><section class="card" id="t-commit"><h3>Commits</h3><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Rule</th><th>Binds</th><th>State</th></tr></thead><tbody><tr data-part="wr-003 the first line of a commit message says what changed, in the imperative, and ends with the issue number in brackets."><td class="nowrap mono">WR-003</td><td>The first line of a commit message says what changed, in the imperative, and ends with the issue number in brackets.</td><td>Everyone</td><td class="center"><span class="pill status-agreed">Agreed</span><span class="sub">Example team, 2026-12-12</span></td></tr></tbody></table></div></section><section class="card" id="t-review"><h3>Review</h3><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Rule</th><th>Binds</th><th>State</th></tr></thead><tbody><tr data-part="wr-004 a pull request is merged only after the reviewer approved it."><td class="nowrap mono">WR-004</td><td>A pull request is merged only after the reviewer approved it.</td><td>Everyone</td><td class="center"><span class="pill status-agreed">Agreed</span><span class="sub">Example team, 2026-12-12</span></td></tr><tr data-part="wr-005 a change to a file under `docs/**/source/` is reviewed together with the documents rendered from it."><td class="nowrap mono">WR-005</td><td>A change to a file under <code>docs/**/source/</code> is reviewed together with the documents rendered from it.<span class="sub">The source and the rendered document must not drift apart.</span></td><td>Everyone</td><td class="center"><span class="pill status-agreed">Agreed</span><span class="sub">Example team, 2026-12-12</span></td></tr></tbody></table></div></section><section class="card" id="t-merge"><h3>Merging</h3><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Rule</th><th>Binds</th><th>State</th></tr></thead><tbody><tr data-part="wr-006 how a pull request is merged: merge commit, squash or rebase."><td class="nowrap mono">WR-006</td><td>How a pull request is merged: merge commit, squash or rebase.<span class="sub">DEC-029</span></td><td>Everyone</td><td class="center"><span class="pill status-reviewing">Open</span></td></tr></tbody></table></div></section><section class="card" id="t-release"><h3>Releases</h3><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Rule</th><th>Binds</th><th>State</th></tr></thead><tbody><tr data-part="wr-009 a release is marked with a tag on `main`, created by the maintainer."><td class="nowrap mono">WR-009</td><td>A release is marked with a tag on <code>main</code>, created by the maintainer.</td><td>Everyone</td><td class="center"><span class="pill status-reviewing">Proposed</span><span class="sub">DEC-030</span></td></tr></tbody></table></div></section><section class="card" id="t-issue"><h3>Issues</h3><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Rule</th><th>Binds</th><th>State</th></tr></thead><tbody><tr data-part="wr-007 an issue that implements or changes a requirement names the requirement id (`req-...`) in its requirements field."><td class="nowrap mono">WR-007</td><td>An issue that implements or changes a requirement names the requirement id (<code>REQ-...</code>) in its Requirements field.<span class="sub">So that a change can be traced to what was agreed.</span></td><td>Everyone</td><td class="center"><span class="pill status-agreed">Agreed</span><span class="sub">Example team, 2026-12-12</span></td></tr></tbody></table></div></section><section class="card" id="t-agents"><h3>Agents</h3><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Rule</th><th>Binds</th><th>State</th></tr></thead><tbody><tr data-part="wr-008 an agent commits on a branch and never pushes, merges or opens a pull request without being told to for that change."><td class="nowrap mono">WR-008</td><td>An agent commits on a branch and never pushes, merges or opens a pull request without being told to for that change.</td><td>Agents</td><td class="center"><span class="pill status-agreed">Agreed</span><span class="sub">Example team, 2026-12-12</span></td></tr></tbody></table></div></section></section>
+<section class="tab" id="tab-formats"><h2 class="stage-title no-js-only">Formats and templates</h2><section class="card"><h3>Branch name</h3><dl class="meta"><dt>Shape</dt><dd class="wide"><code>&lt;type&gt;/&lt;issue number&gt;-&lt;short-name&gt;</code> · required</dd><dt>Pattern</dt><dd class="wide"><code>^(feature|fix|docs)/[0-9]+-[a-z0-9]+(-[a-z0-9]+)*$</code></dd><dt>Right</dt><dd class="wide"><code>feature/123-cancel-order</code><br><code>fix/131-refund-amount</code></dd><dt>Wrong</dt><dd class="wide"><code>Feature/123</code><br><code>cancel-order</code></dd><dt>Note</dt><dd class="wide"><code>type</code> is feature, fix or docs.</dd></dl></section><section class="card"><h3>Commit message</h3><dl class="meta"><dt>Shape</dt><dd class="wide"><code>&lt;what changed&gt; (#&lt;issue number&gt;)</code> · required</dd><dt>Pattern</dt><dd class="wide"><code>^\S.{0,71} \(#[0-9]+\)$</code></dd><dt>Right</dt><dd class="wide"><code>Refuse cancelling a shipped order (#123)</code></dd><dt>Wrong</dt><dd class="wide"><code>fixed stuff</code><br><code>(#123)</code></dd><dt>Note</dt><dd class="wide">The issue number goes at the end. A line that starts with <code>#</code> is a comment to git and is dropped when the message is written in an editor.</dd></dl></section><section class="card"><h3>Issue reference</h3><dl class="meta"><dt>Shape</dt><dd class="wide"><code>#&lt;issue number&gt;</code> · required</dd><dt>Pattern</dt><dd class="wide"><code>#[0-9]+</code></dd><dt>Right</dt><dd class="wide"><code>#123</code></dd></dl></section><section class="card"><h3>Issue: Bug</h3><p class="def">Something works differently from what the documents say.</p><div class="table-wrap"><table class=""><thead><tr><th>Field</th><th>Required</th><th>What to write</th></tr></thead><tbody><tr><td class="name">What happened</td><td class="center">●</td><td>What you did and what you saw.</td></tr><tr><td class="name">What should have happened</td><td class="center">●</td><td>With the document that says so, if you know it.</td></tr><tr><td class="name">Requirements</td><td class="center"></td><td>The requirement ids this touches (REQ-...).</td></tr></tbody></table></div></section><section class="card"><h3>Issue: Change</h3><p class="def">Something has to be built or changed.</p><div class="table-wrap"><table class=""><thead><tr><th>Field</th><th>Required</th><th>What to write</th></tr></thead><tbody><tr><td class="name">What is needed</td><td class="center">●</td><td>In the words of the person who asked.</td></tr><tr><td class="name">Requirements</td><td class="center">●</td><td>The requirement ids (REQ-...). A change no requirement asks for goes to the requirements first.</td></tr></tbody></table></div></section><section class="card"><h3>Change request</h3><div class="table-wrap"><table class=""><thead><tr><th>Field</th><th>What to write</th></tr></thead><tbody><tr><td class="name">What changed</td><td>In two or three sentences.</td></tr><tr><td class="name">Issue</td><td>Closes #...</td></tr><tr><td class="name">Requirements</td><td>The requirement ids this implements or changes.</td></tr></tbody></table></div><h4>Checklist</h4><ul><li>The tests pass</li><li>Documents rendered again when a file under docs/**/source/ changed</li></ul></section></section>
+<section class="tab" id="tab-tools"><h2 class="stage-title no-js-only">Tools</h2><section class="card" id="tool-slack"><h3>Slack<span class="cc">slack</span></h3><p class="def">Day to day talk in the team and with the customer&#x27;s project members. Nothing is decided here: a decision goes to the decision register.</p><dl class="meta"><dt>How an agent gets there</dt><dd class="wide">Connector (MCP): Slack connector (checked 2026-12-12)</dd><dt>An agent may</dt><dd class="wide">Read: yes · Write: only after asking<span class="sub">Never posts in #shop-customer.</span></dd><dt>How to point to it</dt><dd class="wide">The link of the message (Copy link), with the date and who wrote it.</dd><dt>Where secrets are kept</dt><dd class="wide">The connector signs in as the person using it; no token is kept in the project.</dd><dt>Address</dt><dd class="wide">https://example-org.slack.com</dd></dl><div class="table-wrap"><table class=""><thead><tr><th>Place</th><th>What is there</th><th>Address</th></tr></thead><tbody><tr data-part="#shop-dev talk among the developers"><td class="name">#shop-dev</td><td>Talk among the developers</td><td><span class="sub mono">C0000000001</span></td></tr><tr data-part="#shop-customer questions to the customer and their answers"><td class="name">#shop-customer</td><td>Questions to the customer and their answers</td><td><span class="sub mono">C0000000002</span></td></tr></tbody></table></div></section><section class="card" id="tool-github"><h3>GitHub<span class="cc">github</span></h3><p class="def">The code, the issues and the pull requests.</p><dl class="meta"><dt>How an agent gets there</dt><dd class="wide">Command line: gh (checked 2026-12-12)</dd><dt>An agent may</dt><dd class="wide">Read: yes · Write: only after asking</dd><dt>How to point to it</dt><dd class="wide">The issue or pull request number with its link.</dd><dt>Address</dt><dd class="wide">https://github.com/example-org/online-shop</dd></dl><div class="table-wrap"><table class=""><thead><tr><th>Place</th><th>What is there</th><th>Address</th></tr></thead><tbody><tr data-part="issues bugs and changes"><td class="name">Issues</td><td>Bugs and changes</td><td><a class="ref" href="https://github.com/example-org/online-shop/issues">https://github.com/example-org/online-shop/issues</a></td></tr></tbody></table></div></section><section class="card" id="tool-wiki"><h3>Customer wiki<span class="cc">wiki</span></h3><p class="def">The customer&#x27;s own manuals and business rules.</p><dl class="meta"><dt>How an agent gets there</dt><dd class="wide">No connection</dd><dt>An agent may</dt><dd class="wide">Read: no · Write: no<span class="sub">The user reads it and brings what is needed.</span></dd><dt>How to point to it</dt><dd class="wide">The page title and the date it was read.</dd></dl><p class="none">No place listed yet.</p></section><p class="note">Places that must not be shared are kept in docs/local/rules/ on each person&#x27;s computer and are not in this document.</p></section>
+<p class="note" style="margin-top:28px">Generated from the source files. Edit the source, not this file.</p>
+</main>
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  function show(name){
+    tabs.forEach(function(b){b.classList.toggle('on',b.dataset.tab===name);});
+    [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.id==='tab-'+name);});
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab);history.replaceState(null,'','#tab-'+b.dataset.tab);});});
+  function route(){
+    var id=location.hash.slice(1); if(!id){show(tabs.length?tabs[0].dataset.tab:'');return;}
+    var el=document.getElementById(id); if(!el){show(tabs.length?tabs[0].dataset.tab:'');return;}
+    var tab=el.classList.contains('tab')?el:el.closest('.tab');
+    if(tab){show(tab.id.slice(4)); if(el.classList.contains('card')){pick(el);} if(el!==tab){el.scrollIntoView();}}
+  }
+  function pick(card){
+    var tab=card.closest('.tab');
+    [].forEach.call(tab.querySelectorAll('.detail .card'),function(c){c.classList.toggle('on',c===card);});
+    [].forEach.call(tab.querySelectorAll('.pick'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+card.id);});
+    var chosen=tab.querySelector('.pick.on');      // keep the chosen entry in sight inside its list
+    var list=chosen&&(chosen.closest('.picks')||chosen.parentNode);
+    if(list){var r=chosen.getBoundingClientRect(), l=list.getBoundingClientRect();
+      if(r.height&&(r.top<l.top||r.bottom>l.bottom)){list.scrollTop+=r.top-l.top-8;}}
+  }
+  [].forEach.call(document.querySelectorAll('.browse'),function(box){
+    var first=box.querySelector('.detail .card'); if(first){pick(first);}
+    var input=box.querySelector('input.filter'), area=box.querySelector('select.area'), shown=box.querySelector('.shown b');
+    function apply(){
+      var words=input.value.toLowerCase().split(/\s+/).filter(Boolean), code=area?area.value:'', count=0, firstHit=null;
+      [].forEach.call(box.querySelectorAll('.pick'),function(a){
+        var own=a.dataset.own||'', all=a.dataset.search||'';
+        var ok=(!code||a.dataset.area===code)&&words.every(function(w){return all.indexOf(w)>=0;});
+        a.parentNode.style.display=ok?'':'none';
+        var inside=ok&&words.length&&!words.every(function(w){return own.indexOf(w)>=0;});
+        a.classList.toggle('sub-hit',!!inside);
+        if(inside){
+          var names=(a.dataset.parts||'').split('|').filter(function(part){return words.some(function(w){return part.toLowerCase().indexOf(w)>=0;});});
+          a.querySelector('.hitline').textContent=names.slice(0,4).join(', ');
+        }
+        if(ok){count++; if(!firstHit){firstHit=a;}}
+      });
+      [].forEach.call(box.querySelectorAll('.picks .group'),function(g){
+        var any=false, n=g.nextElementSibling;
+        while(n&&!n.classList.contains('group')&&!n.classList.contains('nothing')){if(n.style.display!=='none'){any=true;} n=n.nextElementSibling;}
+        g.style.display=any?'':'none';
+      });
+      box.querySelector('.nothing').style.display=count?'none':'block';
+      if(shown){shown.textContent=count;}
+      [].forEach.call(box.querySelectorAll('.detail tr[data-part]'),function(row){
+        row.classList.toggle('hit',words.length>0&&words.some(function(w){return row.dataset.part.indexOf(w)>=0;}));
+      });
+      var current=box.querySelector('.pick.on');
+      if(firstHit&&(!current||current.parentNode.style.display==='none')){pick(document.getElementById(firstHit.getAttribute('href').slice(1)));}
+    }
+    input.addEventListener('input',apply); if(area){area.addEventListener('change',apply);}
+    [].forEach.call(box.querySelectorAll('.pick'),function(a){
+      a.addEventListener('click',function(event){
+        event.preventDefault(); pick(document.getElementById(a.getAttribute('href').slice(1)));
+        history.replaceState(null,'',a.getAttribute('href'));
+      });
+    });
+  });
+  window.addEventListener('hashchange',route); route();
+  [].forEach.call(document.querySelectorAll('svg.erd'),function(svg){
+    [].forEach.call(svg.querySelectorAll('.ent'),function(ent){
+      ent.addEventListener('mouseenter',function(){
+        var key=ent.dataset.key, hit={}; hit[key]=1; svg.classList.add('focus');
+        [].forEach.call(svg.querySelectorAll('.edge'),function(e){
+          var on=e.dataset.a===key||e.dataset.b===key; e.classList.toggle('hit',on);
+          if(on){hit[e.dataset.a]=1; hit[e.dataset.b]=1;}
+        });
+        [].forEach.call(svg.querySelectorAll('.ent'),function(n){n.classList.toggle('hit',!!hit[n.dataset.key]);});
+      });
+      ent.addEventListener('mouseleave',function(){svg.classList.remove('focus');});
+    });
+  });
+  [].forEach.call(document.querySelectorAll('button.zoom'),function(button){
+    button.addEventListener('click',function(){
+      var box=button.parentNode.nextElementSibling, full=box.classList.toggle('full');
+      button.textContent=full?button.dataset.fit:button.dataset.full;
+    });
+  });
+  if(window.innerWidth<760){      // fitted to a narrow window the text of a diagram is too small to read: start at actual size
+    [].forEach.call(document.querySelectorAll('button.zoom'),function(button){button.click();});
+  }
+  [].forEach.call(document.querySelectorAll('button.copy'),function(button){
+    button.addEventListener('click',function(){
+      var source=document.getElementById(button.dataset.copy); if(!source||!navigator.clipboard){return;}
+      navigator.clipboard.writeText(source.textContent).then(function(){
+        var old=button.textContent; button.textContent=button.dataset.done; button.classList.add('done');
+        setTimeout(function(){button.textContent=old; button.classList.remove('done');},1200);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

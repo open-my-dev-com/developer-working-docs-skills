@@ -1,0 +1,217 @@
+{
+  "type": "aws_lb",
+  "name": "aws_lb",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/lb.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "access_logs",
+      "required": false,
+      "fields": [
+        {
+          "key": "bucket",
+          "required": true
+        },
+        {
+          "key": "enabled",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "key": "prefix",
+          "required": false
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "connection_logs",
+      "required": false,
+      "fields": [
+        {
+          "key": "bucket",
+          "required": true
+        },
+        {
+          "key": "enabled",
+          "required": false,
+          "default": "false"
+        },
+        {
+          "key": "prefix",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "client_keep_alive",
+      "required": false,
+      "default": "3600 seconds"
+    },
+    {
+      "key": "customer_owned_ipv4_pool",
+      "required": false
+    },
+    {
+      "key": "desync_mitigation_mode",
+      "required": false
+    },
+    {
+      "key": "dns_record_client_routing_policy",
+      "required": false
+    },
+    {
+      "key": "drop_invalid_header_fields",
+      "required": false,
+      "default": "false",
+      "security": true
+    },
+    {
+      "key": "enable_cross_zone_load_balancing",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "enable_deletion_protection",
+      "required": false,
+      "default": "false",
+      "security": true
+    },
+    {
+      "key": "enable_http2",
+      "required": false,
+      "default": "true"
+    },
+    {
+      "key": "enable_tls_version_and_cipher_suite_headers",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "enable_xff_client_port",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "enable_waf_fail_open",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "enable_zonal_shift",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "enforce_security_group_inbound_rules_on_private_link_traffic",
+      "required": false
+    },
+    {
+      "key": "idle_timeout",
+      "required": false,
+      "default": "60"
+    },
+    {
+      "key": "internal",
+      "required": false,
+      "default": "false",
+      "security": true
+    },
+    {
+      "key": "ip_address_type",
+      "required": false
+    },
+    {
+      "key": "ipam_pools",
+      "required": false,
+      "fields": [
+        {
+          "key": "ipv4_ipam_pool_id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "load_balancer_type",
+      "required": false,
+      "default": "application"
+    },
+    {
+      "key": "minimum_load_balancer_capacity",
+      "required": false,
+      "fields": [
+        {
+          "key": "capacity_units",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "name",
+      "required": false
+    },
+    {
+      "key": "name_prefix",
+      "required": false
+    },
+    {
+      "key": "security_groups",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "preserve_host_header",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "subnet_mapping",
+      "required": false,
+      "fields": [
+        {
+          "key": "subnet_id",
+          "required": true
+        },
+        {
+          "key": "allocation_id",
+          "required": false
+        },
+        {
+          "key": "ipv6_address",
+          "required": false
+        },
+        {
+          "key": "private_ipv4_address",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "subnets",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "xff_header_processing_mode",
+      "required": false,
+      "default": "append"
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

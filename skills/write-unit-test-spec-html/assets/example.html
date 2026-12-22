@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UT-RESP Response generation by input value</title>
+<style>
+:root{
+  --ink:#18222d; --muted:#5d6b78; --line:#cdd6dc; --head:#e8eef0;
+  --group:#f3f6f7; --paper:#ffffff; --bg:#f5f7f8; --accent:#0b6b5d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:14px/1.6 "Pretendard","Noto Sans KR","Noto Sans JP",-apple-system,BlinkMacSystemFont,
+       "Segoe UI","Hiragino Sans","Yu Gothic UI","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{
+  max-width:1200px; margin:40px auto; padding:40px 44px 48px;
+  background:var(--paper); border:1px solid var(--line); border-radius:10px;
+}
+.kind{
+  display:flex; align-items:center; margin:0 0 8px; color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.08em;
+}
+.kind .code{
+  margin-left:10px; padding:2px 9px; border:1px solid var(--line); border-radius:999px;
+  color:var(--ink); background:var(--group); letter-spacing:.02em;
+  font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+.meta .empty{color:var(--muted)}
+.history{margin:0 0 32px}
+.history summary{
+  display:inline-flex; align-items:center; gap:10px; padding:4px 0;
+  cursor:pointer; list-style:none; font-size:16px; font-weight:700; user-select:none;
+}
+.history summary::-webkit-details-marker{display:none}
+.history summary::before{
+  content:""; width:7px; height:7px; margin:0 3px 2px 2px;
+  border-right:2px solid var(--muted); border-bottom:2px solid var(--muted);
+  transform:rotate(-45deg); transition:transform .15s ease;
+}
+.history[open] summary::before{transform:rotate(45deg)}
+.history .count{
+  padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line);
+  color:var(--muted); font-size:12px; font-weight:600; line-height:18px;
+}
+.history .table-wrap{margin-top:12px}
+.history col.c-date{width:104px}
+.history col.c-author{width:128px}
+.history td.h-key{background:var(--group); text-align:center; white-space:nowrap}
+h1{margin:0 0 24px; font-size:26px; line-height:1.3; font-weight:700; letter-spacing:-.01em}
+.meta{
+  display:grid; grid-template-columns:max-content 1fr max-content 1fr; gap:10px 20px;
+  margin:0 0 20px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.meta dt{color:var(--muted); font-size:12px; font-weight:600; line-height:22px}
+.meta dd{margin:0; line-height:22px}
+.meta .wide{grid-column:2 / -1}
+.bar{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin:0 0 12px}
+h2{margin:0; font-size:16px; font-weight:700}
+.legend{margin:0; color:var(--muted); font-size:12px}
+.legend b{color:var(--ink)}
+.legend .o{color:var(--accent)}
+.table-wrap{overflow-x:auto}
+table{
+  border-collapse:collapse; width:100%; border:1px solid var(--line);
+  font-size:13px; line-height:20px;
+}
+th,td{
+  border:1px solid var(--line); padding:5px 10px; height:32px;
+  vertical-align:middle; text-align:left; font-weight:400;
+}
+thead th{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+col.c-section{width:88px}
+col.c-gutter{width:24px}
+col.c-case{width:44px}
+th.case{padding:8px 0; vertical-align:top}
+th.case span{
+  display:inline-block; writing-mode:vertical-rl; text-orientation:upright; white-space:nowrap;
+  font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  letter-spacing:-.04em;
+}
+th.case .hy{font-style:normal; text-orientation:sideways; margin-inline:3px}
+td.mark{padding-left:0; padding-right:0}
+td.section{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+td.gutter{padding:0; background:var(--group); border-top-style:hidden}
+td.gutter::before{content:""; display:block; width:23px}
+td.item{min-width:260px}
+td.group{background:var(--group); font-weight:600}
+td.cases-empty{background:var(--group)}
+td.mark{text-align:center; font-weight:700; color:var(--accent)}
+code{
+  font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  padding:1px 5px; border-radius:4px; background:var(--group); border:1px solid var(--line);
+}
+td.group code{background:var(--paper)}
+@media (max-width:720px){
+  .sheet{margin:0; padding:24px 16px 32px; border:0; border-radius:0}
+  .meta{grid-template-columns:max-content 1fr}
+  .meta .wide{grid-column:2}
+  .bar{flex-direction:column; gap:4px}
+}
+@page{size:A4; margin:12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{background:#fff}
+  .sheet{max-width:none; margin:0; padding:0; border:0}
+  .table-wrap{overflow:visible}
+  tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main class="sheet">
+<p class="kind">Unit Test Specification<span class="code">UT-RESP</span></p>
+<h1>Response generation by input value</h1>
+<dl class="meta">
+<dt>Date</dt><dd>2026-12-07</dd>
+<dt>Author</dt><dd>Example Author</dd>
+<dt>Updated</dt><dd><span class="empty">None</span></dd>
+<dt>Updated by</dt><dd><span class="empty">None</span></dd>
+<dt>Scope</dt><dd class="wide">Verifies the response body format and field values, the response header, and whether the log <code>response.sent</code> is output when the input x is 2 or 3.</dd>
+</dl>
+<details class="history"><summary>History<span class="count">1</span></summary><div class="table-wrap"><table><colgroup><col class="c-date"><col class="c-author"><col></colgroup><thead><tr><th>Date</th><th>Author</th><th>Changes</th></tr></thead><tbody>
+<tr><td class="h-key">2026-12-07</td><td class="h-key">Example Author</td><td>Initial version</td></tr>
+</tbody></table></div></details>
+<div class="bar">
+<h2>Test cases</h2>
+<p class="legend"><b class="o">O</b> = the row holds for the case · <b>blank</b> = it does not</p>
+</div>
+<div class="table-wrap">
+<table>
+<colgroup><col class="c-section"><col class="c-gutter"><col class="c-gutter"><col class="c-gutter"><col class="c-item"><col class="c-case"><col class="c-case"></colgroup>
+<thead><tr><th rowspan="2">Section</th><th rowspan="2" colspan="4">Item</th><th colspan="2">Case code</th></tr><tr><th class="case"><span>UT<i class="hy">-</i>RESP<i class="hy">-</i>01</span></th><th class="case"><span>UT<i class="hy">-</i>RESP<i class="hy">-</i>02</span></th></tr></thead>
+<tbody>
+<tr><td class="section" rowspan="3">Conditions</td><td class="item group" colspan="4">Value of x</td><td class="cases-empty" colspan="2"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item" colspan="3">2</td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item" colspan="3">3</td><td class="mark"></td><td class="mark">O</td></tr>
+<tr><td class="section" rowspan="13">Expected results</td><td class="item group" colspan="4">Response body</td><td class="cases-empty" colspan="2"></td></tr>
+<tr><td class="gutter" rowspan="8"></td><td class="item" colspan="3">The format is JSON</td><td class="mark">O</td><td class="mark">O</td></tr>
+<tr><td class="item group" colspan="3">JSON</td><td class="cases-empty" colspan="2"></td></tr>
+<tr><td class="gutter" rowspan="6"></td><td class="item group" colspan="2">a</td><td class="cases-empty" colspan="2"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item">2</td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item">3</td><td class="mark"></td><td class="mark">O</td></tr>
+<tr><td class="item group" colspan="2">b</td><td class="cases-empty" colspan="2"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item">&quot;A&quot;</td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item">&quot;B&quot;</td><td class="mark"></td><td class="mark">O</td></tr>
+<tr><td class="item group" colspan="4">Response header</td><td class="cases-empty" colspan="2"></td></tr>
+<tr><td class="gutter" rowspan="1"></td><td class="item" colspan="3"><code>Content-Type</code> is <code>application/json</code></td><td class="mark">O</td><td class="mark">O</td></tr>
+<tr><td class="item group" colspan="4">Log</td><td class="cases-empty" colspan="2"></td></tr>
+<tr><td class="gutter" rowspan="1"></td><td class="item" colspan="3">The log <code>response.sent</code> is output</td><td class="mark">O</td><td class="mark"></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+<script type="application/json" id="spec-source">
+{
+  "lang": "en",
+  "code": "UT-RESP",
+  "title": "Response generation by input value",
+  "date": "2026-12-07",
+  "author": "Example Author",
+  "updated": "",
+  "updated_by": "",
+  "history": [
+    {
+      "date": "2026-12-07",
+      "author": "Example Author",
+      "changes": [
+        "Initial version"
+      ]
+    }
+  ],
+  "summary": "Verifies the response body format and field values, the response header, and whether the log `response.sent` is output when the input x is 2 or 3.",
+  "cases": [
+    "UT-RESP-01",
+    "UT-RESP-02"
+  ],
+  "conditions": [
+    {
+      "title": "Value of x",
+      "children": [
+        {
+          "text": "2",
+          "cases": [
+            "UT-RESP-01"
+          ]
+        },
+        {
+          "text": "3",
+          "cases": [
+            "UT-RESP-02"
+          ]
+        }
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "title": "Response body",
+      "children": [
+        {
+          "text": "The format is JSON",
+          "cases": [
+            "UT-RESP-01",
+            "UT-RESP-02"
+          ]
+        },
+        {
+          "title": "JSON",
+          "children": [
+            {
+              "title": "a",
+              "children": [
+                {
+                  "text": "2",
+                  "cases": [
+                    "UT-RESP-01"
+                  ]
+                },
+                {
+                  "text": "3",
+                  "cases": [
+                    "UT-RESP-02"
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "b",
+              "children": [
+                {
+                  "text": "\"A\"",
+                  "cases": [
+                    "UT-RESP-01"
+                  ]
+                },
+                {
+                  "text": "\"B\"",
+                  "cases": [
+                    "UT-RESP-02"
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Response header",
+      "children": [
+        {
+          "text": "`Content-Type` is `application/json`",
+          "cases": [
+            "UT-RESP-01",
+            "UT-RESP-02"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Log",
+      "children": [
+        {
+          "text": "The log `response.sent` is output",
+          "cases": [
+            "UT-RESP-01"
+          ]
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(function () {
+  window.addEventListener("beforeprint", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("details:not([open])"), function (el) {
+      el.open = true; el.dataset.printOpened = "1";
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("details[data-print-opened]"), function (el) {
+      el.open = false; delete el.dataset.printOpened;
+    });
+  });
+})();
+</script>
+</body>
+</html>

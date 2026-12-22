@@ -1,0 +1,168 @@
+{
+ "id": "MOD-ORD-002",
+ "name": "Cancel check",
+ "status": "confirmed",
+ "confirmed_by": "Kim",
+ "confirmed_on": "2026-12-18",
+ "history": [
+  {
+   "date": "2026-12-18",
+   "by": "Kim",
+   "change": "First version."
+  }
+ ],
+ "component": "Order service (server)",
+ "responsibility": "Answers whether an order can still be cancelled, from the order status and the payment time. It is a calculation that uses neither storage nor a clock, so the rules can be tested on their own.",
+ "requirements": [
+  "REQ-ORD-002"
+ ],
+ "holds": [],
+ "unexpected": [
+  "It reads and writes nothing, so there is no failure outside the processing order."
+ ],
+ "values": [
+  {
+   "key": "CANCEL_WINDOW_SECONDS",
+   "label": "Cancel window",
+   "value": 3600,
+   "unit": "seconds",
+   "what": "The time from the payment time during which the order can be cancelled.",
+   "requirement": "REQ-ORD-002"
+  }
+ ],
+ "calculations": [
+  {
+   "key": "deadline",
+   "name": "Cancel deadline",
+   "formula": "deadline = paid_at + CANCEL_WINDOW_SECONDS",
+   "terms": [
+    {
+     "name": "paid_at",
+     "label": "Payment time",
+     "what": "The time the payment was completed."
+    },
+    {
+     "name": "deadline",
+     "label": "Cancel deadline",
+     "what": "The order can be cancelled up to this time, including this time."
+    }
+   ],
+   "examples": [
+    {
+     "given": "paid_at = 10:00:00, now = 11:00:00",
+     "result": "deadline = 11:00:00. now equals deadline, so it is within the window."
+    },
+    {
+     "given": "paid_at = 10:00:00, now = 11:00:01",
+     "result": "deadline = 11:00:00. now is later than deadline, so the window has passed."
+    }
+   ]
+  }
+ ],
+ "operations": [
+  {
+   "key": "may_cancel",
+   "name": "Judge whether the order can be cancelled",
+   "summary": "Answers whether the order can be cancelled",
+   "purpose": "Called by the order cancellation module before it cancels an order. Answers whether the order can be cancelled and, if not, the reason.",
+   "when": {
+    "kind": "call"
+   },
+   "requirements": [
+    "REQ-ORD-002"
+   ],
+   "takes": [
+    {
+     "name": "status",
+     "label": "Order status",
+     "type": "OrderStatus",
+     "required": true,
+     "rule": "One of `PAID`, `PICKING`, `SHIPPED`, `CANCELLED`."
+    },
+    {
+     "name": "paid_at",
+     "label": "Payment time",
+     "type": "time",
+     "required": true,
+     "rule": "The time the payment was completed."
+    },
+    {
+     "name": "now",
+     "label": "Judgment time",
+     "type": "time",
+     "required": true,
+     "rule": "A value earlier than `paid_at` is not checked. It is judged as within the window."
+    }
+   ],
+   "gives": [
+    {
+     "name": "allowed",
+     "label": "Cancel allowed",
+     "type": "boolean",
+     "what": "True if the order can be cancelled."
+    },
+    {
+     "name": "deny_reason",
+     "label": "Reason for refusal",
+     "type": "text",
+     "what": "An empty string if allowed. If refused, `state` (because of the order status) or `too_late` (because of the deadline)."
+    }
+   ],
+   "names": [
+    {
+     "name": "deadline",
+     "label": "Cancel deadline",
+     "type": "time",
+     "what": "Found with the calculation in section 5.2."
+    }
+   ],
+   "steps": [
+    {
+     "does": "Checks whether the order status is paid. If not, answers that cancelling is not possible.",
+     "flow": "Is the status not paid?",
+     "only_if": "status != PAID",
+     "steps": [
+      {
+       "does": "Answers not possible, with the order status as the reason.",
+       "flow": "Answer not possible (state)",
+       "expr": "allowed = false; deny_reason = \"state\"",
+       "ends": "ok"
+      }
+     ]
+    },
+    {
+     "does": "Calculates the cancel deadline.",
+     "flow": "Calculate the deadline",
+     "expr": "deadline = paid_at + CANCEL_WINDOW_SECONDS"
+    },
+    {
+     "does": "Checks whether the judgment time is past the deadline. If it is, answers not possible.",
+     "flow": "Is it past the deadline?",
+     "only_if": "now > deadline",
+     "steps": [
+      {
+       "does": "Answers not possible, with the deadline as the reason.",
+       "flow": "Answer not possible (deadline)",
+       "expr": "allowed = false; deny_reason = \"too_late\"",
+       "ends": "ok"
+      }
+     ]
+    },
+    {
+     "does": "Answers allowed.",
+     "flow": "Answer allowed",
+     "expr": "allowed = true; deny_reason = \"\"",
+     "ends": "ok"
+    }
+   ],
+   "notes": [
+    "\"When picking has not started\" in the requirement is the paid status.",
+    "The status check comes before the deadline check. If both apply, the reason is `state`.",
+    "The same time as the deadline is within the window."
+   ],
+   "keeps": [
+    "The same three inputs always give the same answer."
+   ]
+  }
+ ]
+}

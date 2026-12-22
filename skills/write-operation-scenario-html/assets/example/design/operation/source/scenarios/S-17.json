@@ -1,0 +1,27 @@
+{
+  "id": "S-17",
+  "kind": "routine",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "Change the merchant key of the payment provider",
+  "when": "Once a year, and when somebody who knew it leaves",
+  "without_it": "A key somebody took along stays valid.",
+  "for": [
+    "S-10"
+  ],
+  "risk": "The tasks start again: a short interruption. The old key is revoked only after a payment went through with the new one.",
+  "by": "ops",
+  "steps": [
+    {
+      "where": "Document of S-10, step 4",
+      "do": "Issue and store a new key as written there; revoke the old one after one payment went through.",
+      "look": "The list of keys in the console",
+      "pass": "One active key, issued today"
+    },
+    {
+      "block": "restart_tasks"
+    }
+  ],
+  "basis": "Customer's security standard, section 4.4."
+}

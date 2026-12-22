@@ -1,0 +1,27 @@
+{
+  "id": "DEC-004",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Change the delivery address of an order",
+  "question": "Given when picking and packing start, can the change deadline be dispatch, or does it have to be 1 hour as for cancellation?",
+  "waiting_on": [
+    "Customer: warehouse team"
+  ],
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "requirements",
+    "where": "REQ-ORD-002",
+    "source": {
+      "kind": "meeting",
+      "label": "Weekly meeting, 2026-12-08",
+      "ref": "docs/meetings/2026-12-08-weekly.md"
+    }
+  },
+  "progress": [
+    {
+      "date": "2026-12-09",
+      "note": "Customer: purchasing team: Could not say: the deadline depends on how the warehouse works. Redirected to the warehouse team."
+    }
+  ]
+}

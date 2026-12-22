@@ -1,0 +1,16 @@
+{
+  "id": "DEC-066",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Key for the production database",
+  "question": "Production holds personal data: must the database be encrypted with a key the customer manages, and who administers that key?",
+  "waiting_on": [
+    "Customer: security team"
+  ],
+  "raised": {
+    "on": "2026-12-09",
+    "by": "Kim",
+    "doc": "environment",
+    "where": "db.kms_key_id"
+  }
+}

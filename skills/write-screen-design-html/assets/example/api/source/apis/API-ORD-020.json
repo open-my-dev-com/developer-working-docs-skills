@@ -1,0 +1,136 @@
+{
+  "id": "API-ORD-020",
+  "status": "draft",
+  "group": "Orders",
+  "title": "Get one order",
+  "method": "GET",
+  "path": "/orders/{orderNo}",
+  "operation": "getOrder",
+  "does": "Returns one order with its member and its payment, for the order detail screen.",
+  "history": [
+    {
+      "date": "2026-12-10",
+      "by": "Kim",
+      "kind": "new",
+      "changes": [
+        "First version: basics, response items and the outline of the flow."
+      ]
+    }
+  ],
+  "called_from": [
+    {
+      "screen": "SCR-ORD-020",
+      "note": "when the screen opens"
+    }
+  ],
+  "auth": {
+    "required": true,
+    "roles": [
+      "staff"
+    ]
+  },
+  "request": {
+    "path": [
+      {
+        "name": "orderNo",
+        "type": "integer",
+        "required": true,
+        "rule": "The order number.",
+        "example": 10042
+      }
+    ],
+    "query": [],
+    "body": {
+      "none": "A GET has no body."
+    }
+  },
+  "responses": {
+    "success": [
+      {
+        "status": 200,
+        "when": "The order exists."
+      }
+    ],
+    "body": {
+      "items": [
+        {
+          "name": "orderNo",
+          "type": "integer",
+          "always": true,
+          "note": "The order number.",
+          "example": 10042
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "always": true,
+          "note": "The state of the order.",
+          "code_set": "order_status",
+          "example": "PAID"
+        },
+        {
+          "name": "memberName",
+          "type": "string",
+          "always": true,
+          "note": "The name of the member who ordered.",
+          "example": "Park"
+        },
+        {
+          "name": "paidAt",
+          "type": "datetime",
+          "always": true,
+          "note": "When it was paid.",
+          "example": "2026-12-09T10:12:00+09:00"
+        }
+      ]
+    },
+    "errors": [
+      {
+        "status": 404,
+        "code": "ORDER_NOT_FOUND",
+        "title": "The order was not found",
+        "when": "No such order, or it is hidden.",
+        "message": "Screen message `not_found`.",
+        "retry": "No"
+      }
+    ]
+  },
+  "flow": [
+    {
+      "id": "1",
+      "kind": "step",
+      "title": "Authentication and permission",
+      "checks": "As the common rules say; the role is `staff`.",
+      "exits": [
+        {
+          "when": "Token fails the verification",
+          "error": "UNAUTHENTICATED",
+          "log": "request.refused"
+        },
+        {
+          "when": "Role missing",
+          "error": "FORBIDDEN",
+          "log": "request.refused"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "kind": "step",
+      "title": "Read the order",
+      "exits": [
+        {
+          "when": "0 rows",
+          "error": "ORDER_NOT_FOUND",
+          "log": "request.refused"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "kind": "end",
+      "status": 200,
+      "title": "Return 200"
+    }
+  ]
+}

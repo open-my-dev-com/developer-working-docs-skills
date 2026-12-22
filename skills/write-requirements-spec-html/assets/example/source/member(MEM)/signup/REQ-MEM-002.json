@@ -1,0 +1,39 @@
+{
+  "id": "REQ-MEM-002",
+  "title": "Withdraw from membership",
+  "actor": "Member",
+  "statement": "Member must be able to withdraw from membership on their own, without contacting support.",
+  "reason": "Support currently handles every withdrawal by hand.",
+  "category": "functional",
+  "priority": "should",
+  "status": "reviewing",
+  "acceptance": [
+    "After withdrawal the person can no longer log in."
+  ],
+  "related": [],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "change": "New.",
+      "source": {
+        "kind": "meeting",
+        "label": "Kickoff meeting, 2026-12-01",
+        "ref": "docs/meetings/2026-12-01-kickoff.md"
+      },
+      "by": "Kim"
+    }
+  ],
+  "design_notes": [
+    {
+      "text": "Idea to record the time of withdrawal in a `withdrawn_at` column of the members table.",
+      "source": {
+        "kind": "meeting",
+        "label": "Weekly meeting, 2026-12-08",
+        "ref": "docs/meetings/2026-12-08-weekly.md"
+      }
+    }
+  ],
+  "decisions": [
+    "DEC-003"
+  ]
+}

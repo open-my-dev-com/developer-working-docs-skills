@@ -1,0 +1,79 @@
+{
+  "id": "S-01",
+  "kind": "failure",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "The version just released returns errors",
+  "severity": "1",
+  "resources": [
+    "service",
+    "taskdef",
+    "ecr_api"
+  ],
+  "cause": "The tasks run and are healthy, but the new version fails on requests.",
+  "impact": "Orders fail or are slow from the release on.",
+  "basis": "Production is available 99.5% of the month: about 3.6 hours of outage in 30 days.",
+  "requirements": [
+    "REQ-COM-001"
+  ],
+  "by": "ops",
+  "escalate": "dev",
+  "noticed": [
+    {
+      "alarm": "alarm_5xx"
+    },
+    {
+      "how": "A member or the customer reports that the shop does not work"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "Time of the last release: `git log -1 --format=%cI infra/env/prod/app.tfvars`, and time the alarm fired: `aws cloudwatch describe-alarm-history --alarm-name shop-prod-api-5xx --history-item-type StateUpdate --max-items 1 --query 'AlarmHistoryItems[0].Timestamp'`",
+      "pass": "The alarm fired 0 to 30 minutes after the release"
+    },
+    {
+      "look": "`aws elbv2 describe-target-health --target-group-arn $(terraform -chdir=infra/app output -raw tg_api_arn) --query 'TargetHealthDescriptions[].TargetHealth.State'`",
+      "pass": "All `healthy` (otherwise it is S-02)"
+    },
+    {
+      "look": "`aws rds describe-db-instances --db-instance-identifier shop-prod-db --query 'DBInstances[0].DBInstanceStatus' --output text`",
+      "pass": "`available` (otherwise it is S-03)"
+    },
+    {
+      "look": "`aws logs tail /shop/prod/api --since 15m --filter-pattern connection | wc -l`",
+      "pass": "`0` (otherwise it is S-03)"
+    }
+  ],
+  "risk": "Taking a release back replaces all tasks. Do not use it while the database does not answer: failing tasks would be replaced by failing tasks. If the release changed the database, the previous version must still work with it (release procedure: one release of backward compatibility).",
+  "platform": "If the new tasks never became healthy, the platform already put the previous revision back by itself (environment design, {service}); then this scenario does not apply.",
+  "tools": "Terraform, git, AWS CLI",
+  "permissions": "Permission set `shop-operator` in production",
+  "steps": [
+    {
+      "where": "Infrastructure repository",
+      "do": "`git log -2 --format=%h infra/env/prod/app.tfvars`, `git show HEAD~1:infra/env/prod/app.tfvars | grep image_tag`",
+      "look": "The `image_tag` of the previous release",
+      "pass": "A tag, different from the current one",
+      "else": "There is no previous release: call the developer on call."
+    },
+    {
+      "release": "api",
+      "where": "Operator's shell, signed in to production",
+      "look": "`aws cloudwatch describe-alarms --alarm-names shop-prod-api-5xx --query 'MetricAlarms[0].StateValue' --output text`, 10 minutes after the run ended",
+      "pass": "`OK`",
+      "else": "The release was not the cause: stop, and go back to the list with what is known now."
+    },
+    {
+      "where": "Incident record",
+      "do": "Write down the tag that failed.",
+      "look": "The record",
+      "pass": "The tag is in it"
+    }
+  ],
+  "after": [
+    "The failed tag is not released again before the development team has found the cause.",
+    "The contact tells the customer's IT team that it is over, with start, end and cause.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

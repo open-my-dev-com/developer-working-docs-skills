@@ -1,0 +1,25 @@
+{
+  "key": "restart_tasks",
+  "title": "Start the API tasks again",
+  "steps": [
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws ecs update-service --cluster shop-prod-cluster --service shop-prod-api --force-new-deployment --query 'service.deployments[0].rolloutState' --output text`",
+      "look": "The text the command prints",
+      "pass": "`IN_PROGRESS`"
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws ecs wait services-stable --cluster shop-prod-cluster --services shop-prod-api; echo $?`",
+      "look": "The number printed last",
+      "pass": "`0`, within 10 minutes",
+      "else": "Read `aws ecs describe-services --cluster shop-prod-cluster --services shop-prod-api --query 'services[0].events[:5].message'` and call the developer on call."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws elbv2 describe-target-health --target-group-arn $(terraform -chdir=infra/app output -raw tg_api_arn) --query 'TargetHealthDescriptions[].TargetHealth.State'`",
+      "look": "The list of states",
+      "pass": "Two entries, both `healthy`"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "type": "aws_sns_topic",
+  "name": "aws_sns_topic",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/sns_topic.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "name",
+      "required": false
+    },
+    {
+      "key": "name_prefix",
+      "required": false
+    },
+    {
+      "key": "display_name",
+      "required": false
+    },
+    {
+      "key": "policy",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "delivery_policy",
+      "required": false
+    },
+    {
+      "key": "application_success_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "application_success_feedback_sample_rate",
+      "required": false
+    },
+    {
+      "key": "application_failure_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "http_success_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "http_success_feedback_sample_rate",
+      "required": false
+    },
+    {
+      "key": "http_failure_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "kms_master_key_id",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "signature_version",
+      "required": false
+    },
+    {
+      "key": "tracing_config",
+      "required": false
+    },
+    {
+      "key": "fifo_throughput_scope",
+      "required": false
+    },
+    {
+      "key": "fifo_topic",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "archive_policy",
+      "required": false
+    },
+    {
+      "key": "content_based_deduplication",
+      "required": false
+    },
+    {
+      "key": "lambda_success_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "lambda_success_feedback_sample_rate",
+      "required": false
+    },
+    {
+      "key": "lambda_failure_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "sqs_success_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "sqs_success_feedback_sample_rate",
+      "required": false
+    },
+    {
+      "key": "sqs_failure_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "firehose_success_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "firehose_success_feedback_sample_rate",
+      "required": false
+    },
+    {
+      "key": "firehose_failure_feedback_role_arn",
+      "required": false
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "BP-ORD-002",
+  "title": "Cancel an order",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-12",
+  "purpose": "A member takes back an order before it is prepared.",
+  "trigger": "A member asks to cancel an order.",
+  "outcome": "The order is cancelled and refunded, or the member knows why it cannot be.",
+  "steps": [
+    {
+      "key": "ask",
+      "lane": "member",
+      "name": "Ask to cancel the order",
+      "kind": "start",
+      "means": "new_system",
+      "change": "changed",
+      "now": "Phones the shop.",
+      "requirements": [
+        "REQ-ORD-001"
+      ]
+    },
+    {
+      "key": "time",
+      "lane": "shop",
+      "name": "Within 1 hour of payment?",
+      "kind": "decision",
+      "means": "new_system",
+      "change": "new",
+      "icon": "clock",
+      "requirements": [
+        "REQ-ORD-001"
+      ],
+      "next": [
+        {
+          "to": "cancel",
+          "when": "yes"
+        },
+        {
+          "to": "refuse",
+          "when": "no"
+        }
+      ]
+    },
+    {
+      "key": "cancel",
+      "lane": "shop",
+      "name": "Cancel the order",
+      "kind": "task",
+      "means": "new_system",
+      "change": "changed",
+      "now": "The staff delete the rows from the spreadsheet.",
+      "requirements": [
+        "REQ-ORD-001"
+      ]
+    },
+    {
+      "key": "refund",
+      "lane": "payment",
+      "name": "Refund the payment",
+      "kind": "task",
+      "means": "external_system",
+      "change": "changed",
+      "icon": "banknote",
+      "now": "The staff transfer the money back by hand.",
+      "requirements": [
+        "REQ-ORD-001"
+      ]
+    },
+    {
+      "key": "tell",
+      "lane": "shop",
+      "name": "Tell the member the order is cancelled",
+      "kind": "end",
+      "means": "email",
+      "change": "new",
+      "icon": "mail",
+      "requirements": [
+        "REQ-ORD-001"
+      ]
+    },
+    {
+      "key": "refuse",
+      "lane": "shop",
+      "name": "Say that the order can no longer be cancelled",
+      "kind": "end",
+      "means": "new_system",
+      "change": "new",
+      "icon": "bell",
+      "requirements": [
+        "REQ-ORD-001"
+      ]
+    }
+  ]
+}

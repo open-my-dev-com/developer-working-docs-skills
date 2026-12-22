@@ -1,0 +1,87 @@
+{
+  "key": "alarm_5xx",
+  "type": "aws_cloudwatch_metric_alarm",
+  "area": "monitoring",
+  "title": "Alarm: API errors",
+  "outside": "Settings of the monitoring service.",
+  "code": "monitoring/main.tf: aws_cloudwatch_metric_alarm.api_5xx[0]",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "environments": [
+    "stg",
+    "prod"
+  ],
+  "args": {
+    "alarm_name": {
+      "value": "shop-${env}-api-5xx",
+      "basis": "Naming rule."
+    },
+    "alarm_description": {
+      "value": "Failed requests of the shop API",
+      "basis": "Naming rule."
+    },
+    "namespace": {
+      "value": "AWS/ApplicationELB",
+      "basis": "AWS documentation of load balancer metrics, read 2026-12-04."
+    },
+    "metric_name": {
+      "value": "HTTPCode_Target_5XX_Count",
+      "basis": "Same document."
+    },
+    "dimensions": {
+      "value": {
+        "LoadBalancer": "${alb.arn_suffix}"
+      },
+      "basis": "The load balancer of the environment."
+    },
+    "statistic": {
+      "value": "Sum",
+      "basis": "Agreed with Lee on 2026-12-05."
+    },
+    "period": {
+      "value": 60,
+      "basis": "Agreed with Lee on 2026-12-05.",
+      "unit": "s"
+    },
+    "evaluation_periods": {
+      "value": 5,
+      "basis": "Agreed with Lee on 2026-12-05."
+    },
+    "threshold": {
+      "values": {
+        "stg": 50,
+        "prod": 10
+      },
+      "basis": "Agreed with Lee on 2026-12-05. To be replaced by a share of requests once traffic is known."
+    },
+    "comparison_operator": {
+      "value": "GreaterThanThreshold",
+      "basis": "Agreed with Lee on 2026-12-05."
+    },
+    "treat_missing_data": {
+      "value": "notBreaching",
+      "basis": "No requests is not an error."
+    },
+    "alarm_actions": {
+      "refs": [
+        "topic"
+      ],
+      "attr": "arn",
+      "basis": "Operators are told.",
+      "requirements": [
+        "REQ-COM-001"
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-api-5xx",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

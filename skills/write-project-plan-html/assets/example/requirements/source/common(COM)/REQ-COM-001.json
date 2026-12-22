@@ -1,0 +1,8 @@
+{
+  "id": "REQ-COM-001",
+  "title": "Response time",
+  "category": "nonfunctional",
+  "priority": "must",
+  "status": "agreed",
+  "phase": "phase1"
+}

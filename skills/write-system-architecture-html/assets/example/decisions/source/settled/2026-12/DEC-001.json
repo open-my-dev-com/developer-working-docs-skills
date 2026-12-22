@@ -1,0 +1,80 @@
+{
+  "id": "DEC-001",
+  "kind": "proposal",
+  "status": "approved",
+  "title": "Where the application runs",
+  "summary": "The application runs as containers on AWS in Tokyo, on a service where there are no servers to look after. It costs a little more per hour than plain servers, but nobody has to patch them.",
+  "context": "The customer has no servers of its own for this system and one person to operate it. Load is low most of the year and high in the sale week.",
+  "options": [
+    {
+      "name": "Amazon ECS on Fargate",
+      "description": "Containers without servers to manage.",
+      "pros": [
+        "No operating system to patch.",
+        "Grows and shrinks with load."
+      ],
+      "cons": [
+        "Costs more per hour than a server of the same size."
+      ],
+      "cost": "About 45 USD a month for 2 small tasks",
+      "operations": "Low"
+    },
+    {
+      "name": "Amazon EC2",
+      "description": "Virtual servers.",
+      "pros": [
+        "Lowest price per hour."
+      ],
+      "cons": [
+        "The operating system must be patched and watched.",
+        "Growing for the sale week has to be set up by hand."
+      ],
+      "cost": "About 30 USD a month for 2 small servers",
+      "operations": "High for one person"
+    },
+    {
+      "name": "Amazon EKS",
+      "description": "Kubernetes.",
+      "pros": [
+        "Most flexible; common in large teams."
+      ],
+      "cons": [
+        "A fixed fee for the cluster and a lot to learn for one operator."
+      ],
+      "cost": "About 73 USD a month for the cluster alone",
+      "operations": "Highest"
+    }
+  ],
+  "recommended": "Amazon ECS on Fargate",
+  "reason": "With one operator, not having servers to patch matters more than the price difference of about 15 USD a month.",
+  "checked": [
+    {
+      "what": "Fargate is offered in ap-northeast-1",
+      "ref": "https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/",
+      "on": "2026-12-01"
+    }
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "components",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "outcome": {
+    "decided": "With one operator, not having servers to patch matters more than the price difference of about 15 USD a month.",
+    "option": "Amazon ECS on Fargate",
+    "by": "Park (customer, project owner)",
+    "on": "2026-12-02",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "reflected_in": [
+    "REQ-COM-008"
+  ]
+}

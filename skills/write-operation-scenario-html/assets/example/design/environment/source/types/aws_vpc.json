@@ -1,0 +1,78 @@
+{
+  "type": "aws_vpc",
+  "name": "aws_vpc",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/vpc.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "cidr_block",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "instance_tenancy",
+      "required": false,
+      "default": "default"
+    },
+    {
+      "key": "ipv4_ipam_pool_id",
+      "required": false
+    },
+    {
+      "key": "ipv4_netmask_length",
+      "required": false
+    },
+    {
+      "key": "ipv6_cidr_block",
+      "required": false
+    },
+    {
+      "key": "ipv6_ipam_pool_id",
+      "required": false
+    },
+    {
+      "key": "ipv6_netmask_length",
+      "required": false
+    },
+    {
+      "key": "ipv6_cidr_block_network_border_group",
+      "required": false
+    },
+    {
+      "key": "enable_dns_support",
+      "required": false,
+      "default": "true"
+    },
+    {
+      "key": "enable_network_address_usage_metrics",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "enable_dns_hostnames",
+      "required": false
+    },
+    {
+      "key": "assign_generated_ipv6_cidr_block",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

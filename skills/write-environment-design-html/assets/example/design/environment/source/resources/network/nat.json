@@ -1,0 +1,37 @@
+{
+  "key": "nat",
+  "type": "aws_nat_gateway",
+  "area": "network",
+  "title": "NAT gateway",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/nat.tf: aws_nat_gateway.main",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "depends_on": [
+    "igw"
+  ],
+  "note": "One per environment, in zone a. If zone a fails, outbound calls fail until it is rebuilt in zone c by a change of this design: accepted by Lee on 2026-12-05 for cost. Created after the internet gateway (provider documentation of the type).",
+  "args": {
+    "subnet_id": {
+      "ref": "sn_pub_a",
+      "attr": "id",
+      "basis": "A NAT gateway sits in a public subnet."
+    },
+    "allocation_id": {
+      "ref": "eip_nat",
+      "attr": "allocation_id",
+      "basis": "Its fixed address, registered with the payment provider."
+    },
+    "connectivity_type": {
+      "value": "public",
+      "basis": "The application calls the payment provider on the internet."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-nat"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "DEC-069",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Who runs the code and the releases",
+  "question": "Until now an operator runs the code from a workstation. Is there to be a pipeline, where does it run, and with which role in each account?",
+  "waiting_on": [
+    "Customer: IT team"
+  ],
+  "raised": {
+    "on": "2026-12-09",
+    "by": "Kim",
+    "doc": "environment",
+    "where": "scope delivery"
+  }
+}

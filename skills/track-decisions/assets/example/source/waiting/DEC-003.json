@@ -1,0 +1,29 @@
+{
+  "id": "DEC-003",
+  "kind": "proposal",
+  "status": "waiting",
+  "title": "Release unpaid orders after 24 hours",
+  "raised": {
+    "on": "2026-12-03",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "component: Nightly jobs",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-03"
+    }
+  },
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "related": [
+    "DEC-005"
+  ],
+  "summary": "An order that is not paid keeps its products reserved. We propose cancelling it by itself after 24 hours so the stock is free again.",
+  "context": [
+    "No requirement says when an unpaid order stops holding stock.",
+    "Today the staff clear them by hand when they notice."
+  ],
+  "recommended": "Cancel after 24 hours",
+  "reason": "Long enough for a bank transfer the next morning, short enough that stock is not held over a weekend."
+}

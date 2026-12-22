@@ -1,0 +1,7 @@
+{
+  "id": "REQ-COM-007",
+  "title": "Daily backup, kept 35 days",
+  "status": "agreed",
+  "category": "non-functional",
+  "priority": "must"
+}

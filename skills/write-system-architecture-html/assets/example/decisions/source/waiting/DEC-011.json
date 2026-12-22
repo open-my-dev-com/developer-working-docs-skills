@@ -1,0 +1,20 @@
+{
+  "id": "DEC-011",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Incident response",
+  "question": "Who answers an alarm outside office hours, or is next-morning handling acceptable?",
+  "waiting_on": [
+    "Customer: information systems team"
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "Incident response",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

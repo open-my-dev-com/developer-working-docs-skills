@@ -1,0 +1,75 @@
+{
+  "id": "S-09",
+  "kind": "security",
+  "status": "draft",
+  "title": "Personal data may have leaked",
+  "severity": "1",
+  "resources": [
+    "db",
+    "logs_api",
+    "logs_db_postgresql"
+  ],
+  "cause": "Somebody read data of members who should not have: through the application, the database or a copy.",
+  "impact": "Members are harmed; the customer must report it within a legal time limit.",
+  "requirements": [
+    "REQ-COM-004"
+  ],
+  "decisions": [
+    "DEC-071"
+  ],
+  "by": "ops",
+  "escalate": "lead",
+  "noticed": [
+    {
+      "how": "Somebody outside shows data of members"
+    },
+    {
+      "how": "The customer or a member reports misuse of their data"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "The data that was shown: do name, mail address and order number match a member in the database? Two people look, the lead and one operator.",
+      "pass": "At least one record matches"
+    }
+  ],
+  "risk": "Repairing first destroys the evidence. Nothing is deleted, restarted or changed before step 1 is done. Who is told outside is decided by the customer, not by us.",
+  "tools": "AWS CLI",
+  "steps": [
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": [
+        "Export the API log and the database log of the suspected time:",
+        "`aws logs create-export-task --log-group-name /shop/prod/api --from $FROM --to $TO --destination $EVIDENCE --destination-prefix api`",
+        "The same for `/aws/rds/instance/shop-prod-db/postgresql`. `FROM` and `TO` are the times in milliseconds; `EVIDENCE` is the evidence store."
+      ],
+      "look": "`aws logs describe-export-tasks --query 'exportTasks[-2:].status.code'`",
+      "pass": "Two times `COMPLETED`",
+      "else": "Tell the lead; the logs stay where they are and nobody changes the log groups.",
+      "evidence": true
+    },
+    {
+      "where": "Phone, by the lead",
+      "do": "Tell the customer's IT team: which data, how many members as far as known, since when.",
+      "look": "The record",
+      "pass": "The time of the call, within 15 minutes of the confirmation"
+    },
+    {
+      "where": "The exported logs",
+      "do": "Find the way out: which user or key read the data, from where.",
+      "look": "The way out",
+      "pass": "Named, with the log lines that show it",
+      "else": "Not found within an hour: the customer's security team is asked for help."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "Close the way out: a credential is shut out as in S-10; a fault of the application goes to the developer on call.",
+      "look": "A second read through the same way",
+      "pass": "Refused"
+    }
+  ],
+  "after": [
+    "The customer's IT and legal teams decide who is told; we supply the facts in writing.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

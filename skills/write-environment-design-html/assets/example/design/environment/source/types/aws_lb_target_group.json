@@ -1,0 +1,244 @@
+{
+  "type": "aws_lb_target_group",
+  "name": "aws_lb_target_group",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/lb_target_group.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "connection_termination",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "deregistration_delay",
+      "required": false,
+      "default": "300 seconds"
+    },
+    {
+      "key": "health_check",
+      "required": false,
+      "fields": [
+        {
+          "key": "enabled",
+          "required": false,
+          "default": "true"
+        },
+        {
+          "key": "healthy_threshold",
+          "required": false,
+          "default": "3"
+        },
+        {
+          "key": "interval",
+          "required": false,
+          "default": "30"
+        },
+        {
+          "key": "matcher",
+          "required": false
+        },
+        {
+          "key": "path",
+          "required": false
+        },
+        {
+          "key": "port",
+          "required": false
+        },
+        {
+          "key": "protocol",
+          "required": false
+        },
+        {
+          "key": "timeout",
+          "required": false,
+          "default": "6 seconds"
+        },
+        {
+          "key": "unhealthy_threshold",
+          "required": false,
+          "default": "3"
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "lambda_multi_value_headers_enabled",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "load_balancing_algorithm_type",
+      "required": false,
+      "default": "round_robin"
+    },
+    {
+      "key": "load_balancing_anomaly_mitigation",
+      "required": false,
+      "default": "\"off\""
+    },
+    {
+      "key": "load_balancing_cross_zone_enabled",
+      "required": false,
+      "default": "\"use_load_balancer_configuration\""
+    },
+    {
+      "key": "name_prefix",
+      "required": false
+    },
+    {
+      "key": "name",
+      "required": false
+    },
+    {
+      "key": "port",
+      "required": false
+    },
+    {
+      "key": "preserve_client_ip",
+      "required": false
+    },
+    {
+      "key": "protocol_version",
+      "required": false,
+      "default": "HTTP1"
+    },
+    {
+      "key": "protocol",
+      "required": false
+    },
+    {
+      "key": "proxy_protocol_v2",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "slow_start",
+      "required": false,
+      "default": "0 seconds"
+    },
+    {
+      "key": "stickiness",
+      "required": false,
+      "fields": [
+        {
+          "key": "cookie_duration",
+          "required": false,
+          "default": "1 day (86400 seconds)"
+        },
+        {
+          "key": "cookie_name",
+          "required": false
+        },
+        {
+          "key": "enabled",
+          "required": false,
+          "default": "true"
+        },
+        {
+          "key": "type",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "target_failover",
+      "required": false,
+      "fields": [
+        {
+          "key": "on_deregistration",
+          "required": false,
+          "default": "no_rebalance"
+        },
+        {
+          "key": "on_unhealthy",
+          "required": false,
+          "default": "no_rebalance"
+        }
+      ]
+    },
+    {
+      "key": "target_health_state",
+      "required": false,
+      "fields": [
+        {
+          "key": "enable_unhealthy_connection_termination",
+          "required": false,
+          "default": "true"
+        },
+        {
+          "key": "unhealthy_draining_interval",
+          "required": false,
+          "default": "0"
+        }
+      ]
+    },
+    {
+      "key": "target_group_health",
+      "required": false,
+      "fields": [
+        {
+          "key": "dns_failover",
+          "required": false,
+          "fields": [
+            {
+              "key": "minimum_healthy_targets_count",
+              "required": false,
+              "default": "off"
+            },
+            {
+              "key": "minimum_healthy_targets_percentage",
+              "required": false,
+              "default": "off"
+            }
+          ]
+        },
+        {
+          "key": "unhealthy_state_routing",
+          "required": false,
+          "fields": [
+            {
+              "key": "minimum_healthy_targets_count",
+              "required": false,
+              "default": "1"
+            },
+            {
+              "key": "minimum_healthy_targets_percentage",
+              "required": false,
+              "default": "off"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "target_type",
+      "required": false
+    },
+    {
+      "key": "ip_address_type",
+      "required": false
+    },
+    {
+      "key": "vpc_id",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

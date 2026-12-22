@@ -1,0 +1,38 @@
+{
+  "key": "refund_status",
+  "name": "Refund status",
+  "nature": "state",
+  "areas": [
+    "ORD"
+  ],
+  "definition": "Whether the money of a cancelled order has gone back to the member, as the member is told.",
+  "status": "draft",
+  "origin": {
+    "name": "Example data",
+    "ref": "written for this example"
+  },
+  "values": [
+    {
+      "code": "PENDING",
+      "name": "Refund pending",
+      "meaning": "The refund was requested from the payment provider and its result is not known yet."
+    },
+    {
+      "code": "DONE",
+      "name": "Refunded",
+      "meaning": "The payment provider confirmed the refund."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "",
+      "to": "PENDING",
+      "when": "The order is cancelled and the refund request is sent."
+    },
+    {
+      "from": "PENDING",
+      "to": "DONE",
+      "when": "The payment provider confirms the refund."
+    }
+  ]
+}

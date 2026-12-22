@@ -1,0 +1,55 @@
+{
+  "key": "sgr_app_out_db",
+  "type": "aws_vpc_security_group_egress_rule",
+  "area": "network",
+  "title": "Rule: application to the database",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/sg_rules.tf: aws_vpc_security_group_egress_rule.app_out_db",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "security_group_id": {
+      "ref": "sg_app",
+      "attr": "id",
+      "basis": "The group the rule belongs to."
+    },
+    "ip_protocol": {
+      "value": "tcp",
+      "basis": "The application reads and writes the database."
+    },
+    "from_port": {
+      "value": 5432,
+      "basis": "The application reads and writes the database."
+    },
+    "to_port": {
+      "value": 5432,
+      "basis": "The application reads and writes the database."
+    },
+    "description": {
+      "value": "To the database",
+      "basis": "Customer's security standard, section 3.2. Every rule says what it is for."
+    },
+    "cidr_ipv4": {
+      "na": "The rule names a security group."
+    },
+    "referenced_security_group_id": {
+      "ref": "sg_db",
+      "attr": "id",
+      "basis": "The application reads and writes the database."
+    },
+    "cidr_ipv6": {
+      "na": "The VPC has no IPv6 range."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-app-out-db",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

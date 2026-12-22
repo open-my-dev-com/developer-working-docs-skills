@@ -1,0 +1,77 @@
+{
+  "type": "aws_iam_role",
+  "name": "aws_iam_role",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/iam_role.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "assume_role_policy",
+      "required": true
+    },
+    {
+      "key": "description",
+      "required": false
+    },
+    {
+      "key": "force_detach_policies",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "inline_policy",
+      "required": false,
+      "deprecated": true,
+      "fields": [
+        {
+          "key": "name",
+          "required": true
+        },
+        {
+          "key": "policy",
+          "required": true,
+          "security": true
+        }
+      ]
+    },
+    {
+      "key": "managed_policy_arns",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "max_session_duration",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "name",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "name_prefix",
+      "required": false
+    },
+    {
+      "key": "path",
+      "required": false
+    },
+    {
+      "key": "permissions_boundary",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

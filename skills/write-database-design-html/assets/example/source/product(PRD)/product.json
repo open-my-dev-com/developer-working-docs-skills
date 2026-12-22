@@ -1,0 +1,114 @@
+{
+  "key": "product",
+  "name": "Product",
+  "kind": "master",
+  "definition": "Something the shop sells.",
+  "requirements": [
+    "REQ-PRD-001"
+  ],
+  "attributes": [
+    {
+      "key": "product_id",
+      "name": "Product ID",
+      "type": "identifier",
+      "identifier": true
+    },
+    {
+      "key": "category_id",
+      "name": "Category ID",
+      "type": "identifier",
+      "required": true,
+      "references": {
+        "entity": "category",
+        "attribute": "category_id"
+      }
+    },
+    {
+      "key": "name",
+      "name": "Name",
+      "type": "text",
+      "length": "200",
+      "required": true,
+      "definition": "The name shown to members.",
+      "requirements": [
+        "REQ-PRD-001"
+      ]
+    },
+    {
+      "key": "price",
+      "name": "Price",
+      "type": "decimal",
+      "length": "12,2",
+      "required": true,
+      "definition": "The current selling price.",
+      "requirements": [
+        "REQ-PRD-001"
+      ]
+    }
+  ],
+  "normalization": {
+    "form": "3NF",
+    "dependencies": [
+      {
+        "determinant": [
+          "product_id"
+        ],
+        "dependents": [
+          "category_id",
+          "name",
+          "price"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "violated": "3NF",
+        "problem": "The category name was kept on the product, but it depends on the category.",
+        "change": "Moved to Category."
+      }
+    ]
+  },
+  "physical": {
+    "table": "products",
+    "columns": [
+      {
+        "attribute": "product_id",
+        "name": "product_id",
+        "type": "bigint",
+        "nullable": false,
+        "options": "GENERATED ALWAYS AS IDENTITY"
+      },
+      {
+        "attribute": "category_id",
+        "name": "category_id",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "attribute": "name",
+        "name": "name",
+        "type": "varchar(200)",
+        "nullable": false
+      },
+      {
+        "attribute": "price",
+        "name": "price",
+        "type": "numeric(12,2)",
+        "nullable": false
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_products_category",
+        "columns": [
+          "category_id"
+        ],
+        "reason": "Products are listed by category."
+      }
+    ],
+    "volume": {
+      "magnitude": 3,
+      "basis": "\"A little over a thousand products\", purchasing team, 2026-12-01"
+    }
+  }
+}

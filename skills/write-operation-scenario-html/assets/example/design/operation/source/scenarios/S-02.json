@@ -1,0 +1,84 @@
+{
+  "id": "S-02",
+  "kind": "failure",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "The API tasks stop or do not become healthy",
+  "severity": "1",
+  "resources": [
+    "service",
+    "cluster",
+    "alb",
+    "tg_api",
+    "listener",
+    "logs_api",
+    "role_exec",
+    "role_task",
+    "policy_exec",
+    "policy_task",
+    "secret_db",
+    "secret_payment"
+  ],
+  "cause": "Fewer healthy tasks than wanted although the database is up: the task cannot start (image, secret, permission) or keeps dying (memory, health check).",
+  "impact": "Orders fail while no task is healthy; they are slow while one is.",
+  "basis": "Production is available 99.5% of the month: about 3.6 hours of outage in 30 days.",
+  "requirements": [
+    "REQ-COM-001"
+  ],
+  "by": "ops",
+  "escalate": "dev",
+  "noticed": [
+    {
+      "alarm": "alarm_5xx"
+    },
+    {
+      "how": "A member or the customer reports that the shop does not work"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "`aws elbv2 describe-target-health --target-group-arn $(terraform -chdir=infra/app output -raw tg_api_arn) --query 'TargetHealthDescriptions[].TargetHealth.State'`",
+      "pass": "Fewer than two `healthy`"
+    },
+    {
+      "look": "`aws rds describe-db-instances --db-instance-identifier shop-prod-db --query 'DBInstances[0].DBInstanceStatus' --output text`",
+      "pass": "`available` (otherwise it is S-03)"
+    }
+  ],
+  "risk": "Starting the tasks again ends the requests in flight. It does not help when the reason is a missing secret or permission: read the reason first (step 1).",
+  "platform": "The service starts a new task for each one that stops, in either zone.",
+  "tools": "AWS CLI",
+  "permissions": "Permission set `shop-operator` in production",
+  "steps": [
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": [
+        "`TASK=$(aws ecs list-tasks --cluster shop-prod-cluster --service-name shop-prod-api --desired-status STOPPED --query 'taskArns[0]' --output text)`",
+        "`aws ecs describe-tasks --cluster shop-prod-cluster --tasks $TASK --query 'tasks[0].[stoppedReason,containers[0].reason]'`"
+      ],
+      "look": "The two texts printed",
+      "pass": "They name the reason: a secret, the image, memory, or the health check",
+      "else": "No stopped task and no reason: call the developer on call."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": [
+        "Only when the reason names a secret:",
+        "`aws secretsmanager describe-secret --secret-id shop/prod/db --query 'VersionIdsToStages'`",
+        "`aws secretsmanager describe-secret --secret-id shop/prod/payment --query 'VersionIdsToStages'`"
+      ],
+      "look": "The stages of each secret",
+      "pass": "Each has one version marked `AWSCURRENT`",
+      "else": "Put the value in again: build step B-080 or B-090 of the environment design."
+    },
+    {
+      "block": "restart_tasks"
+    }
+  ],
+  "after": [
+    "Memory or health check as the reason goes to the development team as a defect.",
+    "The contact tells the customer's IT team that it is over, with start, end and cause.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

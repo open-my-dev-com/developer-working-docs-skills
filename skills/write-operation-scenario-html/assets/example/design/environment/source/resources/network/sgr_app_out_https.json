@@ -1,0 +1,54 @@
+{
+  "key": "sgr_app_out_https",
+  "type": "aws_vpc_security_group_egress_rule",
+  "area": "network",
+  "title": "Rule: application out by HTTPS",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/sg_rules.tf: aws_vpc_security_group_egress_rule.app_out_https",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "security_group_id": {
+      "ref": "sg_app",
+      "attr": "id",
+      "basis": "The group the rule belongs to."
+    },
+    "ip_protocol": {
+      "value": "tcp",
+      "basis": "Payment provider, image registry, secret store and logs are all reached over HTTPS."
+    },
+    "from_port": {
+      "value": 443,
+      "basis": "Payment provider, image registry, secret store and logs are all reached over HTTPS."
+    },
+    "to_port": {
+      "value": 443,
+      "basis": "Payment provider, image registry, secret store and logs are all reached over HTTPS."
+    },
+    "description": {
+      "value": "HTTPS out",
+      "basis": "Customer's security standard, section 3.2. Every rule says what it is for."
+    },
+    "cidr_ipv4": {
+      "value": "0.0.0.0/0",
+      "basis": "The payment provider publishes no fixed address list (integration guide, read 2026-12-03)."
+    },
+    "referenced_security_group_id": {
+      "na": "The rule names an address range."
+    },
+    "cidr_ipv6": {
+      "na": "The VPC has no IPv6 range."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-app-out-https",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

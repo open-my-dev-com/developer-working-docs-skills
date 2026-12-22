@@ -1,0 +1,239 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0;word-break:keep-all}
+body{width:1200px;background:#f4f6f5;font-family:Inter,"Noto Sans CJK KR","Noto Sans CJK JP","Noto Sans KR","Noto Sans JP","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:#17212b}
+.wrap{padding:44px 44px 34px;background:linear-gradient(180deg,#eef3f1 0%,#f7f9f8 100%);border:1px solid #d9e0de;border-radius:18px}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#0b6b5d;font-weight:700}
+h2{font-size:34px;line-height:1.2;margin:10px 0 6px;letter-spacing:-.01em}
+.sub{font-size:17px;color:#55616d}
+.base{display:flex;align-items:center;gap:8px;margin-top:26px;font-size:12.5px;color:#55616d}
+.base b{color:#0b6b5d;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-right:4px}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr) 26px minmax(0,1fr);align-items:stretch;margin-top:12px}
+.arrow{display:flex;align-items:center;justify-content:center;color:#9aa7a3;font-size:22px}
+.card{min-width:0;background:#fff;border:1px solid #d9e0de;border-radius:12px;padding:16px 15px 13px;box-shadow:0 1px 2px rgba(20,40,35,.05);display:flex;flex-direction:column}
+.step{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7b8794;font-weight:700}
+.name{font-size:18px;font-weight:700;margin:4px 0 12px}
+.vis{flex:1}
+.code,.mono{font-family:"JetBrains Mono","SFMono-Regular",Consolas,Menlo,monospace;font-size:10.5px}
+.pill{display:inline-block;border:1px solid #cfd8d5;background:#f3f6f5;border-radius:999px;padding:2px 7px;font-weight:600;white-space:nowrap}
+.pill.hi{background:#0b6b5d;border-color:#0b6b5d;color:#fff}
+.row{display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #edf1f0;font-size:12.5px;color:#3c4853}
+.row:first-of-type{border-top:0}
+.row .t,.mrow .t{flex:1;min-width:0;line-height:1.35}
+.tag{font-size:10.5px;font-weight:700;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.ok{color:#0b6b5d;background:#e3f1ee}.ng{color:#8a3b3b;background:#f6e6e6}.q{color:#8a5a00;background:#fbefd5}.d{color:#2f4a7a;background:#e6edf8}
+.quote{border-left:3px solid #cfd8d5;padding:2px 0 2px 8px;font-size:12px;color:#55616d;margin:3px 0 8px;line-height:1.4}
+.who{font-size:11px;font-weight:700;color:#7b8794}
+.erd{width:100%;display:block}.erd text{font-size:11px;fill:#2c3843;font-weight:600}.erd text.mono{font-size:8.5px;fill:#7b8794;font-weight:400}
+.mock{border:1px solid #d9e0de;border-radius:8px;overflow:hidden;margin-top:8px}
+.bar{display:flex;align-items:center;gap:4px;background:#eef2f1;padding:5px 8px;font-size:11px}
+.bar i{width:6px;height:6px;border-radius:50%;background:#c3cdca}.bar .mt{flex:1;margin-left:4px;font-weight:600}
+.mrow{display:flex;align-items:center;gap:6px;padding:5px 8px;border-top:1px solid #edf1f0;font-size:11.5px}
+.btn{font-size:10.5px;font-weight:700;color:#fff;background:#0b6b5d;border-radius:5px;padding:2px 8px}.btn.off{background:#c3cdca}
+table{border-collapse:collapse;width:100%;font-size:11px}
+td,th{border:1px solid #dfe5e3;padding:3px 4px;text-align:center}
+th{background:#eef2f1;font-weight:600}td.l,th.l{text-align:left;white-space:nowrap}
+.gantt{position:relative;padding-bottom:18px}
+.g{position:relative;height:20px;margin-bottom:5px;background:#f3f6f5;border-radius:5px}
+.g b{position:absolute;top:0;height:20px;border-radius:5px;background:#b9d6cf}
+.gl{position:absolute;left:7px;top:3px;font-size:10.5px;font-weight:600;color:#2c3843;z-index:1}
+.ms{position:absolute;right:0;bottom:0;font-size:10.5px;font-weight:700;color:#8a3b3b;display:flex;align-items:center;gap:4px}
+.ms i{width:8px;height:8px;background:#8a3b3b;transform:rotate(45deg)}
+.trace{margin-top:8px;border-top:1px solid #edf1f0;padding-top:8px}.trl{font-size:11px;color:#55616d;margin-bottom:5px}
+.tl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;padding-left:10px;border-left:2px solid #b9d6cf}
+.why{margin-top:12px;font-size:12px;line-height:1.45;color:#0b4f45;background:#e3f1ee;border-radius:7px;padding:7px 9px;font-weight:600}
+.srcl{font-size:10.5px;color:#7b8794;padding:0 0 5px}
+.errl{margin-top:8px;font-size:11px;color:#8a3b3b;background:#f6e6e6;border-radius:6px;padding:5px 8px;line-height:1.4}
+.stale{margin-top:7px;font-size:11px;color:#8a5a00;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.chip{font-size:10.5px;color:#55616d;background:#f3f6f5;border-radius:4px;padding:2px 6px}
+.base .chip{font-size:12px;background:#fff;border:1px solid #d9e0de}
+.foot{display:flex;gap:10px;margin-top:22px;font-size:13px;color:#55616d;align-items:center}
+.foot b{color:#17212b}
+.dot{width:4px;height:4px;border-radius:50%;background:#9aa7a3}
+</style></head><body><div class="wrap" id="hero">
+<div class="kicker" data-t="kicker">Agent Skills · dev-docs</div>
+<h2 data-t="title">The working documents of a software project</h2>
+<div class="sub" data-t="sub">From the first conversation to operation, kept in the repository and managed by ID.</div>
+<div class="base"><b data-t="base">Ground rules first</b><span class="chip" data-t="b1">Project setup</span><span class="chip" data-t="b2">Working rules</span><span class="chip" data-t="b3">Coding rules</span><span class="chip" data-t="b4">Company formats</span></div>
+<div class="flow"><div class="card"><div class="step">1 · <span class="" data-t="s1">Define</span></div><div class="name" data-t="n1">Requirements</div>
+ <div class="vis"><div class="who" data-t="who">18:42 User</div><div class="quote" data-t="quote">Picking starts 1 hour after payment. That is the warehouse team's decision.</div>
+ <div class="row"><span class="code pill">REQ-ORD-002</span><span class="t"></span><span class="tag ok" data-t="agreed">Agreed</span></div>
+ <div class="row"><span class="t" data-t="req">A member can change the delivery address until picking starts.</span></div><div class="srcl">↳ <span class="" data-t="src">From the discussion of 2026-12-07</span></div>
+ <div class="row"><span class="code pill">DEC-004</span><span class="t"></span><span class="tag q" data-t="open">Waiting</span></div>
+ <div class="row"><span class="t" data-t="dec">Orders paid outside warehouse hours?</span></div></div><div class="why" data-t="w1">Decided and open are kept apart. What nobody said is not written.</div><div class="chips"><span class="chip" data-t="c1">Discussion</span><span class="chip" data-t="c2">Requirements</span><span class="chip" data-t="c3">Decisions</span><span class="chip" data-t="c4">Business process</span></div></div><div class="arrow">→</div><div class="card"><div class="step">2 · <span class="" data-t="s2">Design</span></div><div class="name" data-t="n2">Design</div>
+ <div class="vis"><svg viewBox="0 0 236 62" class="erd"><path d="M70 20H92M144 20H166" stroke="#9aa7a3" fill="none"/><path d="M88 15l6 5-6 5M162 15l6 5-6 5" stroke="#9aa7a3" fill="none"/>
+ <rect x="2" y="6" width="68" height="28" rx="6" fill="#e3f1ee" stroke="#b9d6cf"/><rect x="94" y="6" width="50" height="28" rx="6" fill="#e6edf8" stroke="#bccbe6"/><rect x="168" y="6" width="66" height="28" rx="6" fill="#fbefd5" stroke="#ecd79f"/>
+ <text x="36" y="24" text-anchor="middle" data-t="e1">Member</text><text x="119" y="24" text-anchor="middle" data-t="e2">Order</text><text x="201" y="24" text-anchor="middle" data-t="e3">Payment</text>
+ <text x="119" y="54" text-anchor="middle" class="mono">orders.status = code set ORDER_STATUS</text></svg>
+ <div class="mock"><div class="bar"><i></i><i></i><i></i><span class="mt" data-t="scr">Order list</span><span class="code pill">SCR-ORD-010</span></div>
+ <div class="mrow"><span class="code">#1042</span><span class="tag ok" data-t="st1">Paid</span><span class="t"></span><span class="btn" data-t="btn">Change</span></div>
+ <div class="mrow"><span class="code">#1041</span><span class="tag d" data-t="st2">Shipped</span><span class="t"></span><span class="btn off" data-t="btn">Change</span></div></div><div class="errl"><b>✕</b> <span class="code">SCR-ORD-010</span> <span class="" data-t="err">Code SHIPED is not in ORDER_STATUS</span></div></div>
+ <div class="why" data-t="w2">A design that points to something that does not exist is refused.</div><div class="chips"><span class="chip" data-t="c5">Architecture</span><span class="chip" data-t="c6">Database</span><span class="chip" data-t="c7">Codes</span><span class="chip" data-t="c8">Screens</span><span class="chip" data-t="c9">API</span><span class="chip" data-t="c10">Environment</span><span class="chip" data-t="c11">Operation</span></div></div><div class="arrow">→</div><div class="card"><div class="step">3 · <span class="" data-t="s3">Verify</span></div><div class="name" data-t="n3">Test specifications</div>
+ <div class="vis"><table><tr><th class="l" data-t="cond">Condition</th><th>01</th><th>02</th><th>03</th></tr>
+ <tr><td class="l" data-t="k1">Before picking</td><td>Y</td><td>N</td><td>Y</td></tr><tr><td class="l" data-t="k2">Own order</td><td>Y</td><td>Y</td><td>N</td></tr>
+ <tr><th class="l" data-t="exp">Expected</th><th></th><th></th><th></th></tr>
+ <tr><td class="l" data-t="x1">Address saved</td><td>O</td><td></td><td></td></tr><tr><td class="l" data-t="x2">Rejected</td><td></td><td>O</td><td>O</td></tr></table>
+ <div class="row" style="margin-top:8px"><span class="code pill">IT-ORDR-01</span><span class="t"></span></div>
+ <div class="row"><span class="t" data-t="t1">Open the order screen</span><span class="tag ok">OK</span></div><div class="row"><span class="t" data-t="t2">Confirmation email arrives</span><span class="tag ng">NG</span></div></div>
+ <div class="why" data-t="w3">Every case names what it verifies. Results are entered in the browser.</div><div class="chips"><span class="chip" data-t="c12">Unit</span><span class="chip" data-t="c13">Integration</span><span class="chip" data-t="c14">System</span><span class="chip" data-t="c15">Acceptance</span></div></div><div class="arrow">→</div><div class="card"><div class="step"><span class="" data-t="s4">Track</span></div><div class="name" data-t="n4">Progress</div>
+ <div class="vis"><div class="gantt"><div class="g"><span class="gl" data-t="p1">Design</span><b style="left:0;width:34%"></b></div><div class="g"><span class="gl" data-t="p2">Build</span><b style="left:26%;width:46%;background:#bccbe6"></b></div><div class="g"><span class="gl" data-t="p3">Test</span><b style="left:62%;width:30%;background:#ecd79f"></b></div>
+ <div class="ms"><i></i><span class="" data-t="ms">Go-live</span></div></div>
+ <div class="trace"><div class="trl" data-t="tr">If this requirement changes</div><div><span class="code pill hi">REQ-ORD-002</span></div><div class="tl"><span class="code pill">BP-ORD-001</span><span class="code pill">SCR-ORD-010</span><span class="code pill">API-ORD-021</span><span class="code pill">IT-ORDR-01</span></div><div class="stale" data-t="stale">Confirmed before the change: 2</div></div></div>
+ <div class="why" data-t="w4">A change shows which documents it reaches.</div><div class="chips"><span class="chip" data-t="c16">Plan</span><span class="chip" data-t="c17">Meeting brief</span><span class="chip" data-t="c18">Finish</span><span class="chip" data-t="c19">Find</span></div></div></div>
+<div class="foot"><b data-t="f1">One source per document</b><span class="dot"></span><span data-t="f2">A reason recorded with every change</span><span class="dot"></span><span data-t="f3">Markdown to diff</span></div>
+</div><script>
+// Texts per language. English is in the markup; open with ?lang=ko or ?lang=ja.
+const TEXT = {
+ "ko": {
+  "w1": "결정 사항과 미정 사항을 구분해 기록하고, 근거가 없는 내용은 작성하지 않습니다.",
+  "w2": "존재하지 않는 요구사항이나 코드 값을 참조하면 문서가 생성되지 않습니다.",
+  "w3": "케이스마다 검증 대상을 명시하고, 테스트 결과는 브라우저에서 입력합니다.",
+  "w4": "요구사항이 변경되면 영향을 받는 문서를 표시합니다.",
+  "err": "코드 SHIPED는 ORDER_STATUS에 없습니다",
+  "src": "근거: 2026-12-07 논의 기록",
+  "stale": "재검토가 필요한 확정 문서: 2",
+  "rest": "그 외",
+  "kicker": "Agent Skills · dev-docs",
+  "title": "소프트웨어 프로젝트의 업무 문서",
+  "sub": "첫 대화부터 운영까지의 문서를 저장소 안에서 ID로 관리합니다.",
+  "s1": "정의",
+  "n1": "요구사항",
+  "who": "18:42 사용자",
+  "quote": "피킹은 결제 1시간 뒤에 시작해. 이건 창고팀 결정이야.",
+  "req": "회원은 피킹 시작 전까지 배송지를 변경할 수 있어야 한다.",
+  "agreed": "합의",
+  "dec": "창고 운영 시간 밖에 결제된 주문은?",
+  "open": "대기",
+  "c1": "논의 기록",
+  "c2": "요구사항",
+  "c3": "결정 대장",
+  "c4": "업무 프로세스",
+  "s2": "설계",
+  "n2": "설계",
+  "e1": "회원",
+  "e2": "주문",
+  "e3": "결제",
+  "scr": "주문 목록",
+  "btn": "변경",
+  "st1": "결제 완료",
+  "st2": "배송 중",
+  "c5": "아키텍처",
+  "c6": "데이터베이스",
+  "c7": "코드",
+  "c8": "화면",
+  "c9": "API",
+  "c10": "환경",
+  "c11": "운영",
+  "s3": "검증",
+  "n3": "테스트 사양서",
+  "cond": "조건",
+  "k1": "피킹 시작 전",
+  "k2": "본인 주문",
+  "exp": "기대 결과",
+  "x1": "배송지 저장",
+  "x2": "거부",
+  "t1": "주문 화면을 연다",
+  "t2": "확인 메일이 도착한다",
+  "c12": "유닛",
+  "c13": "결합",
+  "c14": "시스템",
+  "c15": "인수",
+  "s4": "추적",
+  "n4": "진행 관리",
+  "p1": "설계",
+  "p2": "개발",
+  "p3": "테스트",
+  "ms": "오픈",
+  "tr": "이 요구사항이 변경되면",
+  "c16": "계획",
+  "c17": "회의 자료",
+  "c18": "구현 마무리",
+  "c19": "찾기",
+  "base": "사전 준비",
+  "b1": "프로젝트 세팅",
+  "b2": "작업 규칙",
+  "b3": "코딩 규칙",
+  "b4": "회사 양식",
+  "f1": "문서마다 원본은 하나",
+  "f2": "모든 변경에 근거를 기록",
+  "f3": "diff로 보는 Markdown"
+ },
+ "ja": {
+  "w1": "決定と未決を分けて記録し、誰も言っていないことは書きません。",
+  "w2": "存在しないものを指す設計は、レンダラーが拒否します。",
+  "w3": "ケースごとに検証対象を示し、結果はブラウザーで入力します。",
+  "w4": "要件が変わると、どこまで影響するかを示します。",
+  "err": "コード SHIPED は ORDER_STATUS にありません",
+  "src": "2026-12-07 の議論より",
+  "stale": "変更前に確定した文書: 2",
+  "rest": "ほか",
+  "kicker": "Agent Skills · dev-docs",
+  "title": "ソフトウェアプロジェクトの業務ドキュメント",
+  "sub": "最初の対話から運用までの文書を、リポジトリの中でIDで管理します。",
+  "s1": "定義",
+  "n1": "要件",
+  "who": "18:42 ユーザー",
+  "quote": "ピッキングは決済の1時間後に始まります。倉庫チームの決定です。",
+  "req": "会員は、ピッキング開始まで配送先を変更できる。",
+  "agreed": "合意",
+  "dec": "倉庫の稼働時間外に決済された注文は?",
+  "open": "回答待ち",
+  "c1": "議論の記録",
+  "c2": "要件",
+  "c3": "決定台帳",
+  "c4": "業務プロセス",
+  "s2": "設計",
+  "n2": "設計",
+  "e1": "会員",
+  "e2": "注文",
+  "e3": "決済",
+  "scr": "注文一覧",
+  "btn": "変更",
+  "st1": "決済済み",
+  "st2": "配送中",
+  "c5": "アーキテクチャ",
+  "c6": "データベース",
+  "c7": "コード",
+  "c8": "画面",
+  "c9": "API",
+  "c10": "環境",
+  "c11": "運用",
+  "s3": "検証",
+  "n3": "テスト仕様書",
+  "cond": "条件",
+  "k1": "ピッキング開始前",
+  "k2": "本人の注文",
+  "exp": "期待結果",
+  "x1": "配送先を保存",
+  "x2": "拒否",
+  "t1": "注文画面を開く",
+  "t2": "確認メールが届く",
+  "c12": "単体",
+  "c13": "結合",
+  "c14": "システム",
+  "c15": "受入",
+  "s4": "追跡",
+  "n4": "進行管理",
+  "p1": "設計",
+  "p2": "開発",
+  "p3": "テスト",
+  "ms": "公開",
+  "tr": "この要件が変わると",
+  "c16": "計画",
+  "c17": "会議資料",
+  "c18": "実装の仕上げ",
+  "c19": "検索",
+  "base": "最初に決める基本ルール",
+  "b1": "プロジェクト設定",
+  "b2": "作業ルール",
+  "b3": "コーディング規約",
+  "b4": "社内様式",
+  "f1": "文書ごとに原本は1つ",
+  "f2": "すべての変更に根拠を記録",
+  "f3": "差分を見るMarkdown"
+ }
+};
+const lang = new URLSearchParams(location.search).get("lang");
+if (TEXT[lang]) { document.documentElement.lang = lang; for (const el of document.querySelectorAll("[data-t]")) el.textContent = TEXT[lang][el.dataset.t]; }
+</script>
+</body></html>

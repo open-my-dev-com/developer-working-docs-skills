@@ -1,0 +1,52 @@
+# The checks that need nothing but Python: one version in the manifests, skill frontmatter, label files.
+name: Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The manifests carry one version
+        run: python3 tools/version.py
+      - name: Skill frontmatter
+        run: python3 tools/descriptions.py
+      - name: Label files
+        run: python3 tools/labels.py check
+      - name: Source text cannot become markup
+        run: python3 tools/escape_test.py
+      - name: The kit is the same in both skills
+        run: python3 tools/kit_same.py
+      - name: The design skills do not assume one kind of software
+        run: python3 tools/any_kind.py
+      - name: The module design holds together
+        run: python3 tools/module_design.py
+      - name: The labels of a diagram stand clear of the boxes
+        run: python3 tools/diagram_room.py
+      - name: A proposed rule stands in the decision register
+        run: python3 tools/rules_proposals.py
+      - name: The README of a project says what can be asked for
+        run: python3 tools/readme_ask.py
+      - name: Test specifications find a requirement in a group of its area
+        run: python3 tools/nested_requirements.py
+      - name: The rules give the same result from any folder
+        run: python3 tools/same_from_anywhere.py
+      - name: What a session start hands over fits inside the cap of one hook
+        run: python3 tools/hook_cap.py
+      - name: The work log is kept only when chosen and out of sight of version control
+        run: python3 tools/work_log.py
+      - name: Entries carry the name of a person, with and without version control
+        run: python3 tools/whose_name.py
+      - name: An upgrade does not ask again what was left as it is
+        run: python3 tools/upgrade_keeps.py
+      - name: The lookups leave nothing out
+        run: python3 tools/lookup_complete.py
+      - name: The commands a session depends on run
+        run: python3 tools/smoke.py

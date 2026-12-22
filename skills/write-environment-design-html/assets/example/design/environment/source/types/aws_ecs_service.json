@@ -1,0 +1,565 @@
+{
+  "type": "aws_ecs_service",
+  "name": "aws_ecs_service",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/ecs_service.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "name",
+      "required": true
+    },
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "alarms",
+      "required": false,
+      "fields": [
+        {
+          "key": "alarm_names",
+          "required": true
+        },
+        {
+          "key": "enable",
+          "required": true
+        },
+        {
+          "key": "rollback",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "availability_zone_rebalancing",
+      "required": false,
+      "default": "DISABLED"
+    },
+    {
+      "key": "capacity_provider_strategy",
+      "required": false,
+      "fields": [
+        {
+          "key": "base",
+          "required": false
+        },
+        {
+          "key": "capacity_provider",
+          "required": true
+        },
+        {
+          "key": "weight",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "cluster",
+      "required": false
+    },
+    {
+      "key": "deployment_circuit_breaker",
+      "required": false,
+      "fields": [
+        {
+          "key": "enable",
+          "required": true
+        },
+        {
+          "key": "rollback",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "deployment_configuration",
+      "required": false,
+      "fields": [
+        {
+          "key": "strategy",
+          "required": false,
+          "default": "ROLLING"
+        },
+        {
+          "key": "bake_time_in_minutes",
+          "required": false
+        },
+        {
+          "key": "lifecycle_hook",
+          "required": false,
+          "fields": [
+            {
+              "key": "hook_target_arn",
+              "required": true
+            },
+            {
+              "key": "role_arn",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "lifecycle_stages",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "deployment_controller",
+      "required": false,
+      "fields": [
+        {
+          "key": "type",
+          "required": false,
+          "default": "ECS"
+        }
+      ]
+    },
+    {
+      "key": "deployment_maximum_percent",
+      "required": false
+    },
+    {
+      "key": "deployment_minimum_healthy_percent",
+      "required": false
+    },
+    {
+      "key": "desired_count",
+      "required": false,
+      "default": "0"
+    },
+    {
+      "key": "enable_ecs_managed_tags",
+      "required": false
+    },
+    {
+      "key": "enable_execute_command",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "force_delete",
+      "required": false
+    },
+    {
+      "key": "force_new_deployment",
+      "required": false
+    },
+    {
+      "key": "health_check_grace_period_seconds",
+      "required": false
+    },
+    {
+      "key": "iam_role",
+      "required": false
+    },
+    {
+      "key": "launch_type",
+      "required": false,
+      "default": "EC2"
+    },
+    {
+      "key": "load_balancer",
+      "required": false,
+      "fields": [
+        {
+          "key": "elb_name",
+          "required": false,
+          "condition": "Required for ELB Classic"
+        },
+        {
+          "key": "target_group_arn",
+          "required": false,
+          "condition": "Required for ALB/NLB"
+        },
+        {
+          "key": "container_name",
+          "required": true
+        },
+        {
+          "key": "container_port",
+          "required": true
+        },
+        {
+          "key": "advanced_configuration",
+          "required": false,
+          "fields": [
+            {
+              "key": "alternate_target_group_arn",
+              "required": true
+            },
+            {
+              "key": "production_listener_rule",
+              "required": true
+            },
+            {
+              "key": "role_arn",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "test_listener_rule",
+              "required": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "network_configuration",
+      "required": false,
+      "fields": [
+        {
+          "key": "subnets",
+          "required": true
+        },
+        {
+          "key": "security_groups",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "assign_public_ip",
+          "required": false,
+          "security": true
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "ordered_placement_strategy",
+      "required": false,
+      "fields": [
+        {
+          "key": "type",
+          "required": true
+        },
+        {
+          "key": "field",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "placement_constraints",
+      "required": false,
+      "fields": [
+        {
+          "key": "type",
+          "required": true
+        },
+        {
+          "key": "expression",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "platform_version",
+      "required": false,
+      "default": "LATEST"
+    },
+    {
+      "key": "propagate_tags",
+      "required": false
+    },
+    {
+      "key": "scheduling_strategy",
+      "required": false,
+      "default": "REPLICA"
+    },
+    {
+      "key": "service_connect_configuration",
+      "required": false,
+      "fields": [
+        {
+          "key": "enabled",
+          "required": true
+        },
+        {
+          "key": "log_configuration",
+          "required": false,
+          "security": true,
+          "fields": [
+            {
+              "key": "log_driver",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "options",
+              "required": false
+            },
+            {
+              "key": "secret_option",
+              "required": false,
+              "security": true,
+              "fields": [
+                {
+                  "key": "name",
+                  "required": true
+                },
+                {
+                  "key": "value_from",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "namespace",
+          "required": false
+        },
+        {
+          "key": "service",
+          "required": false,
+          "fields": [
+            {
+              "key": "client_alias",
+              "required": false,
+              "fields": [
+                {
+                  "key": "dns_name",
+                  "required": false
+                },
+                {
+                  "key": "port",
+                  "required": true
+                },
+                {
+                  "key": "test_traffic_rules",
+                  "required": false,
+                  "fields": [
+                    {
+                      "key": "header",
+                      "required": false,
+                      "fields": [
+                        {
+                          "key": "name",
+                          "required": true
+                        },
+                        {
+                          "key": "value",
+                          "required": true,
+                          "fields": [
+                            {
+                              "key": "exact",
+                              "required": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "key": "discovery_name",
+              "required": false
+            },
+            {
+              "key": "ingress_port_override",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "port_name",
+              "required": true
+            },
+            {
+              "key": "timeout",
+              "required": false,
+              "fields": [
+                {
+                  "key": "idle_timeout_seconds",
+                  "required": false
+                },
+                {
+                  "key": "per_request_timeout_seconds",
+                  "required": false
+                }
+              ]
+            },
+            {
+              "key": "tls",
+              "required": false,
+              "security": true,
+              "fields": [
+                {
+                  "key": "issuer_cert_authority",
+                  "required": true,
+                  "security": true,
+                  "fields": [
+                    {
+                      "key": "aws_pca_authority_arn",
+                      "required": false,
+                      "security": true
+                    }
+                  ]
+                },
+                {
+                  "key": "kms_key",
+                  "required": false,
+                  "security": true
+                },
+                {
+                  "key": "role_arn",
+                  "required": false,
+                  "security": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "service_registries",
+      "required": false,
+      "fields": [
+        {
+          "key": "registry_arn",
+          "required": true
+        },
+        {
+          "key": "port",
+          "required": false
+        },
+        {
+          "key": "container_port",
+          "required": false
+        },
+        {
+          "key": "container_name",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "task_definition",
+      "required": false
+    },
+    {
+      "key": "triggers",
+      "required": false
+    },
+    {
+      "key": "volume_configuration",
+      "required": false,
+      "fields": [
+        {
+          "key": "name",
+          "required": true
+        },
+        {
+          "key": "managed_ebs_volume",
+          "required": true,
+          "fields": [
+            {
+              "key": "role_arn",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "encrypted",
+              "required": false,
+              "default": "true",
+              "security": true
+            },
+            {
+              "key": "file_system_type",
+              "required": false,
+              "default": "xfs"
+            },
+            {
+              "key": "iops",
+              "required": false
+            },
+            {
+              "key": "kms_key_id",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "size_in_gb",
+              "required": false
+            },
+            {
+              "key": "snapshot_id",
+              "required": false
+            },
+            {
+              "key": "throughput",
+              "required": false
+            },
+            {
+              "key": "volume_initialization_rate",
+              "required": false
+            },
+            {
+              "key": "volume_type",
+              "required": false
+            },
+            {
+              "key": "tag_specifications",
+              "required": false,
+              "fields": [
+                {
+                  "key": "resource_type",
+                  "required": true
+                },
+                {
+                  "key": "propagate_tags",
+                  "required": false
+                },
+                {
+                  "key": "tags",
+                  "required": false
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "vpc_lattice_configurations",
+      "required": false,
+      "fields": [
+        {
+          "key": "role_arn",
+          "required": true,
+          "security": true
+        },
+        {
+          "key": "target_group_arn",
+          "required": true
+        },
+        {
+          "key": "port_name",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "wait_for_steady_state",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

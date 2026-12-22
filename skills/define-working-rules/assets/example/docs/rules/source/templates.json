@@ -1,0 +1,63 @@
+{
+  "issues": [
+    {
+      "key": "bug",
+      "name": "Bug",
+      "about": "Something works differently from what the documents say.",
+      "fields": [
+        {
+          "label": "What happened",
+          "hint": "What you did and what you saw.",
+          "required": true
+        },
+        {
+          "label": "What should have happened",
+          "hint": "With the document that says so, if you know it.",
+          "required": true
+        },
+        {
+          "label": "Requirements",
+          "hint": "The requirement ids this touches (REQ-...).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "change",
+      "name": "Change",
+      "about": "Something has to be built or changed.",
+      "fields": [
+        {
+          "label": "What is needed",
+          "hint": "In the words of the person who asked.",
+          "required": true
+        },
+        {
+          "label": "Requirements",
+          "hint": "The requirement ids (REQ-...). A change no requirement asks for goes to the requirements first.",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "change": {
+    "sections": [
+      {
+        "label": "What changed",
+        "hint": "In two or three sentences."
+      },
+      {
+        "label": "Issue",
+        "hint": "Closes #..."
+      },
+      {
+        "label": "Requirements",
+        "hint": "The requirement ids this implements or changes."
+      }
+    ],
+    "checklist": [
+      "The tests pass",
+      "Documents rendered again when a file under docs/**/source/ changed"
+    ]
+  }
+}

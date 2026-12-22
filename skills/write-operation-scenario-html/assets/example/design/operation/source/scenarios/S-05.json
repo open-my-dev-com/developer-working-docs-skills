@@ -1,0 +1,50 @@
+{
+  "id": "S-05",
+  "kind": "failure",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "The database storage has reached its limit",
+  "severity": "2",
+  "resources": [
+    "db"
+  ],
+  "cause": "The storage grew to the maximum the design allows.",
+  "impact": "Soon: writes fail, so no orders. Reading still works.",
+  "basis": "The maximum is a cost limit agreed with Lee, not a technical one (environment design, {db}: `max_allocated_storage`).",
+  "by": "ops",
+  "escalate": "lead",
+  "noticed": [
+    {
+      "alarm": "alarm_dbfree"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "`aws rds describe-db-instances --db-instance-identifier shop-prod-db --query 'DBInstances[0].[AllocatedStorage,MaxAllocatedStorage]'`",
+      "pass": "The two numbers are equal. If the first is smaller, the platform is still enlarging the storage: nothing to do, look again in an hour"
+    }
+  ],
+  "risk": "Raising the maximum raises the cost for good; storage cannot be made smaller again.",
+  "platform": "Storage grows by itself up to `max_allocated_storage`.",
+  "tools": "Terraform, AWS CLI",
+  "steps": [
+    {
+      "where": "Environment design",
+      "do": "Raise `max_allocated_storage` of {db} for production; Lee approves the new value.",
+      "look": "The change request",
+      "pass": "Merged, with Lee's approval"
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "Run build step B-070 of the environment design for production.",
+      "look": "`aws cloudwatch describe-alarms --alarm-names shop-prod-db-storage --query 'MetricAlarms[0].StateValue' --output text`",
+      "pass": "`OK` within 30 minutes",
+      "else": "Call the developer on call: something fills the storage faster than it grows."
+    }
+  ],
+  "after": [
+    "The development team says what filled the storage.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

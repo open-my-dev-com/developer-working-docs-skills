@@ -1,0 +1,251 @@
+{
+  "type": "aws_ecs_task_definition",
+  "name": "aws_ecs_task_definition",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/ecs_task_definition.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "container_definitions",
+      "required": true
+    },
+    {
+      "key": "family",
+      "required": true
+    },
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "cpu",
+      "required": false
+    },
+    {
+      "key": "enable_fault_injection",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "execution_role_arn",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "ipc_mode",
+      "required": false
+    },
+    {
+      "key": "memory",
+      "required": false
+    },
+    {
+      "key": "network_mode",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "runtime_platform",
+      "required": false,
+      "fields": [
+        {
+          "key": "operating_system_family",
+          "required": false
+        },
+        {
+          "key": "cpu_architecture",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "pid_mode",
+      "required": false
+    },
+    {
+      "key": "placement_constraints",
+      "required": false,
+      "fields": [
+        {
+          "key": "expression",
+          "required": false
+        },
+        {
+          "key": "type",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "proxy_configuration",
+      "required": false,
+      "fields": [
+        {
+          "key": "container_name",
+          "required": true
+        },
+        {
+          "key": "properties",
+          "required": true
+        },
+        {
+          "key": "type",
+          "required": false,
+          "default": "APPMESH"
+        }
+      ]
+    },
+    {
+      "key": "ephemeral_storage",
+      "required": false,
+      "fields": [
+        {
+          "key": "size_in_gib",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "requires_compatibilities",
+      "required": false
+    },
+    {
+      "key": "skip_destroy",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "task_role_arn",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "track_latest",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "volume",
+      "required": false,
+      "fields": [
+        {
+          "key": "docker_volume_configuration",
+          "required": false,
+          "fields": [
+            {
+              "key": "autoprovision",
+              "required": false
+            },
+            {
+              "key": "driver_opts",
+              "required": false
+            },
+            {
+              "key": "driver",
+              "required": false
+            },
+            {
+              "key": "labels",
+              "required": false
+            },
+            {
+              "key": "scope",
+              "required": false
+            }
+          ]
+        },
+        {
+          "key": "efs_volume_configuration",
+          "required": false,
+          "fields": [
+            {
+              "key": "file_system_id",
+              "required": true
+            },
+            {
+              "key": "root_directory",
+              "required": false
+            },
+            {
+              "key": "transit_encryption",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "transit_encryption_port",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "authorization_config",
+              "required": false,
+              "security": true,
+              "fields": [
+                {
+                  "key": "access_point_id",
+                  "required": false
+                },
+                {
+                  "key": "iam",
+                  "required": false,
+                  "security": true
+                },
+                {
+                  "key": "credentials_parameter",
+                  "required": true
+                },
+                {
+                  "key": "domain",
+                  "required": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "fsx_windows_file_server_volume_configuration",
+          "required": false,
+          "fields": [
+            {
+              "key": "file_system_id",
+              "required": true
+            },
+            {
+              "key": "root_directory",
+              "required": true
+            },
+            {
+              "key": "authorization_config",
+              "required": true,
+              "security": true
+            }
+          ]
+        },
+        {
+          "key": "host_path",
+          "required": false
+        },
+        {
+          "key": "configure_at_launch",
+          "required": false
+        },
+        {
+          "key": "name",
+          "required": true
+        }
+      ]
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

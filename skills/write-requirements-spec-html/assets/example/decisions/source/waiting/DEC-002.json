@@ -1,0 +1,21 @@
+{
+  "id": "DEC-002",
+  "kind": "question",
+  "status": "waiting",
+  "title": "SMS service for login codes",
+  "question": "Can the current SMS service send login codes, and what is the cost per message?",
+  "waiting_on": [
+    "System owner"
+  ],
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "requirements",
+    "where": "REQ-MEM-004",
+    "source": {
+      "kind": "meeting",
+      "label": "Weekly meeting, 2026-12-08",
+      "ref": "docs/meetings/2026-12-08-weekly.md"
+    }
+  }
+}

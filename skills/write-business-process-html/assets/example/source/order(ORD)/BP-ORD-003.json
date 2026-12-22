@@ -1,0 +1,100 @@
+{
+  "id": "BP-ORD-003",
+  "title": "Pay for an order",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-12",
+  "purpose": "An accepted order is paid and becomes a confirmed order.",
+  "trigger": "An order is waiting for payment.",
+  "outcome": "The order is confirmed and the member is told, or the member can try another way to pay.",
+  "steps": [
+    {
+      "key": "method",
+      "lane": "member",
+      "name": "Choose how to pay and enter the details",
+      "kind": "start",
+      "means": "new_system",
+      "change": "changed",
+      "icon": "credit-card",
+      "now": "Transfers the money to the shop's bank account.",
+      "requirements": [
+        "REQ-ORD-005"
+      ]
+    },
+    {
+      "key": "auth",
+      "lane": "payment",
+      "name": "Is the payment approved?",
+      "kind": "decision",
+      "means": "external_system",
+      "change": "changed",
+      "icon": "circle-check",
+      "now": "The staff check the bank account the next morning and match transfers to orders by name.",
+      "requirements": [
+        "REQ-ORD-005"
+      ],
+      "next": [
+        {
+          "to": "confirm",
+          "when": "approved"
+        },
+        {
+          "to": "declined",
+          "when": "declined"
+        }
+      ]
+    },
+    {
+      "key": "declined",
+      "lane": "shop",
+      "name": "Show why the payment failed",
+      "kind": "task",
+      "means": "new_system",
+      "change": "new",
+      "icon": "triangle-alert",
+      "requirements": [
+        "REQ-ORD-005"
+      ],
+      "next": [
+        {
+          "to": "method"
+        }
+      ]
+    },
+    {
+      "key": "sheet",
+      "lane": "staff",
+      "name": "Type the order into the order spreadsheet",
+      "kind": "task",
+      "means": "spreadsheet",
+      "change": "removed",
+      "after": "auth",
+      "next": [
+        {
+          "to": "confirm"
+        }
+      ],
+      "now": "One row per product in Orders.xlsx, then the sheet is printed for the warehouse.",
+      "requirements": [
+        "REQ-ORD-004"
+      ]
+    },
+    {
+      "key": "confirm",
+      "lane": "shop",
+      "name": "Confirm the order and email the member",
+      "kind": "end",
+      "means": "new_system",
+      "change": "new",
+      "icon": "mail",
+      "requirements": [
+        "REQ-ORD-005"
+      ],
+      "next": [
+        {
+          "process": "BP-ORD-004"
+        }
+      ]
+    }
+  ]
+}

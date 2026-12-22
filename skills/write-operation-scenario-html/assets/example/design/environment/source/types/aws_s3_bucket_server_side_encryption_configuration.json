@@ -1,0 +1,56 @@
+{
+  "type": "aws_s3_bucket_server_side_encryption_configuration",
+  "name": "aws_s3_bucket_server_side_encryption_configuration",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/s3_bucket_server_side_encryption_configuration.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "bucket",
+      "required": true
+    },
+    {
+      "key": "expected_bucket_owner",
+      "required": false
+    },
+    {
+      "key": "rule",
+      "required": true,
+      "fields": [
+        {
+          "key": "apply_server_side_encryption_by_default",
+          "required": false,
+          "security": true,
+          "fields": [
+            {
+              "key": "sse_algorithm",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "kms_master_key_id",
+              "required": false,
+              "security": true
+            }
+          ]
+        },
+        {
+          "key": "bucket_key_enabled",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

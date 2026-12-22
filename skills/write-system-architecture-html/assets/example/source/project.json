@@ -1,0 +1,87 @@
+{
+  "title": "Online shop: system architecture",
+  "system_name": "Online shop",
+  "lang": "en",
+  "status": "draft",
+  "requirements_root": "docs/requirements",
+  "decisions_root": "decisions",
+  "summary": "How the online shop is built and run: its parts, where they run, how it is secured and operated, and what it costs a month at three levels of use.",
+  "scenarios": [
+    {
+      "key": "launch",
+      "name": "At launch",
+      "description": "The members and orders the shop has today by phone, moved to the system."
+    },
+    {
+      "key": "year1",
+      "name": "After one year",
+      "description": "The growth the purchasing team expects in the first year."
+    },
+    {
+      "key": "peak",
+      "name": "Sale week",
+      "description": "The yearly sale, when orders are about five times a normal week."
+    }
+  ],
+  "usage": [
+    {
+      "name": "Registered members",
+      "values": {
+        "launch": "3,000",
+        "year1": "8,000",
+        "peak": "8,000"
+      },
+      "basis": "Purchasing team, meeting of 2026-12-01"
+    },
+    {
+      "name": "Orders a day",
+      "values": {
+        "launch": "120",
+        "year1": "300",
+        "peak": "1,500"
+      },
+      "basis": "Phone orders of the last 12 months; the sale week from last year's records"
+    },
+    {
+      "name": "People using it at the same moment",
+      "values": {
+        "launch": "50",
+        "year1": "120",
+        "peak": "500"
+      },
+      "basis": "REQ-COM-001 sets 500 as the level to hold; the others are worked out from orders a day"
+    },
+    {
+      "name": "Stored data",
+      "values": {
+        "launch": "5 GB",
+        "year1": "15 GB",
+        "peak": "15 GB"
+      },
+      "basis": "About 40 KB an order with its history, plus product images"
+    }
+  ],
+  "constraints": [
+    {
+      "text": "One person on the customer's side looks after the system, alongside other work.",
+      "basis": "Interview with the information systems team, 2026-12-02"
+    },
+    {
+      "text": "Data stays in Japan.",
+      "requirements": [
+        "REQ-COM-006"
+      ]
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-03",
+      "summary": "First draft after the interview with the information systems team.",
+      "source": {
+        "kind": "interview",
+        "label": "Conversation with Kim, 2026-12-02"
+      },
+      "by": "Kim"
+    }
+  ]
+}

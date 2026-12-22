@@ -1,0 +1,26 @@
+{
+  "id": "DEC-005",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Payment provider and its fees",
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "context: Payment provider; cost",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "question": "Which payment provider does the shop have a contract with, what does it charge a month and per transaction, and does it offer a test environment?",
+  "context": [
+    "The architecture names a payment provider as an outside system, and the cost table has an empty row for it.",
+    "The customer said a contract exists but not with whom.",
+    "The provider decides which interface the shop calls and whether payments can be tried without real money, so the payment component and its tests cannot be designed until this is known.",
+    "The answer is a fact, not a choice."
+  ]
+}

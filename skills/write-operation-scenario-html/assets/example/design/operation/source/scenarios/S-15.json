@@ -1,0 +1,28 @@
+{
+  "id": "S-15",
+  "kind": "routine",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "Test that an alert reaches somebody",
+  "when": "On the first working day of the month",
+  "without_it": "A broken alert path is found only when a real failure is noticed late.",
+  "for": [
+    "S-07"
+  ],
+  "risk": "A real call goes out: tell the operator on duty beforehand that it is a test.",
+  "by": "ops",
+  "steps": [
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws cloudwatch set-alarm-state --alarm-name shop-prod-api-5xx --state-value ALARM --state-reason \"monthly test\"`",
+      "look": "The phone of the operator on duty",
+      "pass": "Called within 5 minutes",
+      "else": "S-07"
+    }
+  ],
+  "requirements": [
+    "REQ-COM-001"
+  ],
+  "basis": "The alert path has three parts outside the code (mailbox, on-call tool, phone) that nothing watches."
+}

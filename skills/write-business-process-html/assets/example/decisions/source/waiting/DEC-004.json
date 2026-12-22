@@ -1,0 +1,20 @@
+{
+  "id": "DEC-004",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Carrier issues no waybill number",
+  "waiting_on": [
+    "Customer: warehouse team"
+  ],
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "process",
+    "where": "BP-ORD-004 3",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-08"
+    }
+  },
+  "question": "When the carrier does not issue a waybill number, what is done with the parcel and who follows up?"
+}

@@ -1,0 +1,31 @@
+{
+  "id": "REQ-ORD-003",
+  "title": "Cancel an order as administrator",
+  "actor": "Administrator",
+  "statement": "Administrator must be able to cancel any order until shipment, including after the member's deadline.",
+  "reason": "Purchasing needs to stop orders for items found to be defective.",
+  "category": "functional",
+  "priority": "should",
+  "status": "unreviewed",
+  "acceptance": [
+    "The cancelled order shows who cancelled it and why."
+  ],
+  "related": [
+    {
+      "id": "REQ-ORD-001",
+      "relation": "depends"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-09",
+      "change": "New.",
+      "source": {
+        "kind": "email",
+        "label": "Email from Tanaka (purchasing), 2026-12-09",
+        "ref": ""
+      },
+      "by": "Kim"
+    }
+  ]
+}

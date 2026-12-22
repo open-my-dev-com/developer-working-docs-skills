@@ -1,0 +1,20 @@
+{
+  "id": "DEC-022",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Rules for earning points",
+  "question": "Is the rate for earning points the same for every product, or does it differ by product group?",
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "plan",
+    "where": "W-11",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-08"
+    }
+  }
+}

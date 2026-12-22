@@ -1,0 +1,33 @@
+{
+  "id": "REQ-MEM-005",
+  "title": "Log in with a social account",
+  "actor": "Member",
+  "statement": "Member must be able to log in with a social account.",
+  "category": "functional",
+  "priority": "wont",
+  "status": "retired",
+  "acceptance": [],
+  "related": [],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "change": "New.",
+      "source": {
+        "kind": "meeting",
+        "label": "Kickoff meeting, 2026-12-01",
+        "ref": "docs/meetings/2026-12-01-kickoff.md"
+      },
+      "by": "Kim"
+    },
+    {
+      "date": "2026-12-08",
+      "change": "Retired: the customer decided not to offer social login in this release.",
+      "source": {
+        "kind": "meeting",
+        "label": "Weekly meeting, 2026-12-08",
+        "ref": "docs/meetings/2026-12-08-weekly.md"
+      },
+      "by": "Kim"
+    }
+  ]
+}

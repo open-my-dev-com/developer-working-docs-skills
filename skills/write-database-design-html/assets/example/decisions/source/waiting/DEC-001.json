@@ -1,0 +1,21 @@
+{
+  "id": "DEC-001",
+  "kind": "proposal",
+  "status": "waiting",
+  "title": "Hide orders instead of deleting them",
+  "summary": "Add a column that records when an order was hidden from lists, so that orders are never physically deleted.",
+  "reason": "Orders are often hidden rather than removed, but no requirement says whether an order may be deleted at all. To be decided before this column is kept.",
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-05",
+    "by": "Kim",
+    "doc": "database",
+    "where": "order.deleted_at",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-05"
+    }
+  }
+}

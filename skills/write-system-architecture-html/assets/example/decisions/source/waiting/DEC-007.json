@@ -1,0 +1,20 @@
+{
+  "id": "DEC-007",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Administrator access",
+  "question": "Who on the customer's side needs to reach the database directly, and from where?",
+  "waiting_on": [
+    "Customer: information systems team"
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "Administrator access",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

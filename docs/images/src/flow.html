@@ -1,0 +1,98 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0;word-break:keep-all}
+body{width:1200px;background:#f4f6f5;font-family:Inter,"Noto Sans CJK KR","Noto Sans CJK JP","Noto Sans KR","Noto Sans JP","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:#17212b}
+.wrap{padding:40px 44px 36px;background:linear-gradient(180deg,#eef3f1 0%,#f7f9f8 100%);border:1px solid #d9e0de;border-radius:18px}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#0b6b5d;font-weight:700}
+h2{font-size:30px;line-height:1.2;margin:8px 0 22px;letter-spacing:-.01em}
+.r,.h{display:grid;grid-template-columns:minmax(0,.95fr) 30px minmax(0,1.25fr) 30px minmax(0,1fr);align-items:stretch}
+.h{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7b8794;font-weight:700;margin-bottom:8px}
+.h span:nth-child(1){grid-column:1}.h span:nth-child(2){grid-column:3}.h span:nth-child(3){grid-column:5}
+.r{margin-bottom:12px}
+.arrow{display:flex;align-items:center;justify-content:center;color:#9aa7a3;font-size:22px}
+.u{display:flex;align-items:center}
+.bub{background:#17212b;color:#fff;border-radius:14px 14px 14px 4px;padding:13px 15px;font-size:14.5px;line-height:1.5;font-weight:500}
+.a,.o{background:#fff;border:1px solid #d9e0de;border-radius:12px;padding:13px 15px;box-shadow:0 1px 2px rgba(20,40,35,.05)}
+.o{background:#f7faf9;display:flex;flex-direction:column;justify-content:center}
+.code{font-family:"JetBrains Mono","SFMono-Regular",Consolas,Menlo,monospace;font-size:10.5px}
+.sk{color:#0b6b5d;font-weight:700;margin-bottom:7px;font-size:11px}
+ul{list-style:none}
+li{position:relative;padding:3px 0 3px 16px;font-size:13px;line-height:1.45;color:#2c3843}
+li:before{content:"";position:absolute;left:2px;top:10px;width:6px;height:6px;border-radius:50%;background:#b9d6cf}
+.ot{font-size:13.5px;line-height:1.45;font-weight:600;color:#17212b}
+.pl{display:flex;flex-wrap:wrap;gap:4px;margin-top:9px}
+.pill{border:1px solid #cfd8d5;background:#fff;border-radius:999px;padding:2px 7px;font-weight:600;color:#55616d;white-space:nowrap}
+</style></head><body><div class="wrap" id="flow">
+<div class="kicker" data-t="kicker">Workflow</div>
+<h2 data-t="title">The documents are written from what the user asks for.</h2>
+<div class="h"><span data-t="hu">User request</span><span data-t="ha">What the agent does</span><span data-t="ho">Result in the repository</span></div>
+<div class="r"><div class="u"><div class="bub" data-t="u1">I want to sort out the requirements for changing an order.</div></div><div class="arrow">→</div>
+<div class="a"><div class="sk code">/dev-docs:discuss-requirements</div><ul><li data-t="a11">Asks what it needs, and records whose position each answer is</li><li data-t="a12">Separates what was decided from what is still open</li><li data-t="a13">Leaves out sensitive topics; the raw transcript stays on your computer</li></ul></div><div class="arrow">→</div>
+<div class="o"><div class="ot" data-t="o1">A dated discussion record, and the open question in the decision register</div><div class="pl"><span class="code pill">docs/meetings/ai/2026-12-07.md</span><span class="code pill">DEC-004</span></div></div></div><div class="r"><div class="u"><div class="bub" data-t="u2">Design the database from the agreed requirements.</div></div><div class="arrow">→</div>
+<div class="a"><div class="sk code">/dev-docs:write-database-design-html</div><ul><li data-t="a21">Reads the agreed requirements only, and derives the entities</li><li data-t="a22">Points status columns to code sets of the code definitions</li><li data-t="a23">Renders after the check passes; a gap becomes a question, not a guess</li></ul></div><div class="arrow">→</div>
+<div class="o"><div class="ot" data-t="o2">Design with ERD, DDL, and each entity traced to its requirement</div><div class="pl"><span class="code pill">database.html</span><span class="code pill">database.md</span><span class="code pill">database.sql</span></div></div></div><div class="r"><div class="u"><div class="bub" data-t="u3">What is affected if REQ-ORD-002 changes?</div></div><div class="arrow">→</div>
+<div class="a"><div class="sk code">/dev-docs:find-dev-docs</div><ul><li data-t="a31">Looks it up in the map of the documents, without opening every file</li><li data-t="a32">Lists what names this requirement</li><li data-t="a33">Marks the ones confirmed before the change</li></ul></div><div class="arrow">→</div>
+<div class="o"><div class="ot" data-t="o3">Process, screen, API and test case that need another look</div><div class="pl"><span class="code pill">BP-ORD-001</span><span class="code pill">SCR-ORD-010</span><span class="code pill">API-ORD-021</span><span class="code pill">IT-ORDR-01</span></div></div></div><div class="r"><div class="u"><div class="bub" data-t="u4">Read the design of the order list screen and implement it.</div></div><div class="arrow">→</div>
+<div class="a"><div class="sk code">find-dev-docs → finish-implementation</div><ul><li data-t="a41">Finds and reads the requirements and designs the work rests on</li><li data-t="a42">Implements by the coding rules and runs the agreed checks</li><li data-t="a43">Then checks each acceptance criterion against the code, without being asked</li></ul></div><div class="arrow">→</div>
+<div class="o"><div class="ot" data-t="o4">The code, the requirements marked as built, and the test specifications to update</div><div class="pl"><span class="code pill">src/order/list.tsx</span><span class="code pill">REQ-ORD-001</span><span class="code pill">IT-ORDR-01</span></div></div></div>
+</div><script>
+// Texts per language. English is in the markup; open with ?lang=ko or ?lang=ja.
+const TEXT = {
+ "ko": {
+  "kicker": "작업 흐름",
+  "title": "사용자의 요구사항을 바탕으로 문서를 작성합니다.",
+  "hu": "사용자 요청",
+  "ha": "에이전트 작업",
+  "ho": "저장소에 남는 결과",
+  "u1": "주문 변경 요구사항을 정리하고 싶어.",
+  "a11": "필요한 내용을 질문하고, 답변을 입장별로 구분해 기록합니다",
+  "a12": "결정 사항과 미정 사항을 구분해 기록합니다",
+  "a13": "민감한 내용은 제외하고, 대화 원문은 사용자 컴퓨터에만 저장합니다",
+  "o1": "날짜별 논의 기록과 결정 대장에 등록된 미정 질문",
+  "u2": "합의된 요구사항으로 데이터베이스를 설계해 줘",
+  "a21": "합의된 요구사항만 읽고 엔터티를 도출합니다",
+  "a22": "상태 컬럼은 코드 정의서의 코드 집합을 참조하도록 설계합니다",
+  "a23": "검사를 통과한 뒤 문서를 생성하고, 미정 사항은 추측하지 않고 질문으로 등록합니다",
+  "o2": "ERD와 DDL을 포함한 설계서. 엔터티마다 근거 요구사항이 연결됩니다",
+  "u3": "REQ-ORD-002가 바뀌면 어디가 영향을 받아?",
+  "a31": "전체 파일을 읽지 않고 문서 색인에서 조회합니다",
+  "a32": "이 요구사항을 참조하는 문서를 나열합니다",
+  "a33": "변경 전에 확정된 문서를 표시합니다",
+  "o3": "재검토가 필요한 업무 프로세스, 화면, API, 테스트 케이스",
+  "u4": "주문 목록 화면 설계서를 읽고 구현해 줘.",
+  "a41": "근거가 되는 요구사항과 설계를 찾아 읽습니다",
+  "a42": "코딩 규칙에 따라 구현하고 정해진 검사를 실행합니다",
+  "a43": "구현이 끝나면 별도 지시 없이 인수 기준을 코드와 대조합니다",
+  "o4": "코드, 구현 여부가 기록된 요구사항, 갱신할 테스트 사양서 안내"
+ },
+ "ja": {
+  "kicker": "作業の流れ",
+  "title": "ユーザーの要望をもとに文書を作成します。",
+  "hu": "ユーザーの依頼",
+  "ha": "エージェントの作業",
+  "ho": "リポジトリに残る結果",
+  "u1": "注文変更の要件を整理したい。",
+  "a11": "必要なことを質問しながら、誰の立場の回答かを区別して記録します",
+  "a12": "決まったことと未決のことを分けて書きます",
+  "a13": "機微な内容は除き、対話の原文は自分のPCにだけ残します",
+  "o1": "日付ごとの議論の記録と、決定台帳に登録された未決の質問",
+  "u2": "合意した要件からデータベースを設計して",
+  "a21": "合意済みの要件だけを読み、エンティティを導きます",
+  "a22": "状態のカラムはコード定義書のコードセットを指すようにします",
+  "a23": "検査を通ってから出力し、不明点は推測せず質問として登録します",
+  "o2": "ER図とDDLのある設計書。エンティティごとに根拠の要件がつながります",
+  "u3": "REQ-ORD-002が変わると、どこに影響する?",
+  "a31": "すべてのファイルを開かず、文書の地図から調べます",
+  "a32": "この要件を指す文書を一覧にします",
+  "a33": "変更前に確定した文書に印を付けます",
+  "o3": "見直しが必要な業務プロセス、画面、API、テストケース",
+  "u4": "注文一覧画面の設計書を読んで実装して。",
+  "a41": "根拠となる要件と設計を探して読みます",
+  "a42": "コーディング規約に従って実装し、決められた検査を実行します",
+  "a43": "終わると、指示がなくても受入基準をコードと照合します",
+  "o4": "コード、実装状況が記録された要件、更新が必要なテスト仕様書の案内"
+ }
+};
+const lang = new URLSearchParams(location.search).get("lang");
+if (TEXT[lang]) { document.documentElement.lang = lang; for (const el of document.querySelectorAll("[data-t]")) el.textContent = TEXT[lang][el.dataset.t]; }
+</script>
+</body></html>

@@ -1,0 +1,109 @@
+{
+  "type": "aws_sns_topic_subscription",
+  "name": "aws_sns_topic_subscription",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/sns_topic_subscription.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "endpoint",
+      "required": true,
+      "security": true
+    },
+    {
+      "key": "protocol",
+      "required": true,
+      "fields": [
+        {
+          "key": "application",
+          "required": false
+        },
+        {
+          "key": "firehose",
+          "required": false
+        },
+        {
+          "key": "lambda",
+          "required": false
+        },
+        {
+          "key": "sms",
+          "required": false
+        },
+        {
+          "key": "sqs",
+          "required": false
+        },
+        {
+          "key": "email",
+          "required": false
+        },
+        {
+          "key": "http",
+          "required": false
+        },
+        {
+          "key": "https",
+          "required": false
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "subscription_role_arn",
+      "required": false,
+      "condition": "Required if `protocol` is `firehose`"
+    },
+    {
+      "key": "topic_arn",
+      "required": true
+    },
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "confirmation_timeout_in_minutes",
+      "required": false,
+      "default": "1"
+    },
+    {
+      "key": "delivery_policy",
+      "required": false
+    },
+    {
+      "key": "endpoint_auto_confirms",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "filter_policy",
+      "required": false
+    },
+    {
+      "key": "filter_policy_scope",
+      "required": false
+    },
+    {
+      "key": "raw_message_delivery",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "redrive_policy",
+      "required": false
+    },
+    {
+      "key": "replay_policy",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

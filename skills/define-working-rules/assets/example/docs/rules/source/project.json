@@ -1,0 +1,43 @@
+{
+  "title": "Online shop: working rules",
+  "lang": "en",
+  "status": "draft",
+  "summary": "How the team of the online shop works together: version control, issues, and the tools it talks and keeps things in.",
+  "vcs": {
+    "system": "git",
+    "hosting": "github",
+    "url": "https://github.com/example-org/online-shop",
+    "default_branch": "main"
+  },
+  "issues": {
+    "tool": "github",
+    "url": "https://github.com/example-org/online-shop/issues"
+  },
+  "roles": [
+    {
+      "role": "Author",
+      "does": "Opens the issue or takes one, makes the change on a branch, opens the pull request."
+    },
+    {
+      "role": "Reviewer",
+      "who": "Lee",
+      "does": "Reads every pull request and approves it or asks for changes."
+    },
+    {
+      "role": "Maintainer",
+      "who": "Kim",
+      "does": "Merges approved pull requests and creates release tags."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-12",
+      "summary": "First version, from what the repository showed and what the team confirmed.",
+      "source": {
+        "kind": "meeting",
+        "label": "Team meeting on working rules"
+      },
+      "by": "Kim"
+    }
+  ]
+}

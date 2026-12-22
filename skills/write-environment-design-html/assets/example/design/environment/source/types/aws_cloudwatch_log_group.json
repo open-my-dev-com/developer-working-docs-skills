@@ -1,0 +1,51 @@
+{
+  "type": "aws_cloudwatch_log_group",
+  "name": "aws_cloudwatch_log_group",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/cloudwatch_log_group.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "name",
+      "required": false
+    },
+    {
+      "key": "name_prefix",
+      "required": false
+    },
+    {
+      "key": "skip_destroy",
+      "required": false
+    },
+    {
+      "key": "log_group_class",
+      "required": false
+    },
+    {
+      "key": "retention_in_days",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "kms_key_id",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

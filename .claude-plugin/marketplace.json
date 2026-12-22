@@ -1,0 +1,14 @@
+{
+  "name": "developer-working-docs-skills",
+  "description": "Agent Skills for the working documents of developers and AI forward deployed engineers",
+  "owner": {
+    "name": "open-my-dev-com"
+  },
+  "plugins": [
+    {
+      "name": "dev-docs",
+      "source": "./",
+      "description": "Working documents of a software project for developers and AI forward deployed engineers, from requirements to operation: requirements, decisions, business processes, architecture, database, screen, API and environment design, operation scenarios, project plan and test specifications, with search and change tracking"
+    }
+  ]
+}

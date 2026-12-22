@@ -1,0 +1,79 @@
+{
+  "actors": [
+    {
+      "key": "member",
+      "kind": "person",
+      "name": "Member",
+      "description": "Orders products, pays and follows the delivery.",
+      "requirements": [
+        "REQ-ORD-004"
+      ]
+    },
+    {
+      "key": "staff",
+      "kind": "team",
+      "name": "Shop staff",
+      "description": "Manage products, orders and cancellations.",
+      "requirements": [
+        "REQ-ORD-003"
+      ]
+    },
+    {
+      "key": "warehouse",
+      "kind": "team",
+      "name": "Warehouse team",
+      "description": "See what to pick and record what was shipped.",
+      "requirements": [
+        "REQ-ORD-006"
+      ]
+    },
+    {
+      "key": "payment",
+      "kind": "system",
+      "name": "Payment provider",
+      "description": "Approves and refunds card payments. Which provider is not settled.",
+      "requirements": [
+        "REQ-ORD-005"
+      ],
+      "decisions": [
+        "DEC-005"
+      ]
+    },
+    {
+      "key": "carrier",
+      "kind": "system",
+      "name": "Carrier",
+      "description": "Issues waybill numbers.",
+      "requirements": [
+        "REQ-ORD-006"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "from": "member",
+      "to": "system",
+      "label": "Orders, payment"
+    },
+    {
+      "from": "staff",
+      "to": "system",
+      "label": "Order management"
+    },
+    {
+      "from": "warehouse",
+      "to": "system",
+      "label": "Picking list, shipment"
+    },
+    {
+      "from": "system",
+      "to": "payment",
+      "label": "Approval, refund"
+    },
+    {
+      "from": "system",
+      "to": "carrier",
+      "label": "Waybill request"
+    }
+  ]
+}

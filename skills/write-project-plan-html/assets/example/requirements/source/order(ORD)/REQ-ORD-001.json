@@ -1,0 +1,8 @@
+{
+  "id": "REQ-ORD-001",
+  "title": "Place an order",
+  "category": "functional",
+  "priority": "must",
+  "status": "agreed",
+  "phase": "phase1"
+}

@@ -1,0 +1,232 @@
+{
+  "security": [
+    {
+      "topic": "authentication",
+      "status": "decided",
+      "how": "Email address and password. Passwords are stored only as Argon2id hashes.",
+      "requirements": [
+        "REQ-MEM-001",
+        "REQ-COM-002"
+      ]
+    },
+    {
+      "topic": "authorization",
+      "status": "decided",
+      "how": "Three roles (member, staff, warehouse), checked in the API on every request.",
+      "requirements": [
+        "REQ-ORD-003"
+      ]
+    },
+    {
+      "topic": "transport_encryption",
+      "status": "decided",
+      "how": "TLS 1.2 or later from the browser to the load balancer and from the API to the database.",
+      "decisions": [
+        "DEC-001"
+      ],
+      "requirements": [
+        "REQ-COM-008"
+      ]
+    },
+    {
+      "topic": "storage_encryption",
+      "status": "decided",
+      "how": "The database and the file storage are encrypted with keys managed by the provider.",
+      "decisions": [
+        "DEC-003"
+      ],
+      "requirements": [
+        "REQ-COM-009"
+      ]
+    },
+    {
+      "topic": "secrets",
+      "status": "decided",
+      "how": "Database password and payment keys in Secrets Manager; read only by the API's role.",
+      "decisions": [
+        "DEC-001"
+      ],
+      "requirements": [
+        "REQ-COM-008"
+      ]
+    },
+    {
+      "topic": "network_access",
+      "status": "decided",
+      "how": "Only the load balancer and the web delivery are reachable from the internet. The API and the database sit in private subnets.",
+      "decisions": [
+        "DEC-001"
+      ],
+      "requirements": [
+        "REQ-COM-008"
+      ]
+    },
+    {
+      "topic": "admin_access",
+      "decisions": [
+        "DEC-007"
+      ]
+    },
+    {
+      "topic": "audit_log",
+      "decisions": [
+        "DEC-008"
+      ]
+    },
+    {
+      "topic": "vulnerabilities",
+      "how": "Container images are scanned when they are pushed, and library updates are proposed automatically in the repository.",
+      "decisions": [
+        "DEC-009"
+      ]
+    },
+    {
+      "topic": "personal_data",
+      "status": "decided",
+      "how": "Name, address, phone and email of members, in the database in Tokyo only.",
+      "requirements": [
+        "REQ-COM-006"
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "topic": "deployment",
+      "status": "decided",
+      "how": "A merge to main builds an image and releases it to staging; production is released by a person pressing a button, and rolled back by releasing the previous image.",
+      "decisions": [
+        "DEC-001"
+      ],
+      "requirements": [
+        "REQ-COM-008"
+      ]
+    },
+    {
+      "topic": "configuration",
+      "status": "decided",
+      "how": "No servers to log in to. Everything is described in Terraform and kept in the repository.",
+      "decisions": [
+        "DEC-001"
+      ],
+      "requirements": [
+        "REQ-COM-008"
+      ]
+    },
+    {
+      "topic": "scaling",
+      "status": "decided",
+      "how": "The API runs 2 tasks and grows to 6 when CPU stays above 60%.",
+      "requirements": [
+        "REQ-COM-001",
+        "REQ-COM-008"
+      ],
+      "decisions": [
+        "DEC-001"
+      ],
+      "except": {
+        "stg": {
+          "how": "Fixed at 1 task."
+        },
+        "dev": {
+          "how": "Fixed at 1 task, stopped outside working hours."
+        }
+      }
+    },
+    {
+      "topic": "backup",
+      "status": "decided",
+      "how": "Automatic daily backup of the database, kept 7 days.",
+      "decisions": [
+        "DEC-003"
+      ],
+      "except": {
+        "stg": {
+          "how": "Kept 1 day."
+        },
+        "dev": {
+          "status": "not_needed",
+          "reason": "Only test data, recreated from a script.",
+          "approved_by": "Park (customer, project owner)"
+        }
+      },
+      "requirements": [
+        "REQ-COM-009"
+      ]
+    },
+    {
+      "topic": "recovery",
+      "status": "decided",
+      "how": "A second copy of the database in another zone takes over within minutes. Restoring from backup loses at most 5 minutes.",
+      "requirements": [
+        "REQ-COM-007",
+        "REQ-COM-009"
+      ],
+      "decisions": [
+        "DEC-003"
+      ],
+      "except": {
+        "stg": {
+          "how": "No standby copy; restored from the daily backup by hand."
+        },
+        "dev": {
+          "status": "not_needed",
+          "reason": "Recreated from a script.",
+          "approved_by": "Park (customer, project owner)"
+        }
+      }
+    },
+    {
+      "topic": "logging",
+      "how": "Application logs to CloudWatch Logs, kept 90 days.",
+      "decisions": [
+        "DEC-004"
+      ],
+      "except": {
+        "dev": {
+          "decisions": [
+            "DEC-010"
+          ]
+        }
+      }
+    },
+    {
+      "topic": "monitoring",
+      "how": "CPU, memory, response time and error rate of the API, and free space and connections of the database.",
+      "decisions": [
+        "DEC-004"
+      ]
+    },
+    {
+      "topic": "error_tracking",
+      "how": "Errors are written to the logs with the order number; an alarm fires when more than 5 occur in 5 minutes.",
+      "decisions": [
+        "DEC-004"
+      ]
+    },
+    {
+      "topic": "alerting",
+      "how": "Alarms go by email to the operator and the development team.",
+      "decisions": [
+        "DEC-004"
+      ]
+    },
+    {
+      "topic": "incident_response",
+      "decisions": [
+        "DEC-011"
+      ]
+    },
+    {
+      "topic": "maintenance",
+      "status": "not_needed",
+      "reason": "No operating system to patch: the application runs on Fargate and the database is managed. Minor database versions are applied by the provider.",
+      "approved_by": "Park (customer, project owner)",
+      "decisions": [
+        "DEC-001"
+      ],
+      "requirements": [
+        "REQ-COM-008"
+      ]
+    }
+  ]
+}

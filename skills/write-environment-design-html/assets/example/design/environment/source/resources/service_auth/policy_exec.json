@@ -1,0 +1,73 @@
+{
+  "key": "policy_exec",
+  "type": "aws_iam_role_policy",
+  "area": "service_auth",
+  "title": "Permissions: task start",
+  "outside": "Roles are not nodes of the diagram.",
+  "code": "app/iam.tf: aws_iam_role_policy.exec",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "note": "`ecr:GetAuthorizationToken` cannot be limited to a resource.",
+  "args": {
+    "name": {
+      "value": "shop-${env}-api-exec",
+      "basis": "Naming rule."
+    },
+    "role": {
+      "ref": "role_exec",
+      "attr": "name",
+      "basis": "Its role."
+    },
+    "policy": {
+      "value": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "RegistryLogin",
+            "Effect": "Allow",
+            "Action": [
+              "ecr:GetAuthorizationToken"
+            ],
+            "Resource": "*"
+          },
+          {
+            "Sid": "PullImage",
+            "Effect": "Allow",
+            "Action": [
+              "ecr:BatchCheckLayerAvailability",
+              "ecr:GetDownloadUrlForLayer",
+              "ecr:BatchGetImage"
+            ],
+            "Resource": "${ecr_api.arn}"
+          },
+          {
+            "Sid": "ReadSecrets",
+            "Effect": "Allow",
+            "Action": [
+              "secretsmanager:GetSecretValue"
+            ],
+            "Resource": [
+              "${secret_db.arn}",
+              "${secret_payment.arn}"
+            ]
+          },
+          {
+            "Sid": "WriteLogs",
+            "Effect": "Allow",
+            "Action": [
+              "logs:CreateLogStream",
+              "logs:PutLogEvents"
+            ],
+            "Resource": "${logs_api.arn}:*"
+          }
+        ]
+      },
+      "basis": "Customer's security standard, section 2.4. The actions of AWS's managed policy AmazonECSTaskExecutionRolePolicy plus reading secrets (AWS documentation, read 2026-12-04), limited to this service's repository, secrets and log group.",
+      "requirements": [
+        "REQ-COM-004"
+      ]
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "DEC-021",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Which payment provider is used",
+  "question": "Which payment provider does the shop use, and does it offer a test environment?",
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "plan",
+    "where": "W-5-1",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-08"
+    }
+  }
+}

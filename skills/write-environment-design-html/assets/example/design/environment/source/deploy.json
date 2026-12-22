@@ -1,0 +1,27 @@
+{
+  "targets": [
+    {
+      "key": "api",
+      "name": "Shop API",
+      "how": "A release is the image of a tagged commit and its tag in `app.tfvars` (B-100), then a run of the app root (B-110). New tasks start before old ones stop; if they do not become healthy, the platform puts the previous revision back and the run fails.",
+      "window": "Production: weekdays 10:00 to 16:00",
+      "approval": "Staging: none. Production: open.",
+      "decisions": [
+        "DEC-062",
+        "DEC-069"
+      ],
+      "steps": [
+        "Development is released the same way as staging, at any time, by a developer's request to an operator.",
+        "Staging: `export ENV=stg AWS_PROFILE=shop-stg`, `aws sso login`, then the operations of B-100 and the command of B-110.",
+        "On staging, the check of B-115 answers 200 and the alarm `shop-stg-api-5xx` stays `OK` for 10 minutes (`aws cloudwatch describe-alarms --alarm-names shop-stg-api-5xx --query 'MetricAlarms[0].StateValue'`).",
+        "Production: `export ENV=prod AWS_PROFILE=shop-prod`, `aws sso login`, then operations 2 to 4 of B-100 with the image that was built for staging (it is not built again) and the command of B-110.",
+        "On production, the alarm `shop-prod-api-5xx` stays `OK` for 30 minutes."
+      ],
+      "check": "The run ends with the service steady; the alarm of the environment did not go to `ALARM`.",
+      "rollback": [
+        "Write the tag of the previous release back into `app.tfvars` of the environment, commit, and run the command of B-110 again.",
+        "A database change is always backward compatible for one release, so no data is taken back."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,168 @@
+{
+  "type": "aws_cloudwatch_metric_alarm",
+  "name": "aws_cloudwatch_metric_alarm",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/cloudwatch_metric_alarm.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "alarm_name",
+      "required": true
+    },
+    {
+      "key": "comparison_operator",
+      "required": true
+    },
+    {
+      "key": "evaluation_periods",
+      "required": true
+    },
+    {
+      "key": "metric_name",
+      "required": false
+    },
+    {
+      "key": "namespace",
+      "required": false
+    },
+    {
+      "key": "period",
+      "required": false
+    },
+    {
+      "key": "statistic",
+      "required": false
+    },
+    {
+      "key": "threshold",
+      "required": false
+    },
+    {
+      "key": "threshold_metric_id",
+      "required": false
+    },
+    {
+      "key": "actions_enabled",
+      "required": false,
+      "default": "true"
+    },
+    {
+      "key": "alarm_actions",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "alarm_description",
+      "required": false
+    },
+    {
+      "key": "datapoints_to_alarm",
+      "required": false
+    },
+    {
+      "key": "dimensions",
+      "required": false
+    },
+    {
+      "key": "insufficient_data_actions",
+      "required": false
+    },
+    {
+      "key": "ok_actions",
+      "required": false
+    },
+    {
+      "key": "unit",
+      "required": false
+    },
+    {
+      "key": "extended_statistic",
+      "required": false
+    },
+    {
+      "key": "treat_missing_data",
+      "required": false,
+      "default": "missing"
+    },
+    {
+      "key": "evaluate_low_sample_count_percentiles",
+      "required": false
+    },
+    {
+      "key": "metric_query",
+      "required": false,
+      "fields": [
+        {
+          "key": "id",
+          "required": true
+        },
+        {
+          "key": "account_id",
+          "required": false
+        },
+        {
+          "key": "expression",
+          "required": false
+        },
+        {
+          "key": "label",
+          "required": false
+        },
+        {
+          "key": "metric",
+          "required": false,
+          "fields": [
+            {
+              "key": "dimensions",
+              "required": false
+            },
+            {
+              "key": "metric_name",
+              "required": true
+            },
+            {
+              "key": "namespace",
+              "required": true
+            },
+            {
+              "key": "period",
+              "required": true
+            },
+            {
+              "key": "stat",
+              "required": true
+            },
+            {
+              "key": "unit",
+              "required": false
+            }
+          ]
+        },
+        {
+          "key": "period",
+          "required": false
+        },
+        {
+          "key": "return_data",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

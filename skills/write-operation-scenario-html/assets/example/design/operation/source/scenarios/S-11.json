@@ -1,0 +1,18 @@
+{
+  "id": "S-11",
+  "kind": "failure",
+  "status": "accepted",
+  "title": "Zone a fails, with the NAT gateway in it",
+  "severity": "1",
+  "resources": [
+    "nat",
+    "eip_nat"
+  ],
+  "cause": "The availability zone of the only NAT gateway is down.",
+  "impact": "Payments fail until zone a is back; browsing works from zone c.",
+  "accepted": {
+    "reason": "A second NAT gateway was not built for cost (environment design, note of the NAT gateway).",
+    "by": "Lee",
+    "on": "2026-12-05"
+  }
+}

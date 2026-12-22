@@ -1,0 +1,39 @@
+{
+  "key": "vpc",
+  "type": "aws_vpc",
+  "area": "network",
+  "title": "VPC",
+  "node": "vpc",
+  "code": "network/main.tf: aws_vpc.main",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "cidr_block": {
+      "values": {
+        "dev": "10.10.0.0/16",
+        "stg": "10.20.0.0/16",
+        "prod": "10.30.0.0/16"
+      },
+      "basis": "Ranges given by the customer's network team (mail of 2026-12-02)."
+    },
+    "enable_dns_support": {
+      "value": true,
+      "basis": "Needed to resolve the database endpoint."
+    },
+    "enable_dns_hostnames": {
+      "value": true,
+      "basis": "Needed for private endpoints by name."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-vpc",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

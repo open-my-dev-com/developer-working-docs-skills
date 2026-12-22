@@ -1,0 +1,23 @@
+{
+  "name": "dev-docs",
+  "version": "1.0.0",
+  "description": "Working documents of a software project for developers and AI forward deployed engineers, from requirements to operation: requirements, decisions, business processes, architecture, database, screen, API and environment design, operation scenarios, project plan and test specifications, with search and change tracking",
+  "author": {
+    "name": "open-my-dev-com"
+  },
+  "repository": "https://github.com/open-my-dev-com/developer-working-docs-skills",
+  "license": "Apache-2.0",
+  "displayName": "Dev Docs",
+  "keywords": [
+    "requirements",
+    "design documents",
+    "specification",
+    "architecture",
+    "database design",
+    "api design",
+    "screen design",
+    "test specification",
+    "project plan",
+    "documentation"
+  ]
+}

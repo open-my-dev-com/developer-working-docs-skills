@@ -1,0 +1,47 @@
+{
+  "key": "ecr_api",
+  "type": "aws_ecr_repository",
+  "area": "delivery",
+  "title": "Image repository: API",
+  "outside": "Holds the images that are released.",
+  "code": "delivery/ecr.tf: aws_ecr_repository.api",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "name": {
+      "value": "shop/api",
+      "basis": "One repository in the account of each environment, with the same name: no account reads from another. The same image is pushed to each (release procedure)."
+    },
+    "image_tag_mutability": {
+      "value": "IMMUTABLE",
+      "basis": "Customer's security standard, section 7.1. A released tag never changes."
+    },
+    "force_delete": {
+      "value": false,
+      "basis": "Customer's security standard, section 5.1."
+    },
+    "image_scanning_configuration": {
+      "rows": [
+        {
+          "scan_on_push": true,
+          "basis": "Customer's security standard, section 7.2."
+        }
+      ]
+    },
+    "encryption_configuration": {
+      "rows": [
+        {
+          "encryption_type": "AES256",
+          "basis": "Images hold no personal data; the service's own encryption is enough (Customer's security standard, section 6.2.)"
+        }
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-api-images"
+      }
+    }
+  }
+}

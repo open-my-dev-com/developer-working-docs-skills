@@ -1,0 +1,51 @@
+{
+  "key": "sgr_alb_out_app",
+  "type": "aws_vpc_security_group_egress_rule",
+  "area": "network",
+  "title": "Rule: load balancer to the application",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/sg_rules.tf: aws_vpc_security_group_egress_rule.alb_out_app",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "security_group_id": {
+      "ref": "sg_alb",
+      "attr": "id",
+      "basis": "The group the rule belongs to."
+    },
+    "ip_protocol": {
+      "value": "tcp",
+      "basis": "The load balancer only forwards to the application."
+    },
+    "from_port": {
+      "value": 8080,
+      "basis": "The load balancer only forwards to the application."
+    },
+    "to_port": {
+      "value": 8080,
+      "basis": "The load balancer only forwards to the application."
+    },
+    "description": {
+      "value": "To the application",
+      "basis": "Customer's security standard, section 3.2. Every rule says what it is for."
+    },
+    "cidr_ipv4": {
+      "na": "The rule names a security group."
+    },
+    "referenced_security_group_id": {
+      "ref": "sg_app",
+      "attr": "id",
+      "basis": "The load balancer only forwards to the application."
+    },
+    "cidr_ipv6": {
+      "na": "The VPC has no IPv6 range."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-alb-out-app"
+      }
+    }
+  }
+}

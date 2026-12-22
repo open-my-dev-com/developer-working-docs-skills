@@ -1,0 +1,31 @@
+{
+  "id": "REQ-MEM-003",
+  "title": "Change the delivery address",
+  "actor": "Member",
+  "statement": "Member must be able to change their own delivery address on My page.",
+  "reason": "To correct a wrong address without asking support.",
+  "category": "functional",
+  "priority": "must",
+  "status": "agreed",
+  "acceptance": [
+    "The changed address is used for the next order."
+  ],
+  "related": [
+    {
+      "id": "REQ-ORD-002",
+      "relation": "related"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-08",
+      "change": "New.",
+      "source": {
+        "kind": "meeting",
+        "label": "Weekly meeting, 2026-12-08",
+        "ref": "docs/meetings/2026-12-08-weekly.md"
+      },
+      "by": "Kim"
+    }
+  ]
+}

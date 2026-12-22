@@ -1,0 +1,28 @@
+{
+  "id": "S-16",
+  "kind": "routine",
+  "status": "draft",
+  "title": "Change the database password of the application",
+  "when": "Every 90 days",
+  "without_it": "A password that leaked unnoticed stays valid without limit.",
+  "for": [
+    "S-10"
+  ],
+  "risk": "The tasks start again: a short interruption. Only on weekdays between 10:00 and 16:00.",
+  "by": "ops",
+  "steps": [
+    {
+      "where": "Document of S-10, step 3",
+      "do": "Change the password as written there.",
+      "look": "`aws secretsmanager describe-secret --secret-id shop/prod/db --query 'LastChangedDate'`",
+      "pass": "A time within the last 10 minutes"
+    },
+    {
+      "block": "restart_tasks"
+    }
+  ],
+  "basis": "Customer's security standard, section 4.4. The value is put in by hand (environment design, {secret_db}), so nothing rotates it.",
+  "decisions": [
+    "DEC-068"
+  ]
+}

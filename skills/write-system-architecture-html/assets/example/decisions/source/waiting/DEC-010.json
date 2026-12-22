@@ -1,0 +1,20 @@
+{
+  "id": "DEC-010",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Logs of the development environment",
+  "question": "How long must logs of the development environment be kept, if at all?",
+  "waiting_on": [
+    "Customer: information systems team"
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "Logs of the development environment",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

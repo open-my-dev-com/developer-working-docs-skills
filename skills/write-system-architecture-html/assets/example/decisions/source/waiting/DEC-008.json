@@ -1,0 +1,20 @@
+{
+  "id": "DEC-008",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Audit log",
+  "question": "Must it be recorded who looked at or changed a member's data, and for how long must the record be kept?",
+  "waiting_on": [
+    "Customer: information systems team"
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "Audit log",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

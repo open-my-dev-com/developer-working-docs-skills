@@ -1,0 +1,28 @@
+{
+  "title": "Online shop: project plan",
+  "lang": "en",
+  "status": "draft",
+  "summary": "The first, rough plan of the online shop: two phases, the large tasks of each with their effort, and the dates the customer was told.",
+  "start": "2027-01-11",
+  "requirements_root": "requirements",
+  "decisions_root": "decisions",
+  "estimate_basis": "Worked out with Kim in the discussion of 2026-12-08. A task gives its own basis only where its number rests on something more.",
+  "premises": [
+    "The work is done together with AI coding tools, and the effort is estimated on that footing.",
+    "Two developers work on it full time.",
+    "Time the customer takes to review and accept is not in the tasks."
+  ],
+  "not_planned": [
+    {
+      "id": "REQ-ADM-002",
+      "reason": "The customer moved the sales report to the next contract (meeting of 2026-12-03)."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-08",
+      "summary": "First plan from the kickoff meeting and the requirements.",
+      "by": "Kim"
+    }
+  ]
+}

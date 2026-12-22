@@ -1,0 +1,189 @@
+{
+  "id": "SCR-PRD-010",
+  "name": "Product search",
+  "status": "draft",
+  "frame": "admin",
+  "shown_as": "modal",
+  "over": "SCR-ORD-030",
+  "width": 760,
+  "purpose": "Staff find a product on sale and choose it.",
+  "actors": [
+    "Staff"
+  ],
+  "requirements": [
+    "REQ-ADM-004"
+  ],
+  "opening": [
+    "Nothing is listed until a search is made.",
+    "The cursor is in the search word."
+  ],
+  "items": [
+    {
+      "key": "kw",
+      "label": "Product name or code",
+      "kind": "input",
+      "type": "text",
+      "length": 50,
+      "placeholder": "Type to search",
+      "rules": [
+        "At least two characters."
+      ]
+    },
+    {
+      "key": "code",
+      "label": "Code",
+      "kind": "display",
+      "samples": [
+        "P-1042",
+        "P-1043",
+        "P-1077"
+      ],
+      "source": "product.product_id"
+    },
+    {
+      "key": "name",
+      "label": "Product",
+      "kind": "display",
+      "samples": [
+        "Canvas tote bag",
+        "Canvas pouch",
+        "Canvas apron"
+      ],
+      "source": "product.name"
+    },
+    {
+      "key": "price",
+      "label": "Price",
+      "kind": "display",
+      "align": "right",
+      "samples": [
+        "18,000",
+        "9,000",
+        "24,000"
+      ],
+      "source": "product.price"
+    },
+    {
+      "key": "stock",
+      "label": "Stock",
+      "kind": "badge",
+      "samples": [
+        "In stock",
+        "In stock",
+        "Sold out"
+      ],
+      "tone": "info",
+      "source": "stock.quantity",
+      "note": "Sold out when the quantity is 0."
+    }
+  ],
+  "actions": [
+    {
+      "key": "find",
+      "label": "Search",
+      "style": "primary",
+      "trigger": "Click, or Enter in the search word",
+      "does": "Lists products on sale that match, 10 to a page.",
+      "checks": [
+        "kw_len"
+      ]
+    },
+    {
+      "key": "pick",
+      "label": "Choose",
+      "style": "quiet",
+      "does": "Closes the dialog and hands the product to the screen that opened it.",
+      "condition": "Not sold out.",
+      "to": "SCR-ORD-030"
+    },
+    {
+      "key": "close",
+      "label": "Close",
+      "does": "Closes the dialog without choosing.",
+      "to": "SCR-ORD-030"
+    }
+  ],
+  "checks": [
+    {
+      "key": "kw_len",
+      "items": [
+        "kw"
+      ],
+      "rule": "At least two characters.",
+      "when": "On Search",
+      "message": "short_kw"
+    }
+  ],
+  "messages": [
+    {
+      "key": "short_kw",
+      "tone": "danger",
+      "where": "field",
+      "text": "Type at least two characters.",
+      "when": "The search word is too short."
+    },
+    {
+      "key": "none",
+      "tone": "info",
+      "text": "No product matches.",
+      "when": "The search finds nothing."
+    }
+  ],
+  "layout": [
+    {
+      "type": "heading",
+      "text": "Product search",
+      "level": 2
+    },
+    {
+      "type": "toolbar",
+      "fields": [
+        "kw"
+      ],
+      "actions": [
+        "find"
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        "code",
+        "name",
+        "price",
+        "stock"
+      ],
+      "actions": [
+        "pick"
+      ],
+      "rows": 3,
+      "empty_text": "No product matches."
+    },
+    {
+      "type": "pagination"
+    },
+    {
+      "type": "actions",
+      "align": "end",
+      "actions": [
+        "close"
+      ]
+    }
+  ],
+  "states": [
+    {
+      "key": "empty",
+      "name": "Nothing found",
+      "empty": true
+    }
+  ],
+  "notes": [
+    "Used from every screen that needs a product chosen; it hands back the product to the screen that opened it. In this design that is the screen for changing an order."
+  ],
+  "history": [
+    {
+      "date": "2026-12-09",
+      "summary": "First version.",
+      "by": "Kim"
+    }
+  ]
+}

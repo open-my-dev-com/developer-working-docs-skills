@@ -1,0 +1,7 @@
+{
+ "id": "REQ-CRT-001",
+ "title": "Cart amount calculation",
+ "statement": "The cart shows the item subtotal, the coupon discount, the tax included, and the amount to pay. Prices include tax. Only one coupon can be used.",
+ "status": "agreed",
+ "category": "functional"
+}

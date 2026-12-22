@@ -1,0 +1,60 @@
+{
+  "key": "tg_api",
+  "type": "aws_lb_target_group",
+  "area": "compute",
+  "title": "Target group: API",
+  "node": "alb",
+  "code": "app/alb.tf: aws_lb_target_group.api",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "name": {
+      "value": "shop-${env}-api-tg",
+      "basis": "Naming rule."
+    },
+    "port": {
+      "value": 8080,
+      "basis": "Port of the application container."
+    },
+    "protocol": {
+      "value": "HTTP",
+      "basis": "Encryption ends at the load balancer; inside the VPC traffic stays in private subnets. Agreed with Lee on 2026-12-05."
+    },
+    "target_type": {
+      "value": "ip",
+      "basis": "Provider documentation of the type. The value for Fargate tasks."
+    },
+    "vpc_id": {
+      "ref": "vpc",
+      "attr": "id",
+      "basis": "Belongs to the VPC of its environment."
+    },
+    "deregistration_delay": {
+      "value": 30,
+      "basis": "Agreed with Lee on 2026-12-05.",
+      "unit": "s"
+    },
+    "health_check": {
+      "rows": [
+        {
+          "path": "/health",
+          "protocol": "HTTP",
+          "port": "traffic-port",
+          "matcher": "200",
+          "interval": 15,
+          "timeout": 5,
+          "healthy_threshold": 2,
+          "unhealthy_threshold": 3,
+          "basis": "The application answers `/health` when it can reach the database. Agreed with Lee on 2026-12-05."
+        }
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-api-tg"
+      }
+    }
+  }
+}

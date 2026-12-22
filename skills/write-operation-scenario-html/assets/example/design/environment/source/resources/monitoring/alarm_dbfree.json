@@ -1,0 +1,84 @@
+{
+  "key": "alarm_dbfree",
+  "type": "aws_cloudwatch_metric_alarm",
+  "area": "monitoring",
+  "title": "Alarm: database storage",
+  "outside": "Settings of the monitoring service.",
+  "code": "monitoring/main.tf: aws_cloudwatch_metric_alarm.db_storage[0]",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "environments": [
+    "stg",
+    "prod"
+  ],
+  "args": {
+    "alarm_name": {
+      "value": "shop-${env}-db-storage",
+      "basis": "Naming rule."
+    },
+    "alarm_description": {
+      "value": "Free storage of the shop database",
+      "basis": "Naming rule."
+    },
+    "namespace": {
+      "value": "AWS/RDS",
+      "basis": "AWS documentation of RDS metrics, read 2026-12-04."
+    },
+    "metric_name": {
+      "value": "FreeStorageSpace",
+      "basis": "Same document."
+    },
+    "dimensions": {
+      "value": {
+        "DBInstanceIdentifier": "${db.identifier}"
+      },
+      "basis": "The database of the environment."
+    },
+    "statistic": {
+      "value": "Minimum",
+      "basis": "Agreed with Lee on 2026-12-05."
+    },
+    "period": {
+      "value": 300,
+      "basis": "Agreed with Lee on 2026-12-05.",
+      "unit": "s"
+    },
+    "evaluation_periods": {
+      "value": 1,
+      "basis": "Agreed with Lee on 2026-12-05."
+    },
+    "threshold": {
+      "values": {
+        "stg": 10737418240,
+        "prod": 21474836480
+      },
+      "basis": "20% of the allocated storage, in bytes. Agreed with Lee on 2026-12-05."
+    },
+    "comparison_operator": {
+      "value": "LessThanThreshold",
+      "basis": "Agreed with Lee on 2026-12-05."
+    },
+    "treat_missing_data": {
+      "value": "missing",
+      "basis": "The default, written out: a database that reports nothing is looked at by hand."
+    },
+    "alarm_actions": {
+      "refs": [
+        "topic"
+      ],
+      "attr": "arn",
+      "basis": "Agreed with Lee on 2026-12-05."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-db-storage",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

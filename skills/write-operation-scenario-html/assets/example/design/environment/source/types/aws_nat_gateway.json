@@ -1,0 +1,55 @@
+{
+  "type": "aws_nat_gateway",
+  "name": "aws_nat_gateway",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/nat_gateway.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "allocation_id",
+      "required": false
+    },
+    {
+      "key": "connectivity_type",
+      "required": false,
+      "default": "public",
+      "security": true
+    },
+    {
+      "key": "private_ip",
+      "required": false
+    },
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "subnet_id",
+      "required": true
+    },
+    {
+      "key": "secondary_allocation_ids",
+      "required": false
+    },
+    {
+      "key": "secondary_private_ip_address_count",
+      "required": false
+    },
+    {
+      "key": "secondary_private_ip_addresses",
+      "required": false
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

@@ -1,0 +1,62 @@
+# Tags the commit on main with the version of the plugin manifests (v0.2.1, ...), once per version, and publishes
+# a release whose text is the section of CHANGELOG.md for that version.
+# Run it by hand to tag an earlier commit: Actions > Tag the release > Run workflow, with the tag and the commit.
+name: Tag and release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to create, such as v0.2.0 (empty: the version in the manifests)"
+        required: false
+        type: string
+      commit:
+        description: "Commit to tag (empty: the head of main)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: The manifests carry one version
+        run: python3 tools/version.py
+      - name: Create the tag when it does not exist yet
+        env:
+          WANTED_TAG: ${{ inputs.tag }}
+          WANTED_COMMIT: ${{ inputs.commit }}
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('.claude-plugin/plugin.json'))['version'])")
+          tag="${WANTED_TAG:-v$version}"
+          commit="${WANTED_COMMIT:-$GITHUB_SHA}"
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "not a version tag: $tag"; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag exists already"
+          else
+            git tag "$tag" "$commit"
+            git push origin "$tag"
+            echo "tagged $commit as $tag"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        id: tag
+      - name: Publish the release with what CHANGELOG.md says about it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "the release $TAG exists already: nothing to do"; exit 0
+          fi
+          python3 tools/version.py --notes "${TAG#v}" > notes.md
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-file notes.md

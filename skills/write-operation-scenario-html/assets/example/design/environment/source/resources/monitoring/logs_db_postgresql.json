@@ -1,0 +1,47 @@
+{
+  "key": "logs_db_postgresql",
+  "type": "aws_cloudwatch_log_group",
+  "area": "monitoring",
+  "title": "Log group: database log",
+  "outside": "Settings of the monitoring service.",
+  "code": "db/logs.tf: aws_cloudwatch_log_group.postgresql[0]",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "environments": [
+    "stg",
+    "prod"
+  ],
+  "note": "Created before the database, so that the retention is ours; otherwise the service creates the group itself and keeps the logs for ever.",
+  "args": {
+    "name": {
+      "value": "/aws/rds/instance/shop-${env}-db/postgresql",
+      "basis": "The name the database service writes to (AWS documentation of RDS log export, read 2026-12-04)."
+    },
+    "retention_in_days": {
+      "values": {
+        "stg": 30,
+        "prod": 365
+      },
+      "basis": "Customer's log policy: one year in production, 30 days in staging."
+    },
+    "kms_key_id": {
+      "default": true,
+      "basis": "Encrypted with the service's own key; the customer's standard asks for a customer key only for personal data, and personal data is not logged (Customer's security standard, section 6.2.)"
+    },
+    "log_group_class": {
+      "default": true,
+      "basis": "Standard class: the logs are searched and alarms may be built on them."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-db-log",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

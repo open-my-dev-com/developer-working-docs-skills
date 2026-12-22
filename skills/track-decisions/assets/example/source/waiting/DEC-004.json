@@ -1,0 +1,51 @@
+{
+  "id": "DEC-004",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Stock on the shelf is less than the order",
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "process",
+    "where": "BP-ORD-004 2",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-08"
+    }
+  },
+  "waiting_on": [
+    "Customer: warehouse team",
+    "Customer: purchasing team"
+  ],
+  "question": "When the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped?",
+  "context": [
+    "The order process (BP-ORD-004, step 2) assumes the shelf holds what the stock list says.",
+    "The warehouse team said in the meeting of 2026-12-08 that counts are off for about one order in fifty.",
+    "Nothing agreed so far says what happens then.",
+    "Until this is answered the step is drawn as if stock were always there, and the requirement for partial shipment cannot be written."
+  ],
+  "options": [
+    {
+      "name": "Ship what is there, tell the member",
+      "pros": [
+        "The member gets most of the order on time."
+      ],
+      "cons": [
+        "Two parcels for one order: shipping is paid twice.",
+        "The shop needs a way to refund or re-send the rest."
+      ]
+    },
+    {
+      "name": "Hold the whole order until stock is back",
+      "pros": [
+        "One parcel, no partial refund."
+      ],
+      "cons": [
+        "The member waits without knowing how long.",
+        "Someone has to watch held orders."
+      ]
+    }
+  ],
+  "recommended": "Ship what is there, tell the member",
+  "reason": "The customer's complaint statistics name late delivery first; a held order is late by definition."
+}

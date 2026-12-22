@@ -1,0 +1,27 @@
+{
+  "id": "DEC-001",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Phone login beside email login",
+  "question": "Is phone number login needed in addition to email login?",
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "requirements",
+    "where": "REQ-MEM-004",
+    "source": {
+      "kind": "meeting",
+      "label": "Weekly meeting, 2026-12-08",
+      "ref": "docs/meetings/2026-12-08-weekly.md"
+    }
+  },
+  "progress": [
+    {
+      "date": "2026-12-08",
+      "note": "Customer: purchasing team: Will decide in the customer's internal meeting first."
+    }
+  ]
+}

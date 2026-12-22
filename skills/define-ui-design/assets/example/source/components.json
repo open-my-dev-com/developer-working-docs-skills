@@ -1,0 +1,66 @@
+[
+  {
+    "kind": "button",
+    "use": "One primary button per screen, for the action the screen exists for. Delete is always the danger button."
+  },
+  {
+    "kind": "field",
+    "use": "Every input has a label above it. Required fields carry the mark; the error text replaces the help text."
+  },
+  {
+    "kind": "input",
+    "use": "Single-line text."
+  },
+  {
+    "kind": "select",
+    "use": "A choice among more than four fixed values."
+  },
+  {
+    "kind": "checkbox",
+    "use": "Agreeing, or choosing several."
+  },
+  {
+    "kind": "table",
+    "use": "Lists in the admin site. Amounts are right-aligned."
+  },
+  {
+    "kind": "card",
+    "use": "One order or one product as a block, in the shop."
+  },
+  {
+    "kind": "alert",
+    "use": "The result of an action, at the top of the content."
+  },
+  {
+    "kind": "badge",
+    "use": "The state of an order."
+  },
+  {
+    "kind": "modal",
+    "use": "Only to confirm something that cannot be undone."
+  },
+  {
+    "kind": "pagination",
+    "use": "Under every table with more than 20 rows."
+  },
+  {
+    "kind": "toolbar",
+    "use": "Search conditions above a table."
+  },
+  {
+    "kind": "empty",
+    "use": "A list with nothing in it."
+  },
+  {
+    "kind": "textarea",
+    "use": "Free text longer than a line, such as a reason."
+  },
+  {
+    "kind": "breadcrumb",
+    "use": "On every screen below a list, to show where it is."
+  },
+  {
+    "kind": "link",
+    "use": "A value in a table that opens its detail."
+  }
+]

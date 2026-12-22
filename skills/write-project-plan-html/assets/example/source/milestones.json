@@ -1,0 +1,36 @@
+[
+  {
+    "key": "design_done",
+    "name": "Design agreed",
+    "after": [
+      "W-3-1",
+      "W-3-2"
+    ],
+    "with": "Customer: purchasing team",
+    "deliverables": [
+      "Database design, confirmed",
+      "List of screens and APIs"
+    ]
+  },
+  {
+    "key": "open1",
+    "name": "Phase 1 go-live",
+    "end_of": "phase1",
+    "with": "Customer: purchasing team",
+    "date": "2027-04-01",
+    "date_basis": "Asked for by the purchasing team at the kickoff meeting, 2026-12-03",
+    "deliverables": [
+      "Members and orders in production",
+      "Integration test results"
+    ]
+  },
+  {
+    "key": "open2",
+    "name": "Phase 2 go-live",
+    "end_of": "phase2",
+    "with": "Customer: purchasing team",
+    "deliverables": [
+      "Partial refund and points in production"
+    ]
+  }
+]

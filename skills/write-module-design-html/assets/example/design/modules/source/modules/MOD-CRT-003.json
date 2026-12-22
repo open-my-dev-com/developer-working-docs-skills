@@ -1,0 +1,371 @@
+{
+ "id": "MOD-CRT-003",
+ "name": "Cart storage",
+ "status": "confirmed",
+ "confirmed_by": "Kim",
+ "confirmed_on": "2026-12-18",
+ "history": [
+  {
+   "date": "2026-12-18",
+   "by": "Kim",
+   "change": "First version."
+  }
+ ],
+ "component": "Buyer app (device)",
+ "responsibility": "Saves the whole cart into one file on the device and reads it back from the saved file. A file that cannot be read or that breaks the rules is not repaired. It is set aside, and an empty cart is given.",
+ "requirements": [
+  "REQ-CRT-002"
+ ],
+ "holds": [],
+ "keeps": [
+  "Save and read do not return until the call is finished (synchronous execution).",
+  "Save and read do not run at the same time. The caller (the cart module) calls them one at a time.",
+  "The three items in section 5.3 are procedures implemented inside this module. The only things outside the module are the file functions of the operating system that those procedures use (open, write, fsync, close, rename, delete).",
+  "The path of the storage folder is given to this module when the program starts."
+ ],
+ "unexpected": [
+  "Every failure of a file operation becomes one of the result types in section 5.3, so there is nothing to handle separately.",
+  "If the JSON conversion in step 2 of save (4.1) fails, it is a defect of the program, so a log is written and the failure is passed to the caller."
+ ],
+ "data": [
+  {
+   "name": "StoredCart",
+   "label": "Stored file content",
+   "what": "The content stored in the file. It is one UTF-8 JSON object, and the key names are the same as the physical names.",
+   "fields": [
+    {
+     "name": "version",
+     "label": "File format version",
+     "type": "integer",
+     "rule": "Always `FORMAT_VERSION`."
+    },
+    {
+     "name": "saved_at",
+     "label": "Saved time",
+     "type": "text",
+     "rule": "UTC, in the form `2026-12-18T01:02:03Z`. It lets a person looking at the file see when it was saved. It is always put in when writing. It is not used or checked when reading.",
+     "required": false
+    },
+    {
+     "name": "lines",
+     "label": "Line list",
+     "type": "list<CartLine>",
+     "rule": "A JSON array, in the order the items were added. Each element is an object with the keys `product_id`, `unit_price`, `quantity`. It follows all the rules of Cart and CartLine in section 5.1 of the design of the cart (MOD-CRT-001)."
+    },
+    {
+     "name": "coupon",
+     "label": "Coupon",
+     "type": "Coupon",
+     "rule": "JSON `null` if there is none. If there is one, an object with the keys `code`, `kind`, `value`, `min_subtotal`, and it follows the rules of Coupon in section 5.1 of the design of the cart (MOD-CRT-001).",
+     "required": false
+    }
+   ],
+   "rules": [
+    "When writing: the order of keys and the whitespace are not defined. Characters that are not ASCII are not escaped and are written in UTF-8.",
+    "When reading: if the file cannot be read as UTF-8 or the standard JSON parse fails, it is a violation. A BOM at the start of the file, other content after the end, `NaN` and `Infinity` are also parse failures.",
+    "When reading: if the top level is not a JSON object, it is a violation.",
+    "When reading: if the same key appears twice, the later one is used.",
+    "When reading: keys that are not listed here are ignored wherever they are.",
+    "When reading: if a boolean, a decimal fraction (including `1.0` and `1e2`), a string, or a number beyond the 64-bit range appears where an integer is expected, it is a violation.",
+    "When reading: if a required key is missing, it is a violation. `coupon` may have no key, and in that case there is no coupon."
+   ]
+  },
+  {
+   "name": "Cart",
+   "label": "Cart",
+   "what": "One cart. The state of the cart is not stored.",
+   "source": "Section 5.1 of the design of the cart (MOD-CRT-001)",
+   "fields": []
+  }
+ ],
+ "values": [
+  {
+   "key": "FORMAT_VERSION",
+   "label": "File format version",
+   "value": 1,
+   "unit": "",
+   "what": "The format version of the stored file."
+  },
+  {
+   "key": "FILE_NAME",
+   "label": "File name",
+   "value": "cart.json",
+   "unit": "",
+   "what": "The file name inside the storage folder."
+  }
+ ],
+ "outside": [
+  {
+   "key": "file_write",
+   "name": "File write",
+   "what": "Replaces the whole `FILE_NAME` file in the storage folder. It writes everything to `FILE_NAME` + `.tmp` in the same folder, asks for the data to reach the storage device (fsync), closes it, and renames it over `FILE_NAME`. The previous file stays intact even if the power goes off during the write.",
+   "sends": [
+    {
+     "name": "content",
+     "label": "File content",
+     "type": "bytes",
+     "what": "StoredCart converted to UTF-8 JSON."
+    }
+   ],
+   "outcomes": [
+    {
+     "key": "written",
+     "label": "Write succeeded",
+     "when": "Everything up to the rename succeeded."
+    },
+    {
+     "key": "failed",
+     "label": "Write failed",
+     "when": "Any of the write, close, or rename failed (no space, no permission, no storage folder, and so on). The remaining `.tmp` file is deleted. If it cannot be deleted, the result is the same and no log is written."
+    }
+   ],
+   "limits": [
+    "If the `.tmp` file already exists, it is overwritten.",
+    "If the storage folder does not exist, it is not created."
+   ]
+  },
+  {
+   "key": "file_read",
+   "name": "File read",
+   "what": "Reads the whole `FILE_NAME` file in the storage folder.",
+   "receives": [
+    {
+     "name": "content",
+     "label": "File content",
+     "type": "bytes",
+     "what": "The entire file content."
+    }
+   ],
+   "outcomes": [
+    {
+     "key": "read",
+     "label": "Read succeeded",
+     "when": "The file exists and was read to the end."
+    },
+    {
+     "key": "missing",
+     "label": "File missing",
+     "when": "There is nothing at that path. This includes the case where the storage folder does not exist."
+    },
+    {
+     "key": "unreadable",
+     "label": "Read failed",
+     "when": "Every other read failure. There is no permission, what is at that path is a folder, and so on."
+    }
+   ]
+  },
+  {
+   "key": "file_set_aside",
+   "name": "File set aside",
+   "what": "Renames the `FILE_NAME` file to `FILE_NAME` + `.bad`. If the same name already exists, it is overwritten. The file is kept so that the cause can be investigated.",
+   "outcomes": [
+    {
+     "key": "done",
+     "label": "Set aside",
+     "when": "The file was renamed."
+    },
+    {
+     "key": "failed",
+     "label": "Set aside failed",
+     "when": "The file could not be renamed."
+    }
+   ]
+  }
+ ],
+ "operations": [
+  {
+   "key": "save",
+   "name": "Save the cart",
+   "summary": "Writes the cart to the file",
+   "purpose": "Writes the cart passed by the cart module to the file.",
+   "when": {
+    "kind": "call"
+   },
+   "requirements": [
+    "REQ-CRT-002"
+   ],
+   "takes": [
+    {
+     "name": "cart",
+     "label": "Cart",
+     "type": "Cart",
+     "required": true,
+     "rule": "The caller guarantees that it follows the rules of Cart."
+    },
+    {
+     "name": "now",
+     "label": "Saved time",
+     "type": "time",
+     "required": true,
+     "rule": "The current time read by the caller."
+    }
+   ],
+   "gives": [],
+   "names": [
+    {
+     "name": "stored",
+     "label": "Stored file content",
+     "type": "StoredCart",
+     "what": "The content to write to the file."
+    },
+    {
+     "name": "content",
+     "label": "File content",
+     "type": "bytes",
+     "what": "`stored` converted to JSON."
+    }
+   ],
+   "fails": [
+    {
+     "key": "not_saved",
+     "label": "Save failed",
+     "when": "The file could not be written.",
+     "then": "The file saved before stays as it was."
+    }
+   ],
+   "steps": [
+    {
+     "does": "Builds the content to save. The state of the cart is not put in.",
+     "flow": "Build the content to save",
+     "expr": "stored = StoredCart(version = FORMAT_VERSION, saved_at = now, lines = cart.lines, coupon = cart.coupon)"
+    },
+    {
+     "does": "Converts it to JSON.",
+     "flow": "Convert to JSON",
+     "expr": "content = UTF-8 JSON(stored)"
+    },
+    {
+     "does": "Writes it to the file.",
+     "flow": "Write to the file",
+     "asks": {
+      "outside": "file_write",
+      "sends": "content",
+      "on": [
+       {
+        "outcome": "written",
+        "then": "Ends",
+        "ends": "ok"
+       },
+       {
+        "outcome": "failed",
+        "then": "Stops",
+        "ends": "not_saved"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "load",
+   "name": "Read the saved cart",
+   "summary": "Reads the cart from the file",
+   "purpose": "The cart module calls it when the app starts, to get the previous cart. It never ends with an error, and if there is nothing to read, it gives an empty cart.",
+   "when": {
+    "kind": "call"
+   },
+   "requirements": [
+    "REQ-CRT-002"
+   ],
+   "takes": [],
+   "gives": [
+    {
+     "name": "cart",
+     "label": "Cart",
+     "type": "Cart",
+     "what": "The cart that was saved. An empty cart if there is none or it cannot be read."
+    }
+   ],
+   "names": [
+    {
+     "name": "content",
+     "label": "File content",
+     "type": "bytes",
+     "what": "The file content that was read."
+    },
+    {
+     "name": "stored",
+     "label": "Stored file content",
+     "type": "StoredCart",
+     "what": "`content` after parsing."
+    },
+    {
+     "name": "empty_cart",
+     "label": "Empty cart",
+     "type": "Cart",
+     "what": "A cart whose line list is empty, which has no coupon, and whose state is `EMPTY`."
+    }
+   ],
+   "steps": [
+    {
+     "does": "Reads the file. If the file is missing or cannot be read, returns an empty cart.",
+     "flow": "Read the file",
+     "asks": {
+      "outside": "file_read",
+      "on": [
+       {
+        "outcome": "read",
+        "then": "content = the content read. Goes to the next step"
+       },
+       {
+        "outcome": "missing",
+        "then": "cart = empty_cart",
+        "ends": "ok"
+       },
+       {
+        "outcome": "unreadable",
+        "then": "Writes a log. cart = empty_cart. Does not touch the file",
+        "ends": "ok"
+       }
+      ]
+     }
+    },
+    {
+     "does": "Parses the content as JSON and checks that it meets all the rules of StoredCart in section 5.1.",
+     "flow": "Parse and check the content",
+     "expr": "stored = parse(content). Checks all the reading rules of section 5.1 and the rule of each field"
+    },
+    {
+     "does": "If anything breaks the rules, sets the file aside and returns an empty cart. It does not pick out and use only the parts that are correct.",
+     "flow": "Does it break the rules?",
+     "only_if": "parse failure or rule violation",
+     "steps": [
+      {
+       "does": "Sets the file aside.",
+       "flow": "Set the file aside",
+       "asks": {
+        "outside": "file_set_aside",
+        "on": [
+         {
+          "outcome": "done",
+          "then": "Goes to the next step"
+         },
+         {
+          "outcome": "failed",
+          "then": "Writes a log. Goes to the next step"
+         }
+        ]
+       }
+      },
+      {
+       "does": "Returns an empty cart.",
+       "flow": "Return an empty cart",
+       "expr": "cart = empty_cart",
+       "ends": "ok"
+      }
+     ]
+    },
+    {
+     "does": "Builds the cart from the content that was read and returns it. The state is open if there are lines, and empty if there are none.",
+     "flow": "Build the cart and return it",
+     "expr": "cart = Cart(lines = stored.lines, coupon = stored.coupon, state = (line count > 0) ? OPEN : EMPTY)",
+     "ends": "ok"
+    }
+   ],
+   "notes": [
+    "Even if the cart was locked when it was saved, it comes back in the open state when read, because the state is not stored.",
+    "The minimum order amount of the coupon is not checked here."
+   ]
+  }
+ ]
+}

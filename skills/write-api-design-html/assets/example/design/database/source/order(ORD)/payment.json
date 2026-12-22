@@ -1,0 +1,130 @@
+{
+  "key": "payment",
+  "name": "Payment",
+  "kind": "transaction",
+  "definition": "The payment made for an order.",
+  "requirements": [
+    "REQ-ORD-005"
+  ],
+  "attributes": [
+    {
+      "key": "payment_id",
+      "name": "Payment ID",
+      "type": "identifier",
+      "identifier": true
+    },
+    {
+      "key": "order_no",
+      "name": "Order number",
+      "type": "identifier",
+      "required": true,
+      "references": {
+        "entity": "order",
+        "attribute": "order_no"
+      }
+    },
+    {
+      "key": "amount",
+      "name": "Amount",
+      "type": "decimal",
+      "length": "12,2",
+      "required": true,
+      "definition": "The amount charged.",
+      "requirements": [
+        "REQ-ORD-005"
+      ]
+    },
+    {
+      "key": "paid_at",
+      "name": "Paid at",
+      "type": "datetime",
+      "required": true,
+      "definition": "When the payment succeeded.",
+      "rule": "The 1 hour for cancellation counts from here.",
+      "requirements": [
+        "REQ-ORD-001"
+      ]
+    }
+  ],
+  "alternate_keys": [
+    [
+      "order_no"
+    ]
+  ],
+  "normalization": {
+    "form": "BCNF",
+    "dependencies": [
+      {
+        "determinant": [
+          "payment_id"
+        ],
+        "dependents": [
+          "order_no",
+          "amount",
+          "paid_at"
+        ]
+      }
+    ]
+  },
+  "physical": {
+    "table": "payments",
+    "columns": [
+      {
+        "attribute": "payment_id",
+        "name": "payment_id",
+        "type": "bigint",
+        "nullable": false,
+        "options": "GENERATED ALWAYS AS IDENTITY"
+      },
+      {
+        "attribute": "order_no",
+        "name": "order_no",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "attribute": "amount",
+        "name": "amount",
+        "type": "numeric(12,2)",
+        "nullable": false
+      },
+      {
+        "attribute": "paid_at",
+        "name": "paid_at",
+        "type": "timestamptz",
+        "nullable": false
+      },
+      {
+        "attribute": null,
+        "name": "created_at",
+        "type": "timestamptz",
+        "nullable": false,
+        "default": "now()",
+        "comment": "When the row was created.",
+        "convention": "audit"
+      },
+      {
+        "attribute": null,
+        "name": "provider_payment_id",
+        "type": "varchar(64)",
+        "nullable": false,
+        "comment": "The payment provider's id of this payment."
+      }
+    ],
+    "volume": {
+      "magnitude": 4,
+      "growth": "one an order, more when a payment is retried",
+      "basis": "Worked out from orders."
+    },
+    "indexes": [
+      {
+        "name": "ux_payments_order",
+        "columns": [
+          "order_no"
+        ],
+        "definition": "UNIQUE (order_no)",
+        "reason": "An order has one payment (alternate key)."
+      }
+    ]
+  }
+}

@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online shop: project plan</title>
+<style>:root{
+  --ink:#18222d; --muted:#5d6b78; --line:#cdd6dc; --head:#e8eef0;
+  --group:#f3f6f7; --paper:#ffffff; --bg:#f5f7f8; --accent:#0b6b5d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:14px/1.6 "Pretendard","Noto Sans KR","Noto Sans JP",-apple-system,BlinkMacSystemFont,
+       "Segoe UI","Hiragino Sans","Yu Gothic UI","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{
+  max-width:1400px; margin:40px auto; padding:40px 44px 48px;
+  background:var(--paper); border:1px solid var(--line); border-radius:10px;
+}
+.kind{
+  display:flex; align-items:center; margin:0 0 8px; color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.08em;
+}
+.kind .code{
+  margin-left:10px; padding:2px 9px; border:1px solid var(--line); border-radius:999px;
+  color:var(--ink); background:var(--group); letter-spacing:.02em;
+  font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+.meta .empty{color:var(--muted)}
+.history{margin:0 0 32px}
+.history summary{
+  display:inline-flex; align-items:center; gap:10px; padding:4px 0;
+  cursor:pointer; list-style:none; font-size:16px; font-weight:700; user-select:none;
+}
+.history summary::-webkit-details-marker{display:none}
+.history summary::before{
+  content:""; width:7px; height:7px; margin:0 3px 2px 2px;
+  border-right:2px solid var(--muted); border-bottom:2px solid var(--muted);
+  transform:rotate(-45deg); transition:transform .15s ease;
+}
+.history[open] summary::before{transform:rotate(45deg)}
+.history .count{
+  padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line);
+  color:var(--muted); font-size:12px; font-weight:600; line-height:18px;
+}
+.history .table-wrap{margin-top:12px}
+.history col.c-date{width:104px}
+.history col.c-author{width:128px}
+.history td.h-key{background:var(--group); text-align:center; white-space:nowrap}
+h1{margin:0 0 24px; font-size:26px; line-height:1.3; font-weight:700; letter-spacing:-.01em}
+.meta{
+  display:grid; grid-template-columns:max-content 1fr max-content 1fr; gap:10px 20px;
+  margin:0 0 20px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.meta dt{color:var(--muted); font-size:12px; font-weight:600; line-height:22px}
+.meta dd{margin:0; line-height:22px}
+.meta .wide{grid-column:2 / -1}
+.bar{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin:0 0 12px}
+h2{margin:0; font-size:16px; font-weight:700}
+.legend{margin:0; color:var(--muted); font-size:12px}
+.legend b{color:var(--ink)}
+.legend .o{color:var(--accent)}
+.table-wrap{overflow-x:auto}
+table{
+  border-collapse:collapse; width:100%; border:1px solid var(--line);
+  font-size:13px; line-height:20px;
+}
+th,td{
+  border:1px solid var(--line); padding:5px 10px; height:32px;
+  vertical-align:middle; text-align:left; font-weight:400;
+}
+thead th{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+col.c-section{width:88px}
+col.c-gutter{width:24px}
+col.c-case{width:44px}
+th.case{padding:8px 0; vertical-align:top}
+th.case span{
+  display:inline-block; writing-mode:vertical-rl; text-orientation:upright; white-space:nowrap;
+  font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  letter-spacing:-.04em;
+}
+th.case .hy{font-style:normal; text-orientation:sideways; margin-inline:3px}
+td.mark{padding-left:0; padding-right:0}
+td.section{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+td.gutter{padding:0; background:var(--group); border-top-style:hidden}
+td.gutter::before{content:""; display:block; width:23px}
+td.item{min-width:260px}
+td.group{background:var(--group); font-weight:600}
+td.cases-empty{background:var(--group)}
+td.mark{text-align:center; font-weight:700; color:var(--accent)}
+code{
+  font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  padding:1px 5px; border-radius:4px; background:var(--group); border:1px solid var(--line);
+}
+td.group code{background:var(--paper)}
+@media (max-width:720px){
+  .sheet{margin:0; padding:24px 16px 32px; border:0; border-radius:0}
+  .meta{grid-template-columns:max-content 1fr}
+  .meta .wide{grid-column:2}
+  .bar{flex-direction:column; gap:4px}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{background:#fff}
+  .sheet{max-width:none; margin:0; padding:0; border:0}
+  .table-wrap{overflow:visible}
+  tr{break-inside:avoid}
+}
+
+h2 .shown{margin-left:8px; color:var(--muted); font-size:12px; font-weight:400}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:0; font-size:12px; color:var(--muted)}
+.chip{padding:1px 9px; border-radius:999px; border:1px solid var(--line); background:var(--group)}
+.chip b{color:var(--ink)}
+.tools{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
+.tools input,.tools select{
+  height:34px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper);
+  color:var(--ink); font:inherit; font-size:13px;
+}
+.tools input{flex:1 1 260px; min-width:200px}
+.tools input:focus,.tools select:focus{outline:2px solid var(--accent); outline-offset:-1px}
+td.code{white-space:nowrap; font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+td.code a,a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--line)}
+a.ref{font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+td.center{text-align:center} td.nowrap,td.center{white-space:nowrap}
+table.list tbody tr{cursor:pointer}
+table.list tbody tr:hover td{background:#f7fafa}
+table.list tr.current td{background:#eef5f4}
+table.list .sub{display:block; color:var(--muted); font-size:12px; line-height:18px}
+.none{margin:12px 0; color:var(--muted); font-size:13px}
+.pill{display:inline-block; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:var(--group); font-size:12px; line-height:18px; white-space:nowrap}
+.status-agreed,.cover-covered{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.status-retired{color:var(--muted); text-decoration:line-through}
+.status-on_hold,.cover-unconfirmed{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.priority-must{color:#b42318; border-color:#f0c4bf; background:#fdf1f0}
+.fold{margin:0 0 6px; font-size:13px}
+.fold summary{display:inline-flex; align-items:center; gap:10px; padding:4px 0; cursor:pointer; list-style:none; font-weight:600; user-select:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:""; width:6px; height:6px; margin:0 3px 2px 2px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(-45deg); transition:transform .15s ease}
+.fold[open] summary::before{transform:rotate(45deg)}
+.fold .count{padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600; line-height:18px}
+.fold .table-wrap{margin:8px 0 14px}
+.meta{grid-template-columns:max-content 1fr}
+.meta .wide{grid-column:2}
+.meta ul{margin:0; padding-left:18px}
+.bar{margin-top:28px}
+.panel{margin:28px 0 0; padding-top:20px; border-top:1px solid var(--line)}
+.js .panel{display:none}
+.js .panel.active{display:block}
+.panel h3{display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:16px}
+.panel h3 .cc{padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:var(--group); font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.panel h4{margin:18px 0 8px; font-size:13px; color:var(--muted)}
+table.detail th.k{width:132px; background:var(--head); font-weight:600; text-align:center; overflow-wrap:anywhere}
+table.detail ul,table.hist ul{margin:0; padding-left:18px}
+.statement{font-size:14px; font-weight:600}
+.wait{display:block; color:var(--muted); font-size:12px}
+ul.progress{margin:4px 0 0; padding-left:16px; color:var(--muted); font-size:12px; line-height:18px}
+ul.progress b{color:var(--ink); font-weight:600}
+h4.party{display:flex; align-items:center; gap:8px; margin:14px 0 0; font-size:13px; color:var(--ink)}
+h4.party:first-of-type{margin-top:10px}
+.fold h4.party + .table-wrap{margin:6px 0 4px}
+table.questions th:first-child{width:128px}
+.wait b{color:var(--ink); font-weight:600}
+.hint{margin:6px 0 0; color:var(--muted); font-size:12px}
+.status-reviewing,.status-proposed{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.generated{margin:32px 0 0; color:var(--muted); font-size:12px}
+@media print{.tools{display:none} .js .panel{display:block !important; break-inside:avoid}}
+.stages{display:flex; flex-wrap:wrap; gap:6px}
+.stage-confirmed{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.stage-draft{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.stage-not_started{color:var(--muted)}
+.tabs{display:flex; gap:4px; margin:28px 0 0; border-bottom:1px solid var(--line)}
+.tabs button{
+  padding:9px 16px; border:1px solid transparent; border-bottom:0; border-radius:8px 8px 0 0; background:none;
+  color:var(--muted); font:inherit; font-weight:600; cursor:pointer; margin-bottom:-1px;
+}
+.tabs button.on{color:var(--ink); background:var(--paper); border-color:var(--line)}
+.tabs button .pill{margin-left:6px}
+.js .tab{display:none}
+.js .tab.on{display:block}
+.tab{padding-top:8px}
+.tab>h2.stage-title{margin:24px 0 4px; font-size:18px}
+.no-js-only{display:block} .js .no-js-only{display:none}
+.diagram{margin:12px 0 8px; padding:8px; border:1px solid var(--line); border-radius:8px; background:#fcfdfd; overflow:auto}
+.diagram svg{display:block; margin:0 auto; max-width:100%; height:auto}
+.diagram.full svg{max-width:none}
+.diagram-bar{display:flex; justify-content:flex-end; margin:12px 0 -6px}
+table .sub{display:block; color:var(--muted); font-size:12px; line-height:18px; font-weight:400}
+table td.name{font-weight:600}
+.mono{font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.diagram-title{margin:20px 0 0; font-size:13px; color:var(--muted); font-weight:600}
+.erd{font-family:inherit}
+.erd .bx{fill:#fff; stroke:#b8c4cb}
+.erd .ghost .bx{stroke-dasharray:4 3; fill:#fafbfb}
+.erd .tt{font-size:13px; font-weight:700; fill:#18222d}
+.erd .st{font-size:11px; fill:#5d6b78; font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.erd .at{font-size:12px; fill:#18222d}
+.erd .at.k{font-weight:600}
+.erd .ty{font-size:11px; fill:#7b8794}
+.erd .km{font-size:9px; font-weight:700; fill:#0b6b5d}
+.erd .sep{stroke:#cdd6dc}
+.erd .ln{fill:none; stroke:#6b7a86; stroke-width:1.2}
+.erd .dashed .ln{stroke-dasharray:5 4}
+.erd .mk{fill:none; stroke:#6b7a86; stroke-width:1.2}
+.erd .mk.o{fill:#fff}
+.erd .lb{font-size:11px; fill:#5d6b78; paint-order:stroke; stroke:#fcfdfd; stroke-width:4px}
+.erd a{cursor:pointer}
+.erd.focus .edge,.erd.focus .ent{opacity:.22}
+.erd.focus .edge.hit,.erd.focus .ent.hit{opacity:1}
+.erd .edge.hit .ln,.erd .edge.hit .mk{stroke:var(--accent); stroke-width:1.8}
+.note{margin:6px 0 0; color:var(--muted); font-size:12px}
+.index{display:flex; flex-wrap:wrap; gap:6px 14px; margin:10px 0 0; font-size:12px}
+.index .area{color:var(--muted); font-weight:600}
+.index .area::after{content:":"}
+.index a{margin-right:8px}
+.index a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line)}
+.browse{display:grid; grid-template-columns:300px minmax(0,1fr); gap:22px; margin-top:22px; align-items:start}
+.picker{position:sticky; top:12px; border:1px solid var(--line); border-radius:8px; background:var(--paper)}
+.picker .tools{margin:0; padding:10px; border-bottom:1px solid var(--line); flex-direction:column}
+.picker .tools input,.picker .tools select{flex:none; width:100%; min-width:0}
+.picker .shown{padding:6px 12px; color:var(--muted); font-size:12px; border-bottom:1px solid var(--line)}
+.picks{max-height:62vh; overflow:auto; margin:0; padding:4px 0; list-style:none}
+.pick{display:block; padding:7px 12px; border-left:3px solid transparent; color:var(--ink); text-decoration:none; cursor:pointer}
+.pick:hover{background:#f7fafa}
+.pick.on{background:#eef5f4; border-left-color:var(--accent)}
+.pick b{display:block; font-size:13px; line-height:18px}
+.pick .pmeta{display:flex; gap:8px; color:var(--muted); font-size:11px; line-height:16px}
+.pick .hitline{display:none; color:var(--accent); font-size:11px; line-height:16px}
+.pick.sub-hit .hitline{display:block}
+.picks .group{padding:8px 12px 2px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.04em}
+.picks .nothing{display:none; padding:10px 12px; color:var(--muted); font-size:12px}
+.js .detail .card{display:none; margin-top:0}
+.js .detail .card.on{display:block}
+tr.hit td{background:#fff8e1}
+@media (max-width:900px){.browse{grid-template-columns:1fr} .picker{position:static} .picks{max-height:240px}}
+.card{margin:22px 0 0; padding:16px 18px 18px; border:1px solid var(--line); border-radius:8px; scroll-margin-top:12px}
+.card:target{border-color:var(--accent); box-shadow:0 0 0 2px #d9ece8}
+.card h3{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 6px; font-size:16px}
+.card h3 .cc{padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:var(--group); font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.card h3 .right{margin-left:auto; display:flex; gap:6px; font-weight:400}
+.card .def{margin:0 0 12px; color:var(--ink)}
+.card h3 .mono{font-size:15px; font-weight:700}
+.card h4{margin:16px 0 6px; font-size:13px; color:var(--muted)}
+.card table td.n{text-align:center; color:var(--muted); width:36px}
+.card table td.k{text-align:center; white-space:nowrap; font:700 11px/20px ui-monospace,"SF Mono",Menlo,Consolas,monospace; color:var(--accent)}
+.card table td.mono,.mono{font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.card table td.name{font-weight:600}
+.card table .sub{display:block; color:var(--muted); font-size:12px; line-height:18px; font-weight:400}
+.dep{margin:0; padding-left:18px}
+.dep .arrow{color:var(--muted); padding:0 6px}
+pre.ddl{margin:6px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:6px; background:#f8fafa; overflow:auto; font:12px/1.55 ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+button.copy{height:26px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); font:inherit; font-size:12px; cursor:pointer}
+button.copy.done{color:var(--accent); border-color:#b9d8d2}
+.warn{color:#8a5a00}
+.proposed{margin:16px 0 4px; padding:12px 14px 14px; border:1px solid #ead9b0; border-radius:8px; background:#fffbf0}
+.proposed h2{font-size:14px}
+.proposed .note{margin:2px 0 8px}
+@media print{
+  .tabs,.tools,button.copy{display:none}
+  .js .tab{display:block}
+  .tab{break-before:page}
+  .card{break-inside:avoid}
+  .diagram{overflow:visible; border:0; padding:0}
+  .diagram-bar{display:none}
+  .browse{display:block}
+  .picker{display:none}
+  .js .detail .card{display:block; margin-top:22px}
+}
+@page{size:A4 landscape; margin:12mm}
+.swim{font-family:inherit}
+.browse{display:block}
+.picker{position:static; margin-bottom:18px}
+.picker .tools{flex-direction:row}
+.picker .tools input{flex:1 1 260px; width:auto}
+.picker .tools select{flex:0 0 220px; width:auto}
+.picks{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); max-height:176px; padding:4px 6px 8px}
+.picks .group,.picks .nothing{grid-column:1 / -1}
+.pick{border-left:0; border:1px solid transparent; border-radius:6px}
+.pick.on{border-color:var(--accent)}
+.pick .pmeta{align-items:center; flex-wrap:wrap}
+.pick .chg{font-size:11px; line-height:16px; padding:0 6px}
+td code{white-space:nowrap}
+table.steps th:nth-child(3),table.steps td:nth-child(3){min-width:280px}
+table.steps th:nth-child(6),table.steps td:nth-child(6){min-width:220px}
+.card dl.facts{display:grid; grid-template-columns:max-content 1fr; gap:4px 16px; margin:0 0 4px; font-size:13px}
+.card dl.facts dt{color:var(--muted); font-size:12px; font-weight:600}
+.card dl.facts dd{margin:0}
+.ask-line b{display:inline-block; margin-right:4px; padding:0 6px; border-radius:999px; background:#f0a92b; color:#fff; font-size:11px; line-height:16px}
+.ask-line{display:block; color:#6b4b00; font-size:12px; line-height:18px}
+.who-waits{color:var(--muted)}
+.asking h4.party{margin:12px 0 4px; font-size:13px}
+.asking h4.party .count{margin-left:6px; color:var(--muted); font-weight:400}
+.chg.ask-n{display:inline-block; padding:0 7px; border-radius:999px; color:#fff; background:#f0a92b; font-size:11px; line-height:16px}
+.status-approved,.status-decided,.status-ok{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.status-proposed,.status-open,.status-concern,.status-unverified{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.status-rejected,.status-superseded,.status-not_needed{color:var(--muted)}
+.plain{margin:0 0 12px; padding:10px 14px; border-left:3px solid var(--accent); background:#f4f9f8; border-radius:0 6px 6px 0}
+.plain b{display:block; font-size:11px; color:var(--accent); letter-spacing:.04em}
+table.opts td.pick-yes{background:#eef7f5}
+table.opts ul{margin:0; padding-left:16px}
+table.cost td.num,table.cost th.num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+table.cost tr.sum td{background:var(--group); font-weight:700}
+table.cost tr.total td{background:var(--head); font-weight:700; font-size:14px}
+table.cost tr.total.local td{background:#eef7f5; color:var(--accent)}
+table.cost td.unk{color:#8a5a00}
+tr:target td{background:#eef5f4}
+table td.name{font-weight:600}
+table.wide td.w{min-width:240px}
+.except{margin-top:6px; padding:4px 0 0 10px; border-left:3px solid #ead9b0; font-size:13px}
+.except b{margin-right:8px}
+.env{margin-top:26px} .env h3{margin:0 0 2px; font-size:15px}
+.envs{display:none; align-items:center; gap:6px; margin:26px 0 -8px}
+.js .envs{display:flex}
+.envs span{color:var(--muted); font-size:12px; font-weight:600; margin-right:4px}
+.envs button{padding:5px 14px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--muted); font:inherit; font-size:13px; cursor:pointer}
+.envs button.on{color:#fff; background:var(--accent); border-color:var(--accent); font-weight:600}
+.js .envs~.env{display:none} .js .envs~.env.on{display:block}
+table.compare tr.differs td{background:#fffbf0}
+table.compare td.absent{color:var(--muted); background:var(--group) !important}
+a.plainlink{color:inherit; text-decoration:none}
+table.cost.short{width:auto; min-width:520px}
+@media print{.envs{display:none !important} .js .envs~.env{display:block}}
+.credit{margin:6px 0 0; color:var(--muted); font-size:11px}
+.sec-h{margin:26px 0 6px; font-size:15px; font-weight:700}
+.kindpill{display:inline-block; padding:0 8px; border-radius:999px; font-size:11px; line-height:18px; font-weight:700; color:#fff}
+.kind-proposal{background:#0b6b5d} .kind-question{background:#f0a92b}
+.status-waiting{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.status-approved,.status-answered{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.status-rejected,.status-withdrawn{color:var(--muted)}
+.party{margin:26px 0 6px; font-size:15px; font-weight:700}
+.party .count{margin-left:8px; padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600}
+.outcome{margin:0 0 12px; padding:10px 14px; border-left:3px solid var(--accent); background:#f4f9f8; border-radius:0 6px 6px 0}
+.outcome b{display:block; font-size:11px; color:var(--accent); letter-spacing:.04em}
+.ask{margin:0 0 12px; padding:10px 14px; border-left:3px solid #f0a92b; background:#fffbf0; border-radius:0 6px 6px 0; font-size:15px}
+.ask b{display:block; font-size:11px; color:#8a5a00; letter-spacing:.04em}
+.tab table.wait{width:100%} table.wait td.q{min-width:360px}
+table.wait .follow{display:block; margin-top:2px; color:#8a5a00; font-size:12px; line-height:18px}
+button.zoom,button.fold-all{margin-left:6px; height:26px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); font:inherit; font-size:12px; cursor:pointer}
+.gantt text{font-family:inherit}
+.gantt .axis{stroke:#d5dde3; stroke-width:1}
+.gantt .axis.year{stroke:#9fb0ba}
+.gantt .mt{font-size:11px; fill:#5d6b78}
+.gantt .ph{fill:#f3f6f7}
+.gantt .pht{font-size:12px; font-weight:700; fill:#3b4a57}
+.gantt .tn{font-size:12px; fill:#18222d}
+.gantt .tn.parent{font-weight:700}
+.gantt .te{font-size:11px; fill:#5d6b78}
+.gantt .bar{fill:#0b6b5d}
+.gantt .bar.k-management,.gantt .bar.k-environment,.gantt .bar.k-release{fill:#6b7b88}
+.gantt .bar.k-test{fill:#3f6fa8}
+.gantt .bar.parent{fill:none; stroke:#3b4a57; stroke-width:1.5}
+.gantt .bar.provisional{fill-opacity:.55; stroke:#0b6b5d; stroke-dasharray:4 3}
+.gantt .bar.waiting{fill:#f0a92b}
+.gantt .buffer{fill:url(#hatch); stroke:#c58a00; stroke-width:1}
+.gantt .ms{fill:#b42318}
+.gantt .mst{font-size:11px; font-weight:700; fill:#b42318}
+.gantt .msl{stroke:#b42318; stroke-width:1; stroke-dasharray:3 3}
+.gantt .row:hover .hl{fill:#eef5f4}
+.gantt .hl{fill:transparent}
+.gantt .fold-btn{cursor:pointer; display:none; outline:none} .js .gantt .fold-btn{display:inline}
+.gantt .fold-btn .caret{fill:#5d6b78; transform-box:fill-box; transform-origin:center; transition:transform .12s ease}
+.gantt .fold-btn[aria-expanded="false"] .caret{transform:rotate(-90deg)}
+.gantt .fold-btn:focus-visible rect{stroke:#0b6b5d}
+.gantt .row.gone{display:none}
+button.fold-all{display:none} .js button.fold-all{display:inline-block}
+.legend{display:flex; flex-wrap:wrap; gap:14px; margin:8px 0 0; color:var(--muted); font-size:12px}
+.legend i{display:inline-block; width:22px; height:10px; margin-right:5px; vertical-align:middle; border-radius:2px}
+table.wbs td.num,table.wbs th.num,table.sum td.num,table.sum th.num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+table.sum td.num .sub,table.wbs td.num .sub{white-space:normal; min-width:150px; text-align:right}
+table.sum td.name{min-width:220px}
+table.sum,table.wbs{min-width:860px}
+.table-wrap>table{min-width:720px}
+td.name{min-width:150px}
+.tabs{overflow-x:auto} .tabs button{white-space:nowrap; flex:none}
+td.name .sub,td.task .sub{white-space:normal}
+table.wbs tr.lv0 td{background:var(--group); font-weight:700}
+table.wbs tr.lv2 td:nth-child(2){padding-left:26px}
+table.wbs tr.lv3 td:nth-child(2){padding-left:46px}
+table.wbs td.task{min-width:240px}
+table.sum tr.total td{background:var(--head); font-weight:700}
+.prov{display:inline-block; margin-left:6px; padding:0 6px; border:1px dashed #0b6b5d; border-radius:999px; color:#0b6b5d; font-size:11px; line-height:16px}
+.late,.sub.late,table .sub.late{color:#b42318; font-weight:700}
+.behind{margin:0 0 12px; padding:10px 14px; border:1px solid #f0c4bf; border-radius:6px; background:#fdf1f0; color:#b42318}
+.ms-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; align-items:start}
+.ms-card{padding:14px 16px; border:1px solid var(--line); border-top:3px solid #b42318; border-radius:8px; background:var(--paper)}
+.ms-card header{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-bottom:8px}
+.ms-card h3{margin:0; font-size:15px}
+.ms-with{color:var(--muted); font-size:12px}
+.ms-dates{display:flex; flex-wrap:wrap; gap:10px 22px; margin:0 0 10px; padding:10px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line)}
+.ms-date b{display:block; font-size:16px; font-variant-numeric:tabular-nums}
+.ms-date b.pending{font-size:13px; font-weight:600; color:var(--muted)}
+.ms-date .sub{display:block; max-width:240px; color:var(--muted); font-size:12px; font-weight:400}
+.ms-k{display:block; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.02em}
+.ms-card ul{margin:4px 0 8px; padding-left:18px}
+.ms-after{margin:0; color:var(--muted); font-size:12px}
+.ms-late{margin:0 0 8px; padding:4px 8px; border-radius:6px; background:#fdf1f0; color:#b42318; font-size:12px; font-weight:700}
+.ms-card.is-late{border-color:#f0c4bf; border-top-color:#b42318}
+.premise{margin:0 0 12px; padding:10px 14px; border-left:3px solid var(--accent); background:#f4f9f8; border-radius:0 6px 6px 0}
+.premise ul{margin:4px 0 0; padding-left:18px}
+
+/* narrow windows: a table wider than the page shows a shade at its right edge until it is scrolled to the end */
+.table-wrap{overflow-x:auto;
+  background:linear-gradient(to left, var(--paper, #fff), var(--paper, #fff)) right center / 24px 100% no-repeat local,
+             linear-gradient(to left, rgba(24,34,45,.26), rgba(24,34,45,0)) right center / 14px 100% no-repeat scroll}
+@media (max-width:760px){
+  .tabs{flex-wrap:wrap; row-gap:4px}
+  td.center, td.nowrap, td.code.nowrap, a.ref{white-space:normal}
+  td, th{overflow-wrap:break-word}
+  thead th, td.num, th.num, td.who, td .pill{white-space:normal}
+  th, td{padding-left:8px; padding-right:8px}
+  td.item{min-width:150px}
+  td.name, table.sum td.name{min-width:110px}
+  table.steps th:nth-child(3), table.steps td:nth-child(3){min-width:150px}
+  table.steps th:nth-child(6), table.steps td:nth-child(6){min-width:110px}
+  table.wide td.w{min-width:130px}
+  table.wait td.q{min-width:170px}
+  table.sum, table.wbs, .table-wrap>table, .detail .card .table-wrap>table, table.cost.short{min-width:0}
+  table.sum td.num .sub, table.wbs td.num .sub{min-width:0}
+  .browse>*, .detail, .detail .card{min-width:0}
+  pre.ddl, pre{max-width:100%; overflow-x:auto}
+}
+@media print{.table-wrap{background:none}}
+
+table.wbs td.task{min-width:230px}
+table.wbs .pill.kind{margin-left:6px; font-size:11px; font-weight:400; color:var(--muted)}
+table.wbs td.num .sub, table.sum td.num .sub{min-width:0}
+table.sum, table.wbs, .table-wrap>table{min-width:0}
+table.wbs td.code.nowrap, table.wbs td.per{white-space:nowrap}
+table.wbs td.per .sub{white-space:normal}
+table.wbs td.num .sub{max-width:170px; margin-left:auto}
+</style>
+</head>
+<body>
+<main class="sheet">
+<p class="kind">Project plan</p>
+<h1>Online shop: project plan</h1>
+<dl class="meta"><dt>Summary</dt><dd class="wide">The first, rough plan of the online shop: two phases, the large tasks of each with their effort, and the dates the customer was told.</dd><dt>Status</dt><dd class="wide"><span class="pill stage-draft">Draft</span></dd><dt>Period</dt><dd class="wide">2027-01-11 ~ 2027-06-08 (4.9 months)</dd><dt>Effort with buffer</dt><dd class="wide"><b>7.94~8.64</b> person-months (Effort 6.5~7.2 person-months + Buffer 1.44 person-months)</dd></dl>
+<details class="fold"><summary>Change history<span class="count">1</span></summary><div class="table-wrap"><table class=""><thead><tr><th>Date</th><th>Change</th><th>By</th></tr></thead><tbody><tr><td class="center nowrap">2026-12-08</td><td>First plan from the kickoff meeting and the requirements.</td><td class="center">Kim</td></tr></tbody></table></div></details>
+<nav class="tabs"><button data-tab="overview">Overview</button><button data-tab="schedule">Schedule</button><button data-tab="wbs">WBS</button><button data-tab="milestones">Milestones</button><button data-tab="trace">Open points and traceability<span class="pill stage-draft">2</span></button></nav><section class="tab" id="tab-overview"><h2 class="stage-title no-js-only">Overview</h2><div class="behind"><b>Phase 1 go-live</b>: Planned 2027-04-17, Fixed date 2027-04-01. The plan is 16 days behind the fixed date. 15 of them are the buffer of the phase</div><div class="premise"><b>What this plan assumes</b><ul><li>The work is done together with AI coding tools, and the effort is estimated on that footing.</li><li>Two developers work on it full time.</li><li>Time the customer takes to review and accept is not in the tasks.</li></ul></div><p class="note">Effort and buffer are in person-months (one person working one month is 1), people in persons. The buffer is kept as its own line and is not spread into the tasks.</p><div class="table-wrap"><table class="sum"><thead><tr><th>Phase</th><th>Period</th><th class="num">People</th><th class="num">Effort</th><th class="num">Buffer</th><th class="num">Effort with buffer</th></tr></thead><tbody><tr><td class="name">Phase 1: members and orders<span class="sub">Members can sign up, order and cancel; staff can handle orders.</span></td><td class="nowrap">2027-01-11<br>2027-04-17</td><td class="num">2<span class="sub">Backend developer (Kim) 1</span><span class="sub">Frontend developer (Lee) 1</span><span class="sub">Confirmed by Kim, 2026-12-08</span></td><td class="num">4.7~5</td><td class="num">1 <span class="sub-inline">(20%)</span><span class="sub">Set by Kim on 2026-12-08: first project with this customer.</span></td><td class="num"><b>5.7~6</b></td></tr><tr><td class="name">Phase 2: refunds and points<span class="sub">Partial refunds and member points work.</span></td><td class="nowrap">2027-04-17<br>2027-06-08</td><td class="num">2<span class="sub">Backend developer (Kim) 1</span><span class="sub">Frontend developer (Lee) 1</span><span class="sub">Confirmed by Kim, 2026-12-08</span></td><td class="num">1.8~2.2</td><td class="num">0.44 <span class="sub-inline">(20%)</span><span class="sub">Set by Kim on 2026-12-08: first project with this customer.</span></td><td class="num"><b>2.24~2.64</b></td></tr><tr class="total"><td>Total</td><td class="nowrap">2027-01-11 ~ 2027-06-08</td><td></td><td class="num">6.5~7.2</td><td class="num">1.44</td><td class="num">7.94~8.64</td></tr></tbody></table></div></section><section class="tab" id="tab-schedule"><h2 class="stage-title no-js-only">Schedule</h2><p class="note">Each bar is as long as the effort divided by the people on the task; a task that runs through its phase is as long as the phase. Where an estimate is a range, the bar uses the high end.</p><div class="diagram-bar"><button class="fold-all" type="button" data-fold="Fold sub-tasks" data-open="Unfold sub-tasks">Fold sub-tasks</button><button class="zoom" type="button" data-full="Actual size" data-fit="Fit to width">Actual size</button></div><div class="diagram"><svg class="gantt" viewBox="0 0 1050 766" width="1050" height="766" data-top="46" data-row="26" xmlns="http://www.w3.org/2000/svg" role="img"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#fdf7e7"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e3b341" stroke-width="2"/></pattern></defs><line class="axis vl" data-pad="4" x1="300.0" y1="38" x2="300.0" y2="726"/><text class="mt" x="304.0" y="32">2027-01-11</text><line class="axis vl" data-pad="4" x1="420.0" y1="38" x2="420.0" y2="726"/><text class="mt" x="424.0" y="32">02-10</text><line class="axis vl" data-pad="4" x1="540.0" y1="38" x2="540.0" y2="726"/><text class="mt" x="544.0" y="32">03-13</text><line class="axis vl" data-pad="4" x1="660.0" y1="38" x2="660.0" y2="726"/><text class="mt" x="664.0" y="32">04-12</text><line class="axis vl" data-pad="4" x1="780.0" y1="38" x2="780.0" y2="726"/><text class="mt" x="784.0" y="32">05-13</text><line class="axis vl" data-pad="4" x1="900.0" y1="38" x2="900.0" y2="726"/><text class="mt" x="904.0" y="32">06-12</text><line class="axis vl" data-pad="4" x1="1020.0" y1="38" x2="1020.0" y2="726"/><g class="row" data-id="" data-parent="" transform="translate(0 46)"><rect class="hl" x="0" y="0" width="1050" height="26"/><rect class="ph" x="0" y="0" width="1050" height="26"/><text class="pht" x="8" y="17">Phase 1: members and orders</text><rect x="300.0" y="10" width="378.0" height="6" rx="3" fill="#3b4a57"/></g><g class="row" data-id="W-1" data-parent="" transform="translate(0 72)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-1</tspan> Project management</text><rect class="bar k-management" x="300.0" y="7" width="318.0" height="12" rx="3"><title>Project management: 0.5 person-months</title></rect><text class="te" x="623.0" y="17">0.5 PM</text></g><g class="row" data-id="W-2" data-parent="" transform="translate(0 98)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-2</tspan> Environments</text><rect class="bar k-environment" x="300.0" y="7" width="36.0" height="12" rx="3"><title>Environments: 0.3 person-months</title></rect><text class="te" x="341.0" y="17">0.3 PM</text></g><g class="row" data-id="W-3" data-parent="" transform="translate(0 124)"><rect class="hl" x="0" y="0" width="1050" height="26"/><g class="fold-btn" tabindex="0" role="button" aria-expanded="true"><rect x="6" y="4" width="16" height="18" fill="transparent"/><path class="caret" d="M10 10 l8 0 l-4 6z"/></g><text class="tn parent" x="22" y="17"><tspan class="te">W-3</tspan> Design</text><rect class="bar parent k-design" x="300.0" y="9" width="96.0" height="8" rx="3"><title>Design: 0.8 person-months</title></rect><text class="te" x="401.0" y="17">0.8 PM</text></g><g class="row" data-id="W-3-1" data-parent="W-3" transform="translate(0 150)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-3-1</tspan> Database design</text><rect class="bar k-design" x="300.0" y="7" width="36.0" height="12" rx="3"><title>Database design: 0.3 person-months</title></rect><text class="te" x="341.0" y="17">0.3 PM</text></g><g class="row" data-id="W-3-2" data-parent="W-3" transform="translate(0 176)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-3-2</tspan> Screen and API design</text><rect class="bar k-design provisional" x="336.0" y="7" width="60.0" height="12" rx="3"><title>Screen and API design: 0.5 person-months</title></rect><text class="te" x="401.0" y="17">0.5 PM</text></g><g class="row" data-id="W-4" data-parent="" transform="translate(0 202)"><rect class="hl" x="0" y="0" width="1050" height="26"/><g class="fold-btn" tabindex="0" role="button" aria-expanded="true"><rect x="6" y="4" width="16" height="18" fill="transparent"/><path class="caret" d="M10 10 l8 0 l-4 6z"/></g><text class="tn parent" x="22" y="17"><tspan class="te">W-4</tspan> Members</text><rect class="bar parent k-build" x="336.0" y="9" width="84.0" height="8" rx="3"><title>Members: 0.7 person-months</title></rect><text class="te" x="425.0" y="17">0.7 PM</text></g><g class="row" data-id="W-4-1" data-parent="W-4" transform="translate(0 228)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-4-1</tspan> Sign-up and email verificat…</text><rect class="bar k-build" x="336.0" y="7" width="60.0" height="12" rx="3"><title>Sign-up and email verification: 0.5 person-months</title></rect><text class="te" x="401.0" y="17">0.5 PM</text></g><g class="row" data-id="W-4-2" data-parent="W-4" transform="translate(0 254)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-4-2</tspan> Profile editing</text><rect class="bar k-build" x="396.0" y="7" width="24.0" height="12" rx="3"><title>Profile editing: 0.2 person-months</title></rect><text class="te" x="425.0" y="17">0.2 PM</text></g><g class="row" data-id="W-5" data-parent="" transform="translate(0 280)"><rect class="hl" x="0" y="0" width="1050" height="26"/><g class="fold-btn" tabindex="0" role="button" aria-expanded="true"><rect x="6" y="4" width="16" height="18" fill="transparent"/><path class="caret" d="M10 10 l8 0 l-4 6z"/></g><text class="tn parent" x="22" y="17"><tspan class="te">W-5</tspan> Orders</text><rect class="bar parent k-build" x="396.0" y="9" width="144.0" height="8" rx="3"><title>Orders: 1.1~1.4 person-months</title></rect><text class="te" x="545.0" y="17">1.1~1.4 PM</text></g><g class="row" data-id="W-5-1" data-parent="W-5" transform="translate(0 306)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-5-1</tspan> Ordering and payment</text><rect class="bar k-build waiting" x="396.0" y="7" width="108.0" height="12" rx="3"><title>Ordering and payment: 0.6~0.9 person-months</title></rect><text class="te" x="509.0" y="17">0.6~0.9 PM</text></g><g class="row" data-id="W-5-2" data-parent="W-5" transform="translate(0 332)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-5-2</tspan> Order cancellation</text><rect class="bar k-build" x="504.0" y="7" width="36.0" height="12" rx="3"><title>Order cancellation: 0.3 person-months</title></rect><text class="te" x="545.0" y="17">0.3 PM</text></g><g class="row" data-id="W-5-3" data-parent="W-5" transform="translate(0 358)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-5-3</tspan> Order history</text><rect class="bar k-build" x="504.0" y="7" width="24.0" height="12" rx="3"><title>Order history: 0.2 person-months</title></rect><text class="te" x="533.0" y="17">0.2 PM</text></g><g class="row" data-id="W-6" data-parent="" transform="translate(0 384)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-6</tspan> Order handling for staff</text><rect class="bar k-build" x="420.0" y="7" width="48.0" height="12" rx="3"><title>Order handling for staff: 0.4 person-months</title></rect><text class="te" x="473.0" y="17">0.4 PM</text></g><g class="row" data-id="W-7" data-parent="" transform="translate(0 410)"><rect class="hl" x="0" y="0" width="1050" height="26"/><g class="fold-btn" tabindex="0" role="button" aria-expanded="true"><rect x="6" y="4" width="16" height="18" fill="transparent"/><path class="caret" d="M10 10 l8 0 l-4 6z"/></g><text class="tn parent" x="22" y="17"><tspan class="te">W-7</tspan> Test</text><rect class="bar parent k-test" x="540.0" y="9" width="54.0" height="8" rx="3"><title>Test: 0.7 person-months</title></rect><text class="te" x="599.0" y="17">0.7 PM</text></g><g class="row" data-id="W-7-1" data-parent="W-7" transform="translate(0 436)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-7-1</tspan> Integration test</text><rect class="bar k-test" x="540.0" y="7" width="30.0" height="12" rx="3"><title>Integration test: 0.5 person-months</title></rect><text class="te" x="575.0" y="17">0.5 PM</text></g><g class="row" data-id="W-7-2" data-parent="W-7" transform="translate(0 462)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="36" y="17"><tspan class="te">W-7-2</tspan> Response time check</text><rect class="bar k-test" x="570.0" y="7" width="24.0" height="12" rx="3"><title>Response time check: 0.2 person-months</title></rect><text class="te" x="599.0" y="17">0.2 PM</text></g><g class="row" data-id="W-8" data-parent="" transform="translate(0 488)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-8</tspan> Release</text><rect class="bar k-release" x="594.0" y="7" width="24.0" height="12" rx="3"><title>Release: 0.2 person-months</title></rect><text class="te" x="623.0" y="17">0.2 PM</text></g><g class="row" data-id="" data-parent="" transform="translate(0 514)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="te" x="36" y="17">Buffer 1 PM</text><rect class="buffer" x="618.0" y="6" width="60.0" height="14" rx="3"/></g><g class="row" data-id="" data-parent="" transform="translate(0 540)"><rect class="hl" x="0" y="0" width="1050" height="26"/><rect class="ph" x="0" y="0" width="1050" height="26"/><text class="pht" x="8" y="17">Phase 2: refunds and points</text><rect x="678.0" y="10" width="206.4" height="6" rx="3" fill="#3b4a57"/></g><g class="row" data-id="W-9" data-parent="" transform="translate(0 566)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-9</tspan> Design additions</text><rect class="bar k-design" x="678.0" y="7" width="24.0" height="12" rx="3"><title>Design additions: 0.2 person-months</title></rect><text class="te" x="707.0" y="17">0.2 PM</text></g><g class="row" data-id="W-10" data-parent="" transform="translate(0 592)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-10</tspan> Partial refund</text><rect class="bar k-build provisional" x="702.0" y="7" width="60.0" height="12" rx="3"><title>Partial refund: 0.5 person-months</title></rect><text class="te" x="767.0" y="17">0.5 PM</text></g><g class="row" data-id="W-11" data-parent="" transform="translate(0 618)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-11</tspan> Member points</text><rect class="bar k-build waiting" x="702.0" y="7" width="120.0" height="12" rx="3"><title>Member points: 0.6~1 person-months</title></rect><text class="te" x="827.0" y="17">0.6~1 PM</text></g><g class="row" data-id="W-12" data-parent="" transform="translate(0 644)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-12</tspan> Test</text><rect class="bar k-test" x="822.0" y="7" width="24.0" height="12" rx="3"><title>Test: 0.4 person-months</title></rect><text class="te" x="851.0" y="17">0.4 PM</text></g><g class="row" data-id="W-13" data-parent="" transform="translate(0 670)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="tn" x="22" y="17"><tspan class="te">W-13</tspan> Release</text><rect class="bar k-release" x="846.0" y="7" width="12.0" height="12" rx="3"><title>Release: 0.1 person-months</title></rect><text class="te" x="863.0" y="17">0.1 PM</text></g><g class="row" data-id="" data-parent="" transform="translate(0 696)"><rect class="hl" x="0" y="0" width="1050" height="26"/><text class="te" x="36" y="17">Buffer 0.44 PM</text><rect class="buffer" x="858.0" y="6" width="26.4" height="14" rx="3"/></g><line class="msl vl" data-pad="10" x1="396.0" y1="40" x2="396.0" y2="732"/><line class="msl vl" data-pad="10" x1="678.0" y1="40" x2="678.0" y2="732"/><line class="msl vl" data-pad="10" x1="884.4" y1="40" x2="884.4" y2="732"/><g class="foot" transform="translate(0 722)"><path class="ms" d="M396.0 8 l6 6 l-6 6 l-6 -6z"/><text class="mst" x="396.0" y="36" text-anchor="middle">Design agreed</text><path class="ms" d="M678.0 8 l6 6 l-6 6 l-6 -6z"/><text class="mst" x="678.0" y="36" text-anchor="middle">Phase 1 go-live</text><path class="ms" d="M884.4 8 l6 6 l-6 6 l-6 -6z"/><text class="mst" x="884.4" y="36" text-anchor="middle">Phase 2 go-live</text></g></svg></div><div class="legend"><span><i style="background:#0b6b5d"></i>Design and build</span><span><i style="background:#6b7b88"></i>Management, environment, release</span><span><i style="background:#3f6fa8"></i>Test</span><span><i style="background:#0b6b5d8c; border:1px dashed #0b6b5d"></i>Provisional estimate</span><span><i style="background:#f0a92b"></i>Waits for a decision</span><span><i style="background:#fdf7e7; border:1px solid #c58a00"></i>Buffer</span><span><i style="background:#b42318; width:10px; transform:rotate(45deg)"></i>Milestone</span><span>PM: person-months</span></div></section><section class="tab" id="tab-wbs"><h2 class="stage-title no-js-only">WBS</h2><p class="note">The effort of a task that has tasks under it is their sum. The period is worked out from the effort, the people, and the tasks it comes after.</p><p class="note"><b>Unless a task says otherwise, its estimate rests on:</b> Worked out with Kim in the discussion of 2026-12-08. A task gives its own basis only where its number rests on something more.</p><div class="table-wrap"><table class="wbs"><thead><tr><th>ID</th><th>Task</th><th class="num">Effort</th><th class="num">People</th><th>Period</th></tr></thead><tbody><tr class="lv0"><td colspan="2">Phase 1: members and orders</td><td class="num">4.7~5</td><td></td><td class="per">2027-01-11 ~<br>2027-04-17</td></tr><tr class="lv1" id="W-1"><td class="code nowrap">W-1</td><td class="task">Project management <span class="pill kind">Management</span><span class="sub"><span class="sub">Weekly meeting with the customer, progress report, keeping the documents current.</span></span></td><td class="num">0.5</td><td class="num">0.2</td><td class="per">2027-01-11 ~<br>2027-04-02</td></tr><tr class="lv1" id="W-2"><td class="code nowrap">W-2</td><td class="task">Environments <span class="pill kind">Environment</span><span class="sub"><span class="sub">Development and staging environments and the deployment pipeline of the architecture.</span></span></td><td class="num">0.3</td><td class="num">1</td><td class="per">2027-01-11 ~<br>2027-01-20</td></tr><tr class="lv1" id="W-3"><td class="code nowrap">W-3</td><td class="task">Design <span class="pill kind">Design</span><span class="sub">Sign up (REQ-MEM-001)<br>Place an order (REQ-ORD-001)</span></td><td class="num">0.8</td><td class="num"></td><td class="per">2027-01-11 ~<br>2027-02-04</td></tr><tr class="lv2" id="W-3-1"><td class="code nowrap">W-3-1</td><td class="task">Database design <span class="pill kind">Design</span><span class="sub">Sign up (REQ-MEM-001)<br>Edit the profile (REQ-MEM-003)<br>Place an order (REQ-ORD-001)<br>Cancel an order (REQ-ORD-002)</span></td><td class="num">0.3<span class="sub">Seven entities in the conceptual design</span></td><td class="num">1</td><td class="per">2027-01-11 ~<br>2027-01-20</td></tr><tr class="lv2" id="W-3-2"><td class="code nowrap">W-3-2</td><td class="task">Screen and API design<span class="prov" title="When the list of screens is agreed">Provisional</span> <span class="pill kind">Design</span><span class="sub">Sign up (REQ-MEM-001)<br>Place an order (REQ-ORD-001)<br>Handle orders (REQ-ADM-001)</span></td><td class="num">0.5<span class="sub">The number of screens is not known yet. Taken as about 15 with Kim.</span></td><td class="num">1</td><td class="per">2027-01-20 ~<br>2027-02-04</td></tr><tr class="lv1" id="W-4"><td class="code nowrap">W-4</td><td class="task">Members <span class="pill kind">Build</span><span class="sub">Sign up (REQ-MEM-001)</span></td><td class="num">0.7</td><td class="num"></td><td class="per">2027-01-20 ~<br>2027-02-10</td></tr><tr class="lv2" id="W-4-1"><td class="code nowrap">W-4-1</td><td class="task">Sign-up and email verification <span class="pill kind">Build</span><span class="sub">Sign up (REQ-MEM-001)<br>Verify the email address (REQ-MEM-002)</span></td><td class="num">0.5</td><td class="num">1</td><td class="per">2027-01-20 ~<br>2027-02-04<span class="sub">After Database design (W-3-1), Environments (W-2)</span></td></tr><tr class="lv2" id="W-4-2"><td class="code nowrap">W-4-2</td><td class="task">Profile editing <span class="pill kind">Build</span><span class="sub">Edit the profile (REQ-MEM-003)</span></td><td class="num">0.2</td><td class="num">1</td><td class="per">2027-02-04 ~<br>2027-02-10<span class="sub">After Sign-up and email verification (W-4-1)</span></td></tr><tr class="lv1" id="W-5"><td class="code nowrap">W-5</td><td class="task">Orders <span class="pill kind">Build</span><span class="sub">Place an order (REQ-ORD-001)</span></td><td class="num">1.1~1.4</td><td class="num"></td><td class="per">2027-02-04 ~<br>2027-03-13</td></tr><tr class="lv2" id="W-5-1"><td class="code nowrap">W-5-1</td><td class="task">Ordering and payment <span class="pill kind">Build</span><span class="ask-line"><b>?</b> <code>DEC-021</code> Which payment provider does the shop use, and does it offer a test environment? <span class="who-waits">Waiting on: Customer: purchasing team</span></span><span class="sub">Place an order (REQ-ORD-001)</span></td><td class="num">0.6~0.9<span class="sub">The payment provider is not chosen. The high end is for a provider without a test environment.</span></td><td class="num">1</td><td class="per">2027-02-04 ~<br>2027-03-04<span class="sub">After Database design (W-3-1), Screen and API design (W-3-2)</span></td></tr><tr class="lv2" id="W-5-2"><td class="code nowrap">W-5-2</td><td class="task">Order cancellation <span class="pill kind">Build</span><span class="sub">Cancel an order (REQ-ORD-002)</span></td><td class="num">0.3</td><td class="num">1</td><td class="per">2027-03-04 ~<br>2027-03-13<span class="sub">After Ordering and payment (W-5-1)</span></td></tr><tr class="lv2" id="W-5-3"><td class="code nowrap">W-5-3</td><td class="task">Order history <span class="pill kind">Build</span><span class="sub">See past orders (REQ-ORD-003)</span></td><td class="num">0.2</td><td class="num">1</td><td class="per">2027-03-04 ~<br>2027-03-10<span class="sub">After Ordering and payment (W-5-1)</span></td></tr><tr class="lv1" id="W-6"><td class="code nowrap">W-6</td><td class="task">Order handling for staff <span class="pill kind">Build</span><span class="sub">Handle orders (REQ-ADM-001)</span></td><td class="num">0.4</td><td class="num">1</td><td class="per">2027-02-10 ~<br>2027-02-23<span class="sub">After Screen and API design (W-3-2)</span></td></tr><tr class="lv1" id="W-7"><td class="code nowrap">W-7</td><td class="task">Test <span class="pill kind">Test</span></td><td class="num">0.7</td><td class="num"></td><td class="per">2027-03-13 ~<br>2027-03-27</td></tr><tr class="lv2" id="W-7-1"><td class="code nowrap">W-7-1</td><td class="task">Integration test <span class="pill kind">Test</span><span class="sub"><span class="sub">All phase 1 requirements, by the integration test specification.</span></span></td><td class="num">0.5</td><td class="num">2</td><td class="per">2027-03-13 ~<br>2027-03-20<span class="sub">After Profile editing (W-4-2), Order cancellation (W-5-2), Order history (W-5-3), Order handling for staff (W-6)</span></td></tr><tr class="lv2" id="W-7-2"><td class="code nowrap">W-7-2</td><td class="task">Response time check <span class="pill kind">Test</span><span class="sub">Response time (REQ-COM-001)</span></td><td class="num">0.2</td><td class="num">1</td><td class="per">2027-03-20 ~<br>2027-03-27<span class="sub">After Integration test (W-7-1)</span></td></tr><tr class="lv1" id="W-8"><td class="code nowrap">W-8</td><td class="task">Release <span class="pill kind">Release</span><span class="sub"><span class="sub">Production environment, data from the phone orders, go-live.</span></span></td><td class="num">0.2</td><td class="num">1</td><td class="per">2027-03-27 ~<br>2027-04-02<span class="sub">After Response time check (W-7-2)</span></td></tr><tr class="lv1"><td></td><td class="task">Buffer 20%<span class="sub">Set by Kim on 2026-12-08: first project with this customer.</span></td><td class="num">1</td><td></td><td>2027-04-02 ~ 2027-04-17</td></tr><tr class="lv0"><td colspan="2">Phase 2: refunds and points</td><td class="num">1.8~2.2</td><td></td><td class="per">2027-04-17 ~<br>2027-06-08</td></tr><tr class="lv1" id="W-9"><td class="code nowrap">W-9</td><td class="task">Design additions <span class="pill kind">Design</span><span class="sub">Refund part of an order (REQ-ORD-004)<br>Earn and use points (REQ-MEM-004)</span></td><td class="num">0.2</td><td class="num">1</td><td class="per">2027-04-17 ~<br>2027-04-23</td></tr><tr class="lv1" id="W-10"><td class="code nowrap">W-10</td><td class="task">Partial refund<span class="prov" title="When W-5-1 is done">Provisional</span> <span class="pill kind">Build</span><span class="sub">Refund part of an order (REQ-ORD-004)</span></td><td class="num">0.5<span class="sub">Depends on the payment provider of phase 1. Taken as the same size as cancellation plus the provider&#x27;s refund call.</span></td><td class="num">1</td><td class="per">2027-04-23 ~<br>2027-05-08<span class="sub">After Design additions (W-9)</span></td></tr><tr class="lv1" id="W-11"><td class="code nowrap">W-11</td><td class="task">Member points <span class="pill kind">Build</span><span class="ask-line"><b>?</b> <code>DEC-022</code> Is the rate for earning points the same for every product, or does it differ by product group? <span class="who-waits">Waiting on: Customer: purchasing team</span></span><span class="sub">Earn and use points (REQ-MEM-004)</span></td><td class="num">0.6~1<span class="sub">The rules for earning points are not decided. The high end is for rules that differ by product group.</span></td><td class="num">1</td><td class="per">2027-04-23 ~<br>2027-05-23<span class="sub">After Design additions (W-9)</span></td></tr><tr class="lv1" id="W-12"><td class="code nowrap">W-12</td><td class="task">Test <span class="pill kind">Test</span><span class="sub"><span class="sub">Phase 2 requirements and the phase 1 cases again.</span></span></td><td class="num">0.4</td><td class="num">2</td><td class="per">2027-05-23 ~<br>2027-05-30<span class="sub">After Partial refund (W-10), Member points (W-11)</span></td></tr><tr class="lv1" id="W-13"><td class="code nowrap">W-13</td><td class="task">Release <span class="pill kind">Release</span><span class="sub"><span class="sub">Go-live of phase 2.</span></span></td><td class="num">0.1</td><td class="num">1</td><td class="per">2027-05-30 ~<br>2027-06-02<span class="sub">After Test (W-12)</span></td></tr><tr class="lv1"><td></td><td class="task">Buffer 20%<span class="sub">Set by Kim on 2026-12-08: first project with this customer.</span></td><td class="num">0.44</td><td></td><td>2027-06-02 ~ 2027-06-08</td></tr></tbody></table></div></section><section class="tab" id="tab-milestones"><h2 class="stage-title no-js-only">Milestones</h2><p class="note">Planned is where the plan reaches the milestone. Fixed is a date somebody committed to.</p><div class="ms-cards"><article class="ms-card"><header><h3>Design agreed</h3><span class="ms-with">Customer: purchasing team</span></header><div class="ms-dates"><div class="ms-date"><span class="ms-k">Planned</span><b class="">2027-02-04</b></div></div><div class="ms-k">What is there on that day</div><ul><li>Database design, confirmed</li><li>List of screens and APIs</li></ul><p class="ms-after">After: Database design (W-3-1), Screen and API design (W-3-2)</p></article><article class="ms-card is-late"><header><h3>Phase 1 go-live</h3><span class="ms-with">Customer: purchasing team</span></header><p class="ms-late">The plan is 16 days behind the fixed date. 15 of them are the buffer of the phase</p><div class="ms-dates"><div class="ms-date"><span class="ms-k">Planned</span><b class="">2027-04-17</b></div><div class="ms-date"><span class="ms-k">Fixed date</span><b>2027-04-01</b><span class="sub">Asked for by the purchasing team at the kickoff meeting, 2026-12-03</span></div></div><div class="ms-k">What is there on that day</div><ul><li>Members and orders in production</li><li>Integration test results</li></ul><p class="ms-after">After: Phase 1: members and orders</p></article><article class="ms-card"><header><h3>Phase 2 go-live</h3><span class="ms-with">Customer: purchasing team</span></header><div class="ms-dates"><div class="ms-date"><span class="ms-k">Planned</span><b class="">2027-06-08</b></div></div><div class="ms-k">What is there on that day</div><ul><li>Partial refund and points in production</li></ul><p class="ms-after">After: Phase 2: refunds and points</p></article></div></section><section class="tab" id="tab-trace"><h2 class="stage-title no-js-only">Open points and traceability</h2><div class="proposed asking"><h2>Decisions needed <span class="pill stage-draft">2</span></h2><p class="note">These wait in the decision register. The plan cannot be confirmed while they wait.</p><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Matter</th><th>Waiting on</th></tr></thead><tbody><tr><td class="code nowrap">DEC-021</td><td>Which payment provider is used<span class="sub">Which payment provider does the shop use, and does it offer a test environment?</span></td><td>Customer: purchasing team</td></tr><tr><td class="code nowrap">DEC-022</td><td>Rules for earning points<span class="sub">Is the rate for earning points the same for every product, or does it differ by product group?</span></td><td>Customer: purchasing team</td></tr></tbody></table></div></div><h2 class="sec-h">Provisional estimates <span class="pill">2</span></h2><p class="note">Provisional values. Each is looked at again at the time given.</p><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Task</th><th>Effort (person-months)</th><th>Basis of the estimate</th><th>Look again</th></tr></thead><tbody><tr><td class="code nowrap"><a class="ref" href="#W-3-2">W-3-2</a></td><td>Screen and API design</td><td class="center nowrap">0.5</td><td>The number of screens is not known yet. Taken as about 15 with Kim.</td><td>When the list of screens is agreed</td></tr><tr><td class="code nowrap"><a class="ref" href="#W-10">W-10</a></td><td>Partial refund</td><td class="center nowrap">0.5</td><td>Depends on the payment provider of phase 1. Taken as the same size as cancellation plus the provider&#x27;s refund call.</td><td>When W-5-1 is done</td></tr></tbody></table></div><h2 class="sec-h">Requirements and the tasks that deliver them</h2><p class="note">A requirement without a task is not in the plan.</p><div class="table-wrap"><table class=""><thead><tr><th>Requirement</th><th>Title</th><th>Phase</th><th>Tasks</th></tr></thead><tbody><tr><td class="code nowrap">REQ-ADM-001</td><td>Handle orders</td><td class="center">Phase 1: members and orders</td><td><a class="ref" href="#W-3-2">W-3-2</a> <a class="ref" href="#W-6">W-6</a></td></tr><tr><td class="code nowrap">REQ-ADM-002</td><td>Sales report</td><td class="center"></td><td><span class="sub">Left out: The customer moved the sales report to the next contract (meeting of 2026-12-03).</span></td></tr><tr><td class="code nowrap">REQ-COM-001</td><td>Response time</td><td class="center">Phase 1: members and orders</td><td><a class="ref" href="#W-7-2">W-7-2</a></td></tr><tr><td class="code nowrap">REQ-MEM-001</td><td>Sign up</td><td class="center">Phase 1: members and orders</td><td><a class="ref" href="#W-3">W-3</a> <a class="ref" href="#W-3-1">W-3-1</a> <a class="ref" href="#W-3-2">W-3-2</a> <a class="ref" href="#W-4">W-4</a> <a class="ref" href="#W-4-1">W-4-1</a></td></tr><tr><td class="code nowrap">REQ-MEM-002</td><td>Verify the email address</td><td class="center">Phase 1: members and orders</td><td><a class="ref" href="#W-4-1">W-4-1</a></td></tr><tr><td class="code nowrap">REQ-MEM-003</td><td>Edit the profile</td><td class="center">Phase 1: members and orders</td><td><a class="ref" href="#W-3-1">W-3-1</a> <a class="ref" href="#W-4-2">W-4-2</a></td></tr><tr><td class="code nowrap">REQ-MEM-004</td><td>Earn and use points</td><td class="center">Phase 2: refunds and points</td><td><a class="ref" href="#W-9">W-9</a> <a class="ref" href="#W-11">W-11</a></td></tr><tr><td class="code nowrap">REQ-ORD-001</td><td>Place an order</td><td class="center">Phase 1: members and orders</td><td><a class="ref" href="#W-3">W-3</a> <a class="ref" href="#W-3-1">W-3-1</a> <a class="ref" href="#W-3-2">W-3-2</a> <a class="ref" href="#W-5">W-5</a> <a class="ref" href="#W-5-1">W-5-1</a></td></tr><tr><td class="code nowrap">REQ-ORD-002</td><td>Cancel an order</td><td class="center">Phase 1: members and orders</td><td><a class="ref" href="#W-3-1">W-3-1</a> <a class="ref" href="#W-5-2">W-5-2</a></td></tr><tr><td class="code nowrap">REQ-ORD-003</td><td>See past orders</td><td class="center">Phase 1: members and orders</td><td><a class="ref" href="#W-5-3">W-5-3</a></td></tr><tr><td class="code nowrap">REQ-ORD-004</td><td>Refund part of an order</td><td class="center">Phase 2: refunds and points</td><td><a class="ref" href="#W-9">W-9</a> <a class="ref" href="#W-10">W-10</a></td></tr></tbody></table></div></section>
+<p class="note" style="margin-top:28px">Generated from docs/plan/source. Do not edit this file; change the source and render again.</p>
+</main>
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  function show(name){
+    tabs.forEach(function(b){b.classList.toggle('on',b.dataset.tab===name);});
+    [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.id==='tab-'+name);});
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab);history.replaceState(null,'','#tab-'+b.dataset.tab);});});
+  function route(){
+    var id=location.hash.slice(1); if(!id){show(tabs.length?tabs[0].dataset.tab:'');return;}
+    var el=document.getElementById(id); if(!el){show(tabs.length?tabs[0].dataset.tab:'');return;}
+    var tab=el.classList.contains('tab')?el:el.closest('.tab');
+    var card=el.classList.contains('card')?el:el.closest('.card');
+    if(tab){show(tab.id.slice(4)); if(card){pick(card);} if(el!==tab){el.scrollIntoView({block:'center'});}}
+  }
+  function pick(card){
+    var tab=card.closest('.tab');
+    [].forEach.call(tab.querySelectorAll('.detail .card'),function(c){c.classList.toggle('on',c===card);});
+    [].forEach.call(tab.querySelectorAll('.pick'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+card.id);});
+    var chosen=tab.querySelector('.pick.on');      // keep the chosen entry in sight inside its list
+    var list=chosen&&(chosen.closest('.picks')||chosen.parentNode);
+    if(list){var r=chosen.getBoundingClientRect(), l=list.getBoundingClientRect();
+      if(r.height&&(r.top<l.top||r.bottom>l.bottom)){list.scrollTop+=r.top-l.top-8;}}
+  }
+  [].forEach.call(document.querySelectorAll('.browse'),function(box){
+    var first=box.querySelector('.detail .card'); if(first){pick(first);}
+    var input=box.querySelector('input.filter'), area=box.querySelector('select.area'), shown=box.querySelector('.shown b');
+    function apply(){
+      var words=input.value.toLowerCase().split(/\s+/).filter(Boolean), code=area?area.value:'', count=0, firstHit=null;
+      [].forEach.call(box.querySelectorAll('.pick'),function(a){
+        var own=a.dataset.own||'', all=a.dataset.search||'';
+        var ok=(!code||a.dataset.area===code)&&words.every(function(w){return all.indexOf(w)>=0;});
+        a.parentNode.style.display=ok?'':'none';
+        var inside=ok&&words.length&&!words.every(function(w){return own.indexOf(w)>=0;});
+        a.classList.toggle('sub-hit',!!inside);
+        if(inside){
+          var names=(a.dataset.parts||'').split('|').filter(function(part){return words.some(function(w){return part.toLowerCase().indexOf(w)>=0;});});
+          a.querySelector('.hitline').textContent=names.slice(0,4).join(', ');
+        }
+        if(ok){count++; if(!firstHit){firstHit=a;}}
+      });
+      [].forEach.call(box.querySelectorAll('.picks .group'),function(g){
+        var any=false, n=g.nextElementSibling;
+        while(n&&!n.classList.contains('group')&&!n.classList.contains('nothing')){if(n.style.display!=='none'){any=true;} n=n.nextElementSibling;}
+        g.style.display=any?'':'none';
+      });
+      box.querySelector('.nothing').style.display=count?'none':'block';
+      if(shown){shown.textContent=count;}
+      [].forEach.call(box.querySelectorAll('.detail tr[data-part]'),function(row){
+        row.classList.toggle('hit',words.length>0&&words.some(function(w){return row.dataset.part.indexOf(w)>=0;}));
+      });
+      var current=box.querySelector('.pick.on');
+      if(firstHit&&(!current||current.parentNode.style.display==='none')){pick(document.getElementById(firstHit.getAttribute('href').slice(1)));}
+    }
+    input.addEventListener('input',apply); if(area){area.addEventListener('change',apply);}
+    [].forEach.call(box.querySelectorAll('.pick'),function(a){
+      a.addEventListener('click',function(event){
+        event.preventDefault(); pick(document.getElementById(a.getAttribute('href').slice(1)));
+        history.replaceState(null,'',a.getAttribute('href'));
+      });
+    });
+  });
+  [].forEach.call(document.querySelectorAll('svg.gantt'),function(svg){
+    var top=+svg.dataset.top, rowH=+svg.dataset.row, rows=[].slice.call(svg.querySelectorAll('g.row'));
+    var width=svg.viewBox.baseVal.width, closed={};
+    var bar=svg.closest('.diagram').previousElementSibling, all=bar?bar.querySelector('button.fold-all'):null;
+    var parents=rows.filter(function(r){return r.querySelector('.fold-btn');});
+    function hidden(row){
+      var id=row.dataset.parent;
+      while(id){ if(closed[id]){return true;} var up=svg.querySelector('g.row[data-id="'+id+'"]'); id=up?up.dataset.parent:''; }
+      return false;
+    }
+    function layout(){
+      var n=0;
+      rows.forEach(function(row){
+        var gone=hidden(row); row.classList.toggle('gone',gone);
+        if(!gone){row.setAttribute('transform','translate(0 '+(top+n*rowH)+')'); n++;}
+        var btn=row.querySelector('.fold-btn'); if(btn){btn.setAttribute('aria-expanded',closed[row.dataset.id]?'false':'true');}
+      });
+      var bottom=top+n*rowH, height=bottom+44;
+      [].forEach.call(svg.querySelectorAll('.vl'),function(line){line.setAttribute('y2',bottom+(+line.dataset.pad));});
+      svg.querySelector('g.foot').setAttribute('transform','translate(0 '+bottom+')');
+      svg.setAttribute('viewBox','0 0 '+width+' '+height); svg.setAttribute('height',height);
+      if(all){
+        var every=parents.length&&parents.every(function(r){return closed[r.dataset.id];});
+        all.textContent=every?all.dataset.open:all.dataset.fold; all.dataset.state=every?'closed':'open';
+      }
+    }
+    parents.forEach(function(row){
+      var btn=row.querySelector('.fold-btn');
+      function flip(){closed[row.dataset.id]=!closed[row.dataset.id]; layout();}
+      btn.addEventListener('click',flip);
+      btn.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); flip();}});
+    });
+    if(all){
+      if(!parents.length){all.style.display='none';}
+      all.addEventListener('click',function(){
+        var shut=all.dataset.state!=='closed'; parents.forEach(function(r){closed[r.dataset.id]=shut;}); layout();
+      });
+    }
+  });
+  [].forEach.call(document.querySelectorAll('button.zoom'),function(button){
+    button.addEventListener('click',function(){
+      var box=button.closest('.diagram-bar').nextElementSibling, full=box.classList.toggle('full');
+      button.textContent=full?button.dataset.fit:button.dataset.full;
+    });
+  });
+  if(window.innerWidth<760){      // fitted to a narrow window the text of a diagram is too small to read: start at actual size
+    [].forEach.call(document.querySelectorAll('button.zoom'),function(button){button.click();});
+  }
+  window.addEventListener('hashchange',route); route();
+  [].forEach.call(document.querySelectorAll('button.copy'),function(button){
+    button.addEventListener('click',function(){
+      var source=document.getElementById(button.dataset.copy); if(!source||!navigator.clipboard){return;}
+      navigator.clipboard.writeText(source.textContent).then(function(){
+        var old=button.textContent; button.textContent=button.dataset.done; button.classList.add('done');
+        setTimeout(function(){button.textContent=old; button.classList.remove('done');},1200);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+{
+  "key": "main",
+  "name": "Online shop",
+  "stack": [
+    {
+      "name": "Language",
+      "value": "TypeScript",
+      "version": "5.9",
+      "source": "package.json"
+    },
+    {
+      "name": "Runtime",
+      "value": "Node.js",
+      "version": "22",
+      "source": "package.json engines"
+    },
+    {
+      "name": "Test framework",
+      "value": "Vitest",
+      "version": "3",
+      "source": "package.json"
+    }
+  ],
+  "checks": [
+    {
+      "key": "format",
+      "name": "Formatting",
+      "command": "npm run format:check",
+      "config": [
+        ".prettierrc"
+      ],
+      "when": "Before every commit",
+      "level": "must",
+      "seen_on": "2026-12-12",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "key": "lint",
+      "name": "Lint",
+      "command": "npm run lint",
+      "config": [
+        "eslint.config.js"
+      ],
+      "when": "Before every commit",
+      "level": "must",
+      "seen_on": "2026-12-12",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "key": "types",
+      "name": "Type check",
+      "command": "npm run typecheck",
+      "config": [
+        "tsconfig.json"
+      ],
+      "when": "Before every commit",
+      "level": "must",
+      "seen_on": "2026-12-12",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "key": "test",
+      "name": "Tests",
+      "command": "npm test",
+      "when": "Before a pull request is opened",
+      "level": "must",
+      "seen_on": "2026-12-12",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    }
+  ],
+  "terms": [],
+  "rules": [
+    {
+      "id": "CR-001",
+      "topic": "naming",
+      "rule": "A business term has one name in code, the one listed under the business terms or fixed by the database design; no synonym and no abbreviation of it.",
+      "why": "Searching for the term must find every place that handles it.",
+      "good": "cancelOrder(orderNo)",
+      "bad": "abortPurchase(id)",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "CR-002",
+      "topic": "naming",
+      "rule": "A value of a code set is written as the constant generated from the code definitions, never as a literal.",
+      "good": "OrderStatus.PAID",
+      "bad": "\"PAID\"",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "CR-003",
+      "topic": "structure",
+      "rule": "A request handler calls a service; only a service calls a repository; a repository contains no business rule.",
+      "why": "So that a rule of the business is found in one layer.",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "CR-004",
+      "topic": "errors",
+      "rule": "An error that the API design lists is raised with the code named there; an error it does not list is not answered with an invented code but reported as a gap in the design.",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "CR-005",
+      "topic": "tests",
+      "rule": "A change to a business rule comes with a test that fails without the change.",
+      "level": "should",
+      "agreed": {
+        "by": "Example team",
+        "on": "2026-12-12"
+      }
+    },
+    {
+      "id": "CR-006",
+      "topic": "tests",
+      "undecided": "What share of the code tests have to cover, and whether the pipeline refuses below it.",
+      "decisions": [
+        "DEC-031"
+      ]
+    },
+    {
+      "id": "CR-007",
+      "topic": "logging",
+      "rule": "Personal data (name, address, telephone number, e-mail address) is never written to a log.",
+      "decisions": [
+        "DEC-032"
+      ]
+    }
+  ]
+}

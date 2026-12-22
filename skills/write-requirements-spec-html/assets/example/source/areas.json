@@ -1,0 +1,32 @@
+[
+  {
+    "code": "MEM",
+    "folder": "member",
+    "name": "Member",
+    "scope": "Everything about a member's account and personal information.",
+    "topics": [
+      {
+        "key": "signup",
+        "name": "Sign-up and withdrawal"
+      },
+      {
+        "key": "profile",
+        "name": "Profile"
+      }
+    ]
+  },
+  {
+    "code": "ORD",
+    "folder": "order",
+    "name": "Order",
+    "scope": "Placing, changing and cancelling orders.",
+    "topics": []
+  },
+  {
+    "code": "COM",
+    "folder": "common",
+    "name": "Common",
+    "scope": "Requirements on the system as a whole that belong to no single subject.",
+    "topics": []
+  }
+]

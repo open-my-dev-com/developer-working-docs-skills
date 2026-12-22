@@ -1,0 +1,212 @@
+{
+  "title": "Online shop: environment design",
+  "lang": "en",
+  "status": "draft",
+  "summary": "Three environments on AWS in Tokyo: what each resource is set to, who gets in, how an environment is built and how software is released.",
+  "code": {
+    "tool": "Terraform",
+    "version": "1.17.3",
+    "root": "infra",
+    "version_basis": "Newest release on 2026-12-09 (release list of the tool); every root fixes it with `required_version = \"~> 1.17.0\"`.",
+    "providers": [
+      {
+        "name": "hashicorp/aws",
+        "version": "6.9.0",
+        "settings": {
+          "region": "ap-northeast-1",
+          "allowed_account_ids": [
+            "${account}"
+          ]
+        },
+        "basis": "Fixed exactly (`version = \"6.9.0\"`): the version the checklists of this design were read from. The region follows REQ-COM-006."
+      }
+    ],
+    "state": {
+      "how": "S3 backend in the account of the environment, one state per code root.",
+      "items": [
+        {
+          "name": "Bucket",
+          "value": "`shop-dev-tfstate-` followed by the account id; likewise `stg`, `prod`. Made by hand in B-020."
+        },
+        {
+          "name": "Object",
+          "value": "`network/terraform.tfstate`, `db/terraform.tfstate` and so on: the `key`, written in the `backend \"s3\"` block of each root."
+        },
+        {
+          "name": "Settings",
+          "value": "`encrypt = true`, `use_lockfile = true`. No DynamoDB table."
+        },
+        {
+          "name": "Lock file of the providers",
+          "value": "`.terraform.lock.hcl` of each root is committed after its first `init`."
+        }
+      ],
+      "basis": "A run touches one root of one environment only. Agreed with Lee on 2026-12-05. `use_lockfile`: source of the S3 backend at v1.17.3, where `dynamodb_table` is deprecated."
+    },
+    "environments": {
+      "how": "One folder per environment under `infra/env`; the same code folders are used for all environments.",
+      "items": [
+        {
+          "name": "Folders",
+          "value": "`infra/env/dev`, `infra/env/stg`, `infra/env/prod`"
+        },
+        {
+          "name": "Files in each",
+          "value": "`backend.hcl`, `common.tfvars`, and one variable file per code root (`network.tfvars`, `db.tfvars` and so on). A root with no differing value has an empty file."
+        },
+        {
+          "name": "`common.tfvars`",
+          "value": "`env` = the key of the environment, `account_id` = the account id as a quoted string. Every root declares both."
+        },
+        {
+          "name": "Value that differs between environments",
+          "value": "A variable, set in the file of its root. Its name is resource key and argument, inside a block also the field: `db_allocated_storage`, `cluster_setting_container_insights`."
+        },
+        {
+          "name": "Value that is the same everywhere",
+          "value": "Written in the code."
+        },
+        {
+          "name": "Resource of some environments only",
+          "value": "`count = contains([...], var.env) ? 1 : 0` with the environments this design lists, so its address ends in `[0]`. Its variables have `default = null` and are left out of the other environments' files."
+        },
+        {
+          "name": "Argument that waits on a decision",
+          "value": "A variable with no default and no value: its root cannot be run until the decision is made."
+        },
+        {
+          "name": "Argument this design does not list",
+          "value": "Not written in the code: the default of the provider applies, as agreed per resource."
+        },
+        {
+          "name": "Before a command",
+          "value": "`ENV` is `dev`, `stg` or `prod`; `AWS_PROFILE` is `shop-$ENV`. `init -reconfigure` every time."
+        }
+      ],
+      "command": "terraform -chdir=infra/network init -reconfigure -backend-config=../env/$ENV/backend.hcl && terraform -chdir=infra/network apply -var-file=../env/$ENV/common.tfvars -var-file=../env/$ENV/network.tfvars",
+      "basis": "Agreed with Lee on 2026-12-05. No workspaces: the state of each environment lives in its own account."
+    },
+    "accounts": {
+      "how": "One AWS account per environment, handed over by the customer's cloud team.",
+      "items": [
+        {
+          "name": "Sign-in",
+          "value": "Single sign-on, CLI profile `shop-dev`, `shop-stg` or `shop-prod`."
+        },
+        {
+          "name": "Permission set",
+          "value": "`shop-operator`. It includes `iam:CreateServiceLinkedRole` for the services used here."
+        },
+        {
+          "name": "Guard",
+          "value": "The provider's `allowed_account_ids` stops a run against the wrong account."
+        }
+      ],
+      "basis": "Customer's cloud standard, sections 1 and 2.",
+      "decisions": [
+        "DEC-069"
+      ]
+    },
+    "between_roots": {
+      "how": "`terraform_remote_state` on the same bucket; every value passed is an output.",
+      "items": [
+        {
+          "name": "Which outputs",
+          "value": "Every attribute this design shows as used from another root, and every attribute a build step reads."
+        },
+        {
+          "name": "Name of an output",
+          "value": "Resource key and attribute: `sg_app_id`, `secret_db_arn`, `eip_nat_public_ip`."
+        },
+        {
+          "name": "Read by an operator",
+          "value": "`terraform -chdir=infra/network output -raw eip_nat_public_ip`. After work on another environment, first `init -reconfigure` of that root (the first half of the command of its build step)."
+        }
+      ],
+      "basis": "Agreed with Lee on 2026-12-05. Explicit outputs rather than looking resources up by name."
+    },
+    "roots": [
+      {
+        "key": "network",
+        "title": "VPC, subnets, routing, security groups"
+      },
+      {
+        "key": "data",
+        "title": "Bucket of product images"
+      },
+      {
+        "key": "delivery",
+        "title": "Image repository"
+      },
+      {
+        "key": "secrets",
+        "title": "Places of the secrets"
+      },
+      {
+        "key": "db",
+        "title": "Database"
+      },
+      {
+        "key": "app",
+        "title": "Load balancer, service, roles, logs"
+      },
+      {
+        "key": "monitoring",
+        "title": "Alerts"
+      }
+    ]
+  },
+  "tokens": {
+    "account": {
+      "how": "The 12-digit id of the AWS account of the environment: `var.account_id`, from `common.tfvars`.",
+      "basis": "Given by the customer's cloud team when the account is handed over (B-010)."
+    },
+    "release": {
+      "how": "The image tag released in the environment: the git tag of its commit (for example `1.4.0`). It is `image_tag` in `app.tfvars` of the environment, changed and committed by each release.",
+      "basis": "Release procedure of this design."
+    }
+  },
+  "common": {
+    "tags": {
+      "value": {
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  },
+  "naming": {
+    "rule": "`shop-<environment>-<role>`, lowercase with hyphens.",
+    "items": [
+      {
+        "name": "Endings",
+        "value": "Security groups `-sg`, roles `-role`."
+      },
+      {
+        "name": "Secrets, log groups",
+        "value": "Path form: `shop/<environment>/<name>`, `/shop/<environment>/<name>`."
+      },
+      {
+        "name": "Buckets",
+        "value": "End in the account id: bucket names are shared by all AWS customers."
+      },
+      {
+        "name": "Tags",
+        "value": "`Name`, `System`, `Environment`, `Owner` on every resource that can be tagged."
+      }
+    ],
+    "example": "`shop-prod-api-sg`",
+    "basis": "Customer's cloud naming standard, sections 1 to 3."
+  },
+  "requirements_root": "requirements",
+  "decisions_root": "decisions",
+  "architecture_root": "design/architecture",
+  "history": [
+    {
+      "date": "2026-12-09",
+      "summary": "First version.",
+      "by": "Kim"
+    }
+  ]
+}

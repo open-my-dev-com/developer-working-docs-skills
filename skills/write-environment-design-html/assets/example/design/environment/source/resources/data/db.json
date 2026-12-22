@@ -1,0 +1,258 @@
+{
+  "key": "db",
+  "type": "aws_db_instance",
+  "area": "data",
+  "title": "Shop database",
+  "node": "db",
+  "code": "db/main.tf: aws_db_instance.main",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "depends_on": [
+    "logs_db_postgresql",
+    "logs_db_upgrade"
+  ],
+  "args": {
+    "identifier": {
+      "value": "shop-${env}-db",
+      "basis": "Naming rule."
+    },
+    "engine": {
+      "value": "postgres",
+      "basis": "Architecture: PostgreSQL."
+    },
+    "engine_version": {
+      "decisions": [
+        "DEC-067"
+      ]
+    },
+    "instance_class": {
+      "values": {
+        "dev": "db.t4g.micro",
+        "stg": "db.t4g.small"
+      },
+      "basis": "Agreed with Lee on 2026-12-05.",
+      "decisions": [
+        "DEC-061"
+      ]
+    },
+    "allocated_storage": {
+      "values": {
+        "dev": 20,
+        "stg": 50,
+        "prod": 100
+      },
+      "basis": "Agreed with Lee on 2026-12-05.",
+      "unit": "GB"
+    },
+    "max_allocated_storage": {
+      "values": {
+        "dev": 50,
+        "stg": 100,
+        "prod": 500
+      },
+      "basis": "Agreed with Lee on 2026-12-05.",
+      "unit": "GB"
+    },
+    "db_name": {
+      "value": "shop",
+      "basis": "Naming rule."
+    },
+    "username": {
+      "value": "shop_admin",
+      "basis": "Customer's security standard, section 4.4. Not a default name."
+    },
+    "password": {
+      "na": "The platform manages the administrator password (`manage_master_user_password`)."
+    },
+    "password_wo": {
+      "na": "As `password`."
+    },
+    "password_wo_version": {
+      "na": "As `password`."
+    },
+    "manage_master_user_password": {
+      "value": true,
+      "basis": "Customer's security standard, section 4.1. Nobody knows the administrator password; the platform keeps it in a secret of its own and rotates it."
+    },
+    "master_user_secret_kms_key_id": {
+      "default": true,
+      "basis": "The service's own key (Customer's security standard, section 6.2.)"
+    },
+    "port": {
+      "value": 5432,
+      "basis": "Default of the engine; the security group rules name it."
+    },
+    "db_subnet_group_name": {
+      "ref": "dbsubnet",
+      "attr": "name",
+      "basis": "Database subnets only."
+    },
+    "vpc_security_group_ids": {
+      "refs": [
+        "sg_db"
+      ],
+      "attr": "id",
+      "basis": "Customer's security standard, section 3.2."
+    },
+    "publicly_accessible": {
+      "value": false,
+      "basis": "Customer's security standard, section 3.1."
+    },
+    "multi_az": {
+      "values": {
+        "dev": false,
+        "stg": false,
+        "prod": true
+      },
+      "basis": "A standby in the second zone in production only.",
+      "requirements": [
+        "REQ-COM-001"
+      ]
+    },
+    "storage_encrypted": {
+      "value": true,
+      "basis": "In every environment, so that the environments are built the same way.",
+      "requirements": [
+        "REQ-COM-004"
+      ]
+    },
+    "kms_key_id": {
+      "values": {
+        "dev": null,
+        "stg": null
+      },
+      "basis": "Development and staging: not set, the service's own key (Customer's security standard, section 6.2.)",
+      "decisions": [
+        "DEC-066"
+      ]
+    },
+    "iam_database_authentication_enabled": {
+      "value": false,
+      "basis": "The application signs in with its own database user and password from the secret store. Agreed with Lee on 2026-12-05."
+    },
+    "ca_cert_identifier": {
+      "default": true,
+      "basis": "The current default certificate authority of the platform."
+    },
+    "backup_retention_period": {
+      "values": {
+        "dev": 1,
+        "stg": 7,
+        "prod": 35
+      },
+      "basis": "Production as required; less where the data can be made again.",
+      "requirements": [
+        "REQ-COM-007"
+      ],
+      "unit": "days"
+    },
+    "backup_window": {
+      "value": "18:00-19:00",
+      "basis": "03:00 to 04:00 Japan time, the hour with the least use according to the customer. The value is in UTC."
+    },
+    "backup_target": {
+      "default": true,
+      "basis": "The region itself; no outpost."
+    },
+    "delete_automated_backups": {
+      "value": true,
+      "basis": "The last snapshot is what is kept when an instance is deleted (Customer's security standard, section 5.2.)"
+    },
+    "maintenance_window": {
+      "value": "sun:19:00-sun:20:00",
+      "basis": "Monday 04:00 to 05:00 Japan time, after the backup. In UTC."
+    },
+    "auto_minor_version_upgrade": {
+      "values": {
+        "dev": true,
+        "stg": true,
+        "prod": false
+      },
+      "basis": "Production is upgraded by an approved change, after staging ran the version.",
+      "requirements": [
+        "REQ-COM-009"
+      ]
+    },
+    "deletion_protection": {
+      "values": {
+        "dev": false,
+        "stg": false,
+        "prod": true
+      },
+      "basis": "Customer's security standard, section 5.1."
+    },
+    "monitoring_interval": {
+      "value": 0,
+      "basis": "Enhanced monitoring is off: the standard metrics are enough for the two alarms. Agreed with Lee on 2026-12-05."
+    },
+    "performance_insights_enabled": {
+      "value": false,
+      "basis": "Off until a performance problem calls for it. Agreed with Lee on 2026-12-05."
+    },
+    "apply_immediately": {
+      "value": false,
+      "basis": "A change that restarts the database waits for the maintenance window.",
+      "requirements": [
+        "REQ-COM-009"
+      ]
+    },
+    "skip_final_snapshot": {
+      "values": {
+        "dev": true,
+        "stg": false,
+        "prod": false
+      },
+      "basis": "Customer's security standard, section 5.2. A last snapshot is taken before staging or production is deleted."
+    },
+    "final_snapshot_identifier": {
+      "values": {
+        "dev": null,
+        "stg": "shop-stg-db-final",
+        "prod": "shop-prod-db-final"
+      },
+      "basis": "Naming rule. Not set in development, where no last snapshot is taken."
+    },
+    "enabled_cloudwatch_logs_exports": {
+      "values": {
+        "dev": [],
+        "stg": [
+          "postgresql"
+        ],
+        "prod": [
+          "postgresql",
+          "upgrade"
+        ]
+      },
+      "basis": "Customer's log policy: database logs of staging and production are kept."
+    },
+    "dedicated_log_volume": {
+      "default": true,
+      "basis": "Not used: only for provisioned IOPS storage."
+    },
+    "custom_iam_instance_profile": {
+      "na": "Only for RDS Custom."
+    },
+    "domain_auth_secret_arn": {
+      "na": "No directory sign-in."
+    },
+    "domain_iam_role_name": {
+      "na": "No directory sign-in."
+    },
+    "monitoring_role_arn": {
+      "na": "Enhanced monitoring is off (`monitoring_interval` is 0)."
+    },
+    "performance_insights_kms_key_id": {
+      "na": "Performance Insights is off."
+    },
+    "performance_insights_retention_period": {
+      "na": "Performance Insights is off."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-db"
+      }
+    }
+  }
+}

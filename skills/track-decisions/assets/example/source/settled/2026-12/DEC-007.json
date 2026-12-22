@@ -1,0 +1,28 @@
+{
+  "id": "DEC-007",
+  "kind": "proposal",
+  "status": "rejected",
+  "title": "Sign in with a phone number",
+  "raised": {
+    "on": "2026-12-01",
+    "by": "Kim",
+    "doc": "requirements",
+    "where": "REQ-MEM-001",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-01"
+    }
+  },
+  "summary": "Let members sign in with their phone number and a code sent by text message, as many of them order by phone today.",
+  "recommended": "Add phone sign-in",
+  "reason": "Fewer forgotten passwords for members who are used to the phone.",
+  "outcome": {
+    "decided": "Not now. Text messages cost per message and the budget for this year is fixed. Look at it again next year.",
+    "by": "Park (customer, project owner)",
+    "on": "2026-12-02",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

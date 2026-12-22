@@ -1,0 +1,64 @@
+{
+  "id": "S-07",
+  "kind": "failure",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "An alert does not reach anybody",
+  "severity": "2",
+  "resources": [
+    "topic",
+    "sub_ops",
+    "alarm_5xx",
+    "alarm_dbfree"
+  ],
+  "cause": "The path from an alarm to the operator on duty is broken: the subscription, the mailbox or the on-call tool.",
+  "impact": "Nothing for members now; the next failure is noticed late.",
+  "basis": "An alert that does not arrive cannot be found by an alert.",
+  "requirements": [
+    "REQ-COM-001"
+  ],
+  "by": "ops",
+  "escalate": "lead",
+  "noticed": [
+    {
+      "how": "The monthly alert test fails"
+    },
+    {
+      "how": "A failure was reported by a person before any alert came"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "Operators' mailbox: is there a mail of the alarm for the time in question?",
+      "pass": "No mail, or a mail but no call from the on-call tool"
+    }
+  ],
+  "risk": "None. Until it is repaired the alarms are looked at by hand (step 3).",
+  "tools": "AWS CLI",
+  "steps": [
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws sns list-subscriptions-by-topic --topic-arn $(terraform -chdir=infra/monitoring output -raw topic_arn) --query 'Subscriptions[].SubscriptionArn'`",
+      "look": "The value listed",
+      "pass": "An ARN, not `PendingConfirmation`",
+      "else": "Open the confirmation mail in the mailbox, or run build step B-120 of the environment design again."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws cloudwatch set-alarm-state --alarm-name shop-prod-api-5xx --state-value ALARM --state-reason test`",
+      "look": "The phone of the operator on duty",
+      "pass": "Called within 5 minutes",
+      "else": "The mail arrives but nobody is called: the rule of the on-call tool; its administrator repairs it."
+    },
+    {
+      "where": "Team chat, incident channel",
+      "do": "Until step 2 passes: the operator on duty looks at both alarms every two hours, and says so in the channel.",
+      "look": "The channel",
+      "pass": "The arrangement and each look are written there"
+    }
+  ],
+  "after": [
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

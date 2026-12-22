@@ -1,0 +1,405 @@
+{
+ "id": "MOD-ORD-001",
+ "name": "Order cancellation",
+ "status": "confirmed",
+ "confirmed_by": "Kim",
+ "confirmed_on": "2026-12-18",
+ "history": [
+  {
+   "date": "2026-12-18",
+   "by": "Kim",
+   "change": "First version."
+  }
+ ],
+ "component": "Order service (server)",
+ "responsibility": "Changes one order with a cancel request to the cancelled state, creates the refund record for that order, and sends out the refund request. Judging whether the order can be cancelled is left to the cancel-check module, and talking to the provider is left to the refund request module.",
+ "requirements": [
+  "REQ-ORD-002"
+ ],
+ "holds": [],
+ "uses": [
+  {
+   "module": "MOD-ORD-002",
+   "for": "Has it judge whether the order can be cancelled."
+  },
+  {
+   "module": "MOD-PAY-001",
+   "for": "Asks the provider for the refund. That module also retries failed refunds."
+  }
+ ],
+ "stores": [
+  {
+   "name": "Order table (Order)",
+   "for": "Reads the order and updates it to the cancelled state."
+  },
+  {
+   "name": "Refund table (Refund)",
+   "for": "Creates the refund record and reads the refund state of an order that is already cancelled."
+  }
+ ],
+ "keeps": [
+  "The caller (API) checks that the requester is the buyer of this order. This module does not check it.",
+  "The refund amount is always the full paid amount. There are no partial refunds.",
+  "Several calls for the same order may arrive at the same time. The conditional update in step 6.1 stops them from overlapping.",
+  "A cancelled order has exactly one Refund. Both are written in one transaction."
+ ],
+ "unexpected": [
+  "If a failure such as a storage fault occurs in steps 1 to 6, that failure is passed to the caller. If it occurred inside step 6, the transaction is rolled back and nothing changes.",
+  "If it occurs in step 7, the cancellation is already settled. A log is written and the module ends normally with `refund_state` = `PENDING`.",
+  "If data that breaks the rules of section 5.1 is found, such as a cancelled order with no Refund, that failure is passed to the caller in the same way as a storage fault."
+ ],
+ "data": [
+  {
+   "name": "Order",
+   "label": "Order",
+   "what": "One order. Only the fields this module reads and writes are listed.",
+   "source": "The order table in the database design",
+   "fields": [
+    {
+     "name": "order_no",
+     "label": "Order number",
+     "type": "integer",
+     "rule": "1 or more."
+    },
+    {
+     "name": "status",
+     "label": "Order status",
+     "type": "OrderStatus",
+     "rule": "One of the values in section 5.2."
+    },
+    {
+     "name": "paid_at",
+     "label": "Payment time",
+     "type": "time",
+     "rule": "The time the payment was completed."
+    },
+    {
+     "name": "amount",
+     "label": "Paid amount",
+     "type": "integer",
+     "rule": "In won. 1 or more."
+    },
+    {
+     "name": "payment_ref",
+     "label": "Payment transaction number",
+     "type": "text",
+     "rule": "The number given by the provider. 1 to 64 characters."
+    },
+    {
+     "name": "cancelled_at",
+     "label": "Cancel time",
+     "type": "time",
+     "rule": "Always present when the order status is cancelled. None otherwise.",
+     "required": false
+    },
+    {
+     "name": "cancel_reason",
+     "label": "Cancel reason",
+     "type": "text",
+     "rule": "At most `REASON_MAX` characters. Always present when the order status is cancelled. None otherwise.",
+     "required": false
+    }
+   ]
+  },
+  {
+   "name": "Refund",
+   "label": "Refund",
+   "what": "One refund.",
+   "source": "Section 5.1 of the design of the refund request (MOD-PAY-001)",
+   "fields": []
+  }
+ ],
+ "states": [
+  {
+   "name": "Order status",
+   "what": "The values of `status` of Order. The only transition this module causes is from paid to cancelled.",
+   "start": "PAID",
+   "values": [
+    {
+     "key": "PAID",
+     "label": "Paid",
+     "what": "Payment is done and picking has not started."
+    },
+    {
+     "key": "PICKING",
+     "label": "Picking",
+     "what": "Picking has started."
+    },
+    {
+     "key": "SHIPPED",
+     "label": "Shipped",
+     "what": "The order has been shipped."
+    },
+    {
+     "key": "CANCELLED",
+     "label": "Cancelled",
+     "what": "The order has been cancelled."
+    }
+   ],
+   "moves": [
+    {
+     "from": "PAID",
+     "to": "CANCELLED",
+     "when": "The update in step 6.1 succeeded.",
+     "by": "cancel"
+    },
+    {
+     "from": "PAID",
+     "to": "PICKING",
+     "when": "Picking started. This happens outside this module."
+    },
+    {
+     "from": "PICKING",
+     "to": "SHIPPED",
+     "when": "The order was shipped. This happens outside this module."
+    }
+   ]
+  }
+ ],
+ "values": [
+  {
+   "key": "REASON_MAX",
+   "label": "Longest cancel reason",
+   "value": 200,
+   "unit": "characters",
+   "what": "Counted as the number of characters after removing leading and trailing whitespace."
+  }
+ ],
+ "operations": [
+  {
+   "key": "cancel",
+   "name": "Cancel the order",
+   "summary": "Cancels the order and sends out the refund request",
+   "purpose": "Called by the API that received the buyer's cancel request. When the order is cancelled, it also sends out the refund request.",
+   "when": {
+    "kind": "call"
+   },
+   "called_by": [
+    "API-ORD-021"
+   ],
+   "requirements": [
+    "REQ-ORD-002"
+   ],
+   "takes": [
+    {
+     "name": "order_no",
+     "label": "Order number",
+     "type": "integer",
+     "required": true,
+     "rule": "The order to cancel. The caller guarantees that it is a number of 1 or more."
+    },
+    {
+     "name": "reason",
+     "label": "Cancel reason",
+     "type": "text",
+     "required": true,
+     "rule": "The caller guarantees that the length after removing leading and trailing whitespace is from 1 to `REASON_MAX` characters."
+    },
+    {
+     "name": "now",
+     "label": "Request time",
+     "type": "time",
+     "required": true,
+     "rule": "The caller reads it once and passes it. Every step uses this value."
+    }
+   ],
+   "gives": [
+    {
+     "name": "cancelled_at",
+     "label": "Cancel time",
+     "type": "time",
+     "what": "The cancel time recorded on the order."
+    },
+    {
+     "name": "refund_state",
+     "label": "Refund progress",
+     "type": "text",
+     "what": "The value the caller uses to decide whether to show the buyer refund completed or refund in progress. `DONE`: the provider approved. `PENDING`: not approved yet (this includes not yet requested, waiting for a retry, and given up)."
+    }
+   ],
+   "names": [
+    {
+     "name": "order",
+     "label": "Order read",
+     "type": "Order",
+     "what": "The order read by `order_no`. May be absent."
+    },
+    {
+     "name": "refund",
+     "label": "Refund read",
+     "type": "Refund",
+     "what": "The refund of an order that is already cancelled."
+    },
+    {
+     "name": "allowed",
+     "label": "Cancel allowed",
+     "type": "boolean",
+     "what": "The result of the judgment."
+    },
+    {
+     "name": "why_not",
+     "label": "Reason for refusal",
+     "type": "text",
+     "what": "The reason given by the judgment. `state` or `too_late`."
+    },
+    {
+     "name": "new_refund_id",
+     "label": "New refund number",
+     "type": "integer",
+     "what": "The number of the Refund created in step 6.3."
+    }
+   ],
+   "fails": [
+    {
+     "key": "not_found",
+     "label": "Order not found",
+     "when": "There is no order with this number.",
+     "then": "Nothing changes."
+    },
+    {
+     "key": "not_allowed",
+     "label": "Cancel not allowed",
+     "when": "The cancel check refused.",
+     "then": "`why_not` is attached. Nothing changes."
+    },
+    {
+     "key": "changed_meanwhile",
+     "label": "Changed in the meantime",
+     "when": "After the order was read and before it was updated, the order status stopped being paid.",
+     "then": "The caller must look up the order again. Nothing changes."
+    }
+   ],
+   "steps": [
+    {
+     "does": "Reads the order.",
+     "flow": "Read the order",
+     "expr": "order = the Order read by order_no. none if absent"
+    },
+    {
+     "does": "Checks whether the order exists. Stops when it does not.",
+     "flow": "Is the order missing?",
+     "only_if": "order == none",
+     "ends": "not_found"
+    },
+    {
+     "does": "If the order is already cancelled, returns the stored result and ends. Writes nothing and does not request a refund.",
+     "flow": "Is the order already cancelled?",
+     "only_if": "order.status == CANCELLED",
+     "steps": [
+      {
+       "does": "Reads the refund of that order.",
+       "flow": "Read the refund",
+       "expr": "refund = the Refund read by order_no (exactly one)"
+      },
+      {
+       "does": "Returns the stored cancel time and refund progress.",
+       "flow": "Return the stored result",
+       "expr": "cancelled_at = order.cancelled_at; refund_state = (refund.state == DONE) ? DONE : PENDING",
+       "ends": "ok"
+      }
+     ]
+    },
+    {
+     "does": "Has the module judge whether the order can be cancelled.",
+     "flow": "Get the cancel check",
+     "requirements": [
+      "REQ-ORD-002"
+     ],
+     "calls": {
+      "module": "MOD-ORD-002",
+      "operation": "may_cancel",
+      "passes": [
+       {
+        "name": "status",
+        "from": "order.status"
+       },
+       {
+        "name": "paid_at",
+        "from": "order.paid_at"
+       },
+       {
+        "name": "now",
+        "from": "now"
+       }
+      ],
+      "result": "allowed = the returned allowed; why_not = the returned deny_reason"
+     }
+    },
+    {
+     "does": "Stops when the judgment is a refusal.",
+     "flow": "Is it refused?",
+     "only_if": "allowed == false",
+     "ends": "not_allowed"
+    },
+    {
+     "does": "Does the order update and the refund creation in one transaction.",
+     "flow": "Cancel the order and create the refund",
+     "as_one": "One transaction. If it stops inside, everything written inside is rolled back",
+     "steps": [
+      {
+       "does": "Updates the order to the cancelled state. The update happens only if the order status is still paid.",
+       "flow": "Update the order to cancelled",
+       "expr": "UPDATE Order SET status = CANCELLED, cancelled_at = now, cancel_reason = trim(reason) WHERE order_no = order_no AND status = PAID"
+      },
+      {
+       "does": "Checks whether a row was updated. Stops when none was.",
+       "flow": "Was no row updated?",
+       "only_if": "updated row count == 0",
+       "ends": "changed_meanwhile"
+      },
+      {
+       "does": "Creates the refund record.",
+       "flow": "Create the refund record",
+       "expr": "new_refund_id = INSERT Refund(order_no, amount = order.amount, payment_ref = order.payment_ref, state = REQUESTED, attempts = 0, created_at = now)"
+      }
+     ]
+    },
+    {
+     "does": "Commits the transaction, then requests the refund. Even if this fails, the cancellation is not rolled back.",
+     "flow": "Request the refund",
+     "calls": {
+      "module": "MOD-PAY-001",
+      "operation": "request",
+      "passes": [
+       {
+        "name": "refund_id",
+        "from": "new_refund_id"
+       },
+       {
+        "name": "now",
+        "from": "now"
+       }
+      ],
+      "result": "refund_state = (returned state == DONE) ? DONE : PENDING",
+      "on_fail": [
+       {
+        "key": "busy",
+        "then": "refund_state = PENDING. Goes to the next step"
+       },
+       {
+        "key": "not_requestable",
+        "then": "Writes a log. refund_state = PENDING. Goes to the next step"
+       }
+      ]
+     }
+    },
+    {
+     "does": "Returns the cancel time and the refund progress.",
+     "flow": "Return the result",
+     "expr": "cancelled_at = now",
+     "ends": "ok"
+    }
+   ],
+   "notes": [
+    "Because of step 3, even if a cancel request for the same order arrives again, the cancellation and the refund record are made only once. Even if it arrives after the cancel deadline, the stored result is returned.",
+    "In step 7, `not_requestable` is a case that must not happen, because the refund was just created."
+   ],
+   "limits": [
+    {
+     "text": "No other system is called inside the transaction of step 6.",
+     "requirement": "REQ-ORD-002"
+    }
+   ]
+  }
+ ]
+}

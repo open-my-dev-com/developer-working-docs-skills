@@ -1,0 +1,60 @@
+{
+  "description": "In a project that is set up for the working documents: when the person working there chose to keep a work log, appends each turn to the file of the day under .ai/work-log/, which is never committed. At session start, writes the index of the documents (docs/INDEX.md) and the page to move between them (docs/index.html), hands the index and the standing rules to the agent (in three parts, because a tool caps what one hook hands over) and removes days of the work log older than the person chose to keep. After a source file of a working document is edited, runs that document's own check and hands back what it reports. Does nothing otherwise.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/find-dev-docs/scripts/devdocs.py\" hook",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/find-dev-docs/scripts/devdocs.py\" hook --part rules-1",
+            "timeout": 20
+          },
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/find-dev-docs/scripts/devdocs.py\" hook --part rules-2",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/find-dev-docs/scripts/worklog.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/find-dev-docs/scripts/worklog.py\" hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/check_source.py\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Online shop: code definitions",
+  "lang": "en",
+  "summary": "The closed lists of values the shop uses: what state an order, a refund and a member can be in.",
+  "areas": [
+    {
+      "code": "ORD",
+      "name": "Order"
+    },
+    {
+      "code": "MEM",
+      "name": "Member"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-11",
+      "summary": "First version: order status, refund status and member status, taken out of the database and API designs.",
+      "source": {
+        "kind": "document",
+        "label": "Database design and API design of the shop"
+      },
+      "by": "Kim"
+    }
+  ],
+  "requirements_root": "requirements",
+  "decisions_root": "decisions",
+  "screens_root": "screens",
+  "api_root": "api"
+}

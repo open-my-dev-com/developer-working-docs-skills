@@ -1,0 +1,8 @@
+{
+  "id": "REQ-MEM-002",
+  "title": "Verify the email address",
+  "category": "functional",
+  "priority": "must",
+  "status": "agreed",
+  "phase": "phase1"
+}

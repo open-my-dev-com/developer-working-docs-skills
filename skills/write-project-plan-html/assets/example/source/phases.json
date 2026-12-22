@@ -1,0 +1,52 @@
+[
+  {
+    "key": "phase1",
+    "name": "Phase 1: members and orders",
+    "goal": "Members can sign up, order and cancel; staff can handle orders.",
+    "team": [
+      {
+        "role": "Backend developer",
+        "name": "Kim",
+        "people": 1
+      },
+      {
+        "role": "Frontend developer",
+        "name": "Lee",
+        "people": 1
+      }
+    ],
+    "team_basis": {
+      "by": "Kim",
+      "on": "2026-12-08"
+    },
+    "buffer": {
+      "percent": 20,
+      "reason": "Set by Kim on 2026-12-08: first project with this customer."
+    }
+  },
+  {
+    "key": "phase2",
+    "name": "Phase 2: refunds and points",
+    "goal": "Partial refunds and member points work.",
+    "team": [
+      {
+        "role": "Backend developer",
+        "name": "Kim",
+        "people": 1
+      },
+      {
+        "role": "Frontend developer",
+        "name": "Lee",
+        "people": 1
+      }
+    ],
+    "team_basis": {
+      "by": "Kim",
+      "on": "2026-12-08"
+    },
+    "buffer": {
+      "percent": 20,
+      "reason": "Set by Kim on 2026-12-08: first project with this customer."
+    }
+  }
+]

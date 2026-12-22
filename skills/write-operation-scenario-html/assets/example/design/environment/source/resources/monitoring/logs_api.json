@@ -1,0 +1,43 @@
+{
+  "key": "logs_api",
+  "type": "aws_cloudwatch_log_group",
+  "area": "monitoring",
+  "title": "Log group: API",
+  "outside": "Where the tasks write their logs.",
+  "code": "app/logs.tf: aws_cloudwatch_log_group.api",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "name": {
+      "value": "/shop/${env}/api",
+      "basis": "Naming rule."
+    },
+    "retention_in_days": {
+      "values": {
+        "dev": 7,
+        "stg": 30,
+        "prod": 365
+      },
+      "basis": "Customer's log policy: one year in production, 30 days in staging."
+    },
+    "kms_key_id": {
+      "default": true,
+      "basis": "Encrypted with the service's own key; the customer's standard asks for a customer key only for personal data, and personal data is not logged (Customer's security standard, section 6.2.)"
+    },
+    "log_group_class": {
+      "default": true,
+      "basis": "Standard class: the logs are searched and alarms may be built on them."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-api-log",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

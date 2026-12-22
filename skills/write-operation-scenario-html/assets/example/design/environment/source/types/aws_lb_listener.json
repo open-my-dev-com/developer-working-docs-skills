@@ -1,0 +1,401 @@
+{
+  "type": "aws_lb_listener",
+  "name": "aws_lb_listener",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/lb_listener.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "default_action",
+      "required": true,
+      "fields": [
+        {
+          "key": "type",
+          "required": true
+        },
+        {
+          "key": "region",
+          "required": false,
+          "default": "the Region set in the provider configuration"
+        },
+        {
+          "key": "authenticate_cognito",
+          "required": false,
+          "security": true,
+          "fields": [
+            {
+              "key": "user_pool_arn",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "user_pool_client_id",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "user_pool_domain",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "region",
+              "required": false,
+              "default": "the Region set in the provider configuration"
+            },
+            {
+              "key": "authentication_request_extra_params",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "on_unauthenticated_request",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "scope",
+              "required": false
+            },
+            {
+              "key": "session_cookie_name",
+              "required": false
+            },
+            {
+              "key": "session_timeout",
+              "required": false
+            },
+            {
+              "key": "key",
+              "required": true
+            },
+            {
+              "key": "value",
+              "required": true
+            }
+          ]
+        },
+        {
+          "key": "authenticate_oidc",
+          "required": false,
+          "security": true,
+          "fields": [
+            {
+              "key": "authorization_endpoint",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "client_id",
+              "required": true
+            },
+            {
+              "key": "client_secret",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "issuer",
+              "required": true
+            },
+            {
+              "key": "token_endpoint",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "user_info_endpoint",
+              "required": true,
+              "security": true
+            },
+            {
+              "key": "region",
+              "required": false,
+              "default": "the Region set in the provider configuration"
+            },
+            {
+              "key": "authentication_request_extra_params",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "on_unauthenticated_request",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "scope",
+              "required": false
+            },
+            {
+              "key": "session_cookie_name",
+              "required": false
+            },
+            {
+              "key": "session_timeout",
+              "required": false
+            }
+          ]
+        },
+        {
+          "key": "fixed_response",
+          "required": false,
+          "fields": [
+            {
+              "key": "content_type",
+              "required": true
+            },
+            {
+              "key": "region",
+              "required": false,
+              "default": "the Region set in the provider configuration"
+            },
+            {
+              "key": "message_body",
+              "required": false
+            },
+            {
+              "key": "status_code",
+              "required": false
+            }
+          ]
+        },
+        {
+          "key": "forward",
+          "required": false,
+          "fields": [
+            {
+              "key": "target_group",
+              "required": true
+            },
+            {
+              "key": "region",
+              "required": false,
+              "default": "the Region set in the provider configuration"
+            },
+            {
+              "key": "stickiness",
+              "required": false
+            },
+            {
+              "key": "arn",
+              "required": true
+            },
+            {
+              "key": "weight",
+              "required": false
+            },
+            {
+              "key": "duration",
+              "required": true
+            },
+            {
+              "key": "enabled",
+              "required": false,
+              "default": "false"
+            }
+          ]
+        },
+        {
+          "key": "order",
+          "required": false,
+          "default": "the position in the list of actions"
+        },
+        {
+          "key": "redirect",
+          "required": false,
+          "fields": [
+            {
+              "key": "status_code",
+              "required": true
+            },
+            {
+              "key": "region",
+              "required": false,
+              "default": "the Region set in the provider configuration"
+            },
+            {
+              "key": "host",
+              "required": false,
+              "default": "#{host}"
+            },
+            {
+              "key": "path",
+              "required": false,
+              "default": "/#{path}"
+            },
+            {
+              "key": "port",
+              "required": false,
+              "default": "#{port}"
+            },
+            {
+              "key": "protocol",
+              "required": false,
+              "default": "#{protocol}"
+            },
+            {
+              "key": "query",
+              "required": false,
+              "default": "#{query}"
+            }
+          ]
+        },
+        {
+          "key": "target_group_arn",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "load_balancer_arn",
+      "required": true
+    },
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "alpn_policy",
+      "required": false
+    },
+    {
+      "key": "certificate_arn",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "mutual_authentication",
+      "required": false,
+      "fields": [
+        {
+          "key": "advertise_trust_store_ca_names",
+          "required": false
+        },
+        {
+          "key": "ignore_client_certificate_expiry",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "mode",
+          "required": true
+        },
+        {
+          "key": "trust_store_arn",
+          "required": false,
+          "condition": "Required when `mode` is `verify`, invalid otherwise"
+        }
+      ]
+    },
+    {
+      "key": "port",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "protocol",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "ssl_policy",
+      "required": false,
+      "default": "ELBSecurityPolicy-2016-08",
+      "security": true
+    },
+    {
+      "key": "tcp_idle_timeout_seconds",
+      "required": false,
+      "default": "350"
+    },
+    {
+      "key": "routing_http_response_server_enabled",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_strict_transport_security_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_access_control_allow_origin_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_access_control_allow_methods_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_access_control_allow_headers_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_access_control_allow_credentials_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_access_control_expose_headers_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_access_control_max_age_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_content_security_policy_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_x_content_type_options_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_response_x_frame_options_header_value",
+      "required": false
+    },
+    {
+      "key": "routing_http_request_x_amzn_mtls_clientcert_serial_number_header_name",
+      "required": false
+    },
+    {
+      "key": "routing_http_request_x_amzn_mtls_clientcert_issuer_header_name",
+      "required": false
+    },
+    {
+      "key": "routing_http_request_x_amzn_mtls_clientcert_subject_header_name",
+      "required": false
+    },
+    {
+      "key": "routing_http_request_x_amzn_mtls_clientcert_validity_header_name",
+      "required": false
+    },
+    {
+      "key": "routing_http_request_x_amzn_mtls_clientcert_leaf_header_name",
+      "required": false
+    },
+    {
+      "key": "routing_http_request_x_amzn_mtls_clientcert_header_name",
+      "required": false
+    },
+    {
+      "key": "routing_http_request_x_amzn_tls_version_header_name",
+      "required": false
+    },
+    {
+      "key": "routing_http_request_x_amzn_tls_cipher_suite_header_name",
+      "required": false
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

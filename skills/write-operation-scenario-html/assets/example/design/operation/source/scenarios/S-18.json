@@ -1,0 +1,25 @@
+{
+  "id": "S-18",
+  "kind": "routine",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "Review who can get into production",
+  "when": "Every quarter, and when somebody leaves the team",
+  "without_it": "People who left, or changed their job, keep their access to production.",
+  "for": [
+    "S-10"
+  ],
+  "risk": "None: it only looks and asks.",
+  "by": "lead",
+  "steps": [
+    {
+      "where": "Mail to the customer's cloud team",
+      "do": "Ask for the people with the permission sets `shop-operator` and `shop-readonly` in the production account.",
+      "look": "The list, against the access rules of the environment design",
+      "pass": "Nobody on the list who is not in the rules",
+      "else": "Ask for the removal; after a week without it, raise it with the customer's IT team."
+    }
+  ],
+  "basis": "Customer's security standard, section 2.2. Accounts are made by the customer's cloud team (environment design, scope), so our team cannot see or remove them itself."
+}

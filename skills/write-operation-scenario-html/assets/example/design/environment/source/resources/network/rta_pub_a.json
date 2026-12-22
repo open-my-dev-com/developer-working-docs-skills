@@ -1,0 +1,27 @@
+{
+  "key": "rta_pub_a",
+  "type": "aws_route_table_association",
+  "area": "network",
+  "title": "Route association: pub a",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/routes.tf: aws_route_table_association.pub[\"a\"]",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "route_table_id": {
+      "ref": "rt_public",
+      "attr": "id",
+      "basis": "Public subnets use the public table, all others the private one."
+    },
+    "subnet_id": {
+      "ref": "sn_pub_a",
+      "attr": "id",
+      "basis": "One association per subnet."
+    },
+    "gateway_id": {
+      "na": "Associates a subnet, not a gateway."
+    }
+  }
+}

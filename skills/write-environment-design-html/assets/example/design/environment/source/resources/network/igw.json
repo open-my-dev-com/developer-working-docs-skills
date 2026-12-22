@@ -1,0 +1,24 @@
+{
+  "key": "igw",
+  "type": "aws_internet_gateway",
+  "area": "network",
+  "title": "Internet gateway",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/main.tf: aws_internet_gateway.main",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "vpc_id": {
+      "ref": "vpc",
+      "attr": "id",
+      "basis": "Belongs to the VPC of its environment."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-igw"
+      }
+    }
+  }
+}

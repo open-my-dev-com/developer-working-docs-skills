@@ -1,0 +1,304 @@
+{
+  "steps": [
+    {
+      "id": "B-010",
+      "title": "Take over the account",
+      "does": "Receive the account of the environment from the customer's cloud team and sign in.",
+      "by": "Operator",
+      "steps": [
+        {
+          "where": "Hand-over mail from the customer's cloud team (it gives the account id, the single sign-on start address and its region)",
+          "do": "Write `infra/env/$ENV/common.tfvars` with two lines: `env = \"dev\"` (or `stg`, `prod`) and `account_id = \"...\"` with the 12 digits in quotes, so that a leading zero is kept.",
+          "expect": "The file is committed; the id is not a secret."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": [
+            "`export ENV=dev` (or `stg`, `prod`)",
+            "`aws configure sso --profile shop-$ENV`: start address and region of the mail, the account, permission set `shop-operator`, default region `ap-northeast-1`",
+            "`export AWS_PROFILE=shop-$ENV AWS_REGION=ap-northeast-1`",
+            "`aws sso login`",
+            "`export ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)`"
+          ],
+          "expect": "`echo $ACCOUNT_ID` prints the id of the mail."
+        }
+      ],
+      "check": "The operator is signed in to the account of the environment. `ENV`, `AWS_PROFILE`, `AWS_REGION` and `ACCOUNT_ID` are set like this at the start of every later step."
+    },
+    {
+      "id": "B-020",
+      "title": "Bucket for the state of the code",
+      "does": "Make the bucket the tool keeps its state in. It cannot be made by the code that needs it.",
+      "needs": [
+        "B-010"
+      ],
+      "by": "Operator",
+      "steps": [
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "`aws s3api create-bucket --bucket shop-$ENV-tfstate-$ACCOUNT_ID --region ap-northeast-1 --create-bucket-configuration LocationConstraint=ap-northeast-1`",
+          "expect": "The command prints the location of the bucket."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "`aws s3api put-bucket-versioning --bucket shop-$ENV-tfstate-$ACCOUNT_ID --versioning-configuration Status=Enabled`",
+          "expect": "`aws s3api get-bucket-versioning --bucket shop-$ENV-tfstate-$ACCOUNT_ID` shows `Enabled`: an overwritten state can be taken back."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "`aws s3api put-public-access-block --bucket shop-$ENV-tfstate-$ACCOUNT_ID --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true`",
+          "expect": "`aws s3api get-public-access-block --bucket shop-$ENV-tfstate-$ACCOUNT_ID` shows all four as true."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "Write `infra/env/$ENV/backend.hcl` with four lines: `bucket = \"...\"` with the output of `echo shop-$ENV-tfstate-$ACCOUNT_ID`, `region = \"ap-northeast-1\"`, `encrypt = true`, `use_lockfile = true`.",
+          "expect": "The file is committed."
+        }
+      ],
+      "check": "The bucket exists in the account of the environment, versioned and not public.",
+      "basis": "The state holds every value of the environment: the bucket is protected like the secrets (Customer's security standard, section 4.1.)"
+    },
+    {
+      "id": "B-030",
+      "title": "Network",
+      "does": "VPC, subnets, routing, security groups and their rules.",
+      "needs": [
+        "B-020"
+      ],
+      "by": "Operator",
+      "root": "network",
+      "code": "terraform -chdir=infra/network init -reconfigure -backend-config=../env/$ENV/backend.hcl && terraform -chdir=infra/network apply -var-file=../env/$ENV/common.tfvars -var-file=../env/$ENV/network.tfvars",
+      "check": "`aws ec2 describe-security-groups --filters Name=group-name,Values=shop-$ENV-db-sg --query 'SecurityGroups[0].IpPermissionsEgress'` prints an empty list; running the plan again with the same files shows no change."
+    },
+    {
+      "id": "B-040",
+      "title": "Bucket of product images",
+      "does": "The bucket, its public access block and its encryption.",
+      "needs": [
+        "B-020"
+      ],
+      "by": "Operator",
+      "root": "data",
+      "code": "terraform -chdir=infra/data init -reconfigure -backend-config=../env/$ENV/backend.hcl && terraform -chdir=infra/data apply -var-file=../env/$ENV/common.tfvars -var-file=../env/$ENV/data.tfvars",
+      "check": "`aws s3api get-public-access-block --bucket shop-$ENV-files-$ACCOUNT_ID` shows all four as true."
+    },
+    {
+      "id": "B-050",
+      "title": "Image repository",
+      "does": "The repository the images are pushed to.",
+      "needs": [
+        "B-020"
+      ],
+      "by": "Operator",
+      "root": "delivery",
+      "code": "terraform -chdir=infra/delivery init -reconfigure -backend-config=../env/$ENV/backend.hcl && terraform -chdir=infra/delivery apply -var-file=../env/$ENV/common.tfvars -var-file=../env/$ENV/delivery.tfvars",
+      "check": "`aws ecr describe-repositories --repository-names shop/api` shows `imageTagMutability` `IMMUTABLE` and `scanOnPush` true."
+    },
+    {
+      "id": "B-060",
+      "title": "Places of the secrets",
+      "does": "The two secrets, without values.",
+      "needs": [
+        "B-020"
+      ],
+      "by": "Operator",
+      "root": "secrets",
+      "code": "terraform -chdir=infra/secrets init -reconfigure -backend-config=../env/$ENV/backend.hcl && terraform -chdir=infra/secrets apply -var-file=../env/$ENV/common.tfvars -var-file=../env/$ENV/secrets.tfvars",
+      "check": "`aws secretsmanager list-secrets --query 'SecretList[].Name'` lists `shop/$ENV/db` and `shop/$ENV/payment`."
+    },
+    {
+      "id": "B-070",
+      "title": "Database",
+      "does": "Log groups, subnet group, database.",
+      "needs": [
+        "B-030"
+      ],
+      "by": "Operator",
+      "root": "db",
+      "code": "terraform -chdir=infra/db init -reconfigure -backend-config=../env/$ENV/backend.hcl && terraform -chdir=infra/db apply -var-file=../env/$ENV/common.tfvars -var-file=../env/$ENV/db.tfvars",
+      "check": "`aws rds describe-db-instances --db-instance-identifier shop-$ENV-db --query 'DBInstances[0].[StorageEncrypted,PubliclyAccessible]'` prints true and false; a backup exists the next morning.",
+      "decisions": [
+        "DEC-061",
+        "DEC-066",
+        "DEC-067"
+      ]
+    },
+    {
+      "id": "B-080",
+      "title": "Database user of the application",
+      "does": "Create the application user in the database and put its password into its secret.",
+      "needs": [
+        "B-060",
+        "B-070"
+      ],
+      "by": "Operator",
+      "decisions": [
+        "DEC-068"
+      ],
+      "steps": [
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "Generate the password into a shell variable, without printing it: `PW=$(aws secretsmanager get-random-password --password-length 32 --exclude-punctuation --query RandomPassword --output text)`.",
+          "expect": "`echo ${#PW}` prints 32."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "Put it into {secret_db}: `aws secretsmanager put-secret-value --secret-id shop/$ENV/db --secret-string \"$PW\"`.",
+          "expect": "The command prints a version id."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": [
+            "Read the administrator password of {db} for this session only:",
+            "`ADMIN=$(aws secretsmanager get-secret-value --secret-id $(terraform -chdir=infra/db output -raw db_master_user_secret_arn) --query SecretString --output text)`",
+            "The value is JSON with `username` and `password`. The output is the attribute `master_user_secret[0].secret_arn`."
+          ],
+          "expect": "`ADMIN` is set; nothing was printed."
+        },
+        {
+          "where": "`psql` session to {db}. From where it is opened is open (DEC-068).",
+          "do": [
+            "Connect: address `terraform -chdir=infra/db output -raw db_address`, port 5432, database `shop`, user `shop_admin`",
+            "Start `psql` with `PGPASSWORD=$(echo \"$ADMIN\" | jq -r .password)` in front and `-v pw=\"$PW\"` behind",
+            "`CREATE ROLE shop_app LOGIN PASSWORD :'pw';`",
+            "`GRANT shop_app TO shop_admin;`",
+            "`CREATE SCHEMA shop AUTHORIZATION shop_app;`",
+            "`REVOKE CREATE ON SCHEMA public FROM PUBLIC;`",
+            "`ALTER ROLE shop_app SET search_path = shop;`"
+          ],
+          "expect": "`\\du` lists `shop_app` without superuser rights; `\\dn` lists the schema `shop` owned by `shop_app`."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "`unset PW ADMIN`",
+          "expect": "Neither variable is left in the shell."
+        }
+      ],
+      "check": "Signed in as `shop_app` with the password of the secret, `CREATE TABLE public.t (i int);` is refused and `CREATE TABLE t (i int); DROP TABLE t;` works."
+    },
+    {
+      "id": "B-090",
+      "title": "Merchant key of the payment provider",
+      "does": "Register our address with the provider and store the merchant key.",
+      "needs": [
+        "B-030",
+        "B-060"
+      ],
+      "by": "Operator, together with the customer's IT team, who holds the login of the merchant console",
+      "steps": [
+        {
+          "where": "Provider's merchant console > Settings > Allowed addresses",
+          "do": "Register the public address of {eip_nat}, read with `terraform -chdir=infra/network output -raw eip_nat_public_ip`: our calls leave from it.",
+          "expect": "The console lists the address."
+        },
+        {
+          "where": "Provider's merchant console > Keys, and the shell",
+          "do": "Issue the key of the environment (sandbox for development and staging). In the shell run `read -s KEY`, paste the key, then `aws secretsmanager put-secret-value --secret-id shop/$ENV/payment --secret-string \"$KEY\"; unset KEY`. This is the value of {secret_payment}; it is copied nowhere else.",
+          "expect": "The command prints a version id."
+        }
+      ],
+      "check": "`aws secretsmanager describe-secret --secret-id shop/$ENV/payment --query VersionIdsToStages` shows one current version; the console lists our address."
+    },
+    {
+      "id": "B-100",
+      "title": "First image",
+      "does": "Build the image of the release and push it to the repository of the environment.",
+      "needs": [
+        "B-050"
+      ],
+      "by": "Operator",
+      "decisions": [
+        "DEC-069"
+      ],
+      "steps": [
+        {
+          "where": "Shell, in a checkout of the application repository (the repository of the `api` component of the architecture) at the tagged commit",
+          "do": "`export TAG=$(git describe --tags --exact-match)`; `docker build --platform linux/amd64 -t shop/api:$TAG .`",
+          "expect": "The image is built."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "`REPO=$(terraform -chdir=infra/delivery output -raw ecr_api_repository_url)`; `aws ecr get-login-password | docker login --username AWS --password-stdin ${REPO%%/*}`; `docker tag shop/api:$TAG $REPO:$TAG`; `docker push $REPO:$TAG`. This is the repository {ecr_api}.",
+          "expect": "`aws ecr describe-images --repository-name shop/api --image-ids imageTag=$TAG` shows the image."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": [
+            "`aws ecr wait image-scan-complete --repository-name shop/api --image-id imageTag=$TAG`",
+            "`aws ecr describe-image-scan-findings --repository-name shop/api --image-id imageTag=$TAG --query imageScanFindings.findingSeverityCounts`",
+            "With a `CRITICAL` count the build stops here and the finding goes to the development team."
+          ],
+          "expect": "No `CRITICAL` count."
+        },
+        {
+          "where": "Shell on the operator's workstation, in the infrastructure repository",
+          "do": "Write the line `image_tag = \"...\"` with the tag into `infra/env/$ENV/app.tfvars` and commit it.",
+          "expect": "The file is committed."
+        }
+      ],
+      "check": "The tag is in the repository without a critical finding, and is the `image_tag` of the environment."
+    },
+    {
+      "id": "B-110",
+      "title": "Application",
+      "does": "Log group, roles, load balancer, cluster, task definition, service.",
+      "needs": [
+        "B-030",
+        "B-040",
+        "B-070",
+        "B-080",
+        "B-090",
+        "B-100"
+      ],
+      "by": "Operator",
+      "root": "app",
+      "code": "terraform -chdir=infra/app init -reconfigure -backend-config=../env/$ENV/backend.hcl && terraform -chdir=infra/app apply -var-file=../env/$ENV/common.tfvars -var-file=../env/$ENV/app.tfvars",
+      "check": "The run ends with the service steady. `aws elbv2 describe-target-health --target-group-arn $(terraform -chdir=infra/app output -raw tg_api_arn) --query 'TargetHealthDescriptions[].TargetHealth.State'` shows `healthy` for every task.",
+      "decisions": [
+        "DEC-063",
+        "DEC-064",
+        "DEC-065"
+      ]
+    },
+    {
+      "id": "B-115",
+      "title": "Host name",
+      "does": "Give the customer's IT team the name of the load balancer, so that they point the host name of the environment at it.",
+      "needs": [
+        "B-110"
+      ],
+      "by": "Operator",
+      "steps": [
+        {
+          "where": "Mail to the customer's IT team",
+          "do": "Send the DNS name of {alb}, read with `terraform -chdir=infra/app output -raw alb_dns_name`, and ask for a CNAME record from the host name the certificate of the environment was issued for.",
+          "expect": "The IT team answers that the record is made."
+        },
+        {
+          "where": "A machine in the network the environment admits (the customer's office for development and staging)",
+          "do": "`curl -sS -f -o /dev/null https://` followed by the host name and `/health`.",
+          "expect": "Ends without an error (`echo $?` prints 0): the answer was 200 and the certificate was accepted."
+        }
+      ],
+      "check": "`/health` answers 200 under the host name of the environment.",
+      "basis": "Scope: the domain and its records belong to the customer's IT team."
+    },
+    {
+      "id": "B-120",
+      "title": "Alerts",
+      "does": "Topic, subscription of the operators, alarms.",
+      "needs": [
+        "B-070",
+        "B-110"
+      ],
+      "by": "Operator",
+      "root": "monitoring",
+      "code": "terraform -chdir=infra/monitoring init -reconfigure -backend-config=../env/$ENV/backend.hcl && terraform -chdir=infra/monitoring apply -var-file=../env/$ENV/common.tfvars -var-file=../env/$ENV/monitoring.tfvars",
+      "check": "After the subscription is confirmed (the operators' mailbox receives a confirmation mail from AWS; its link is opened once), `aws cloudwatch set-alarm-state --alarm-name shop-$ENV-api-5xx --state-value ALARM --state-reason test` puts a mail into the mailbox.",
+      "environments": [
+        "stg",
+        "prod"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "DEC-003",
+  "kind": "proposal",
+  "status": "approved",
+  "title": "Database availability and backup",
+  "summary": "The database has a standby copy that takes over within minutes if the main one fails, and a daily backup kept for a week. This roughly doubles the database cost.",
+  "context": "REQ-COM-007 asks that orders can be taken again within 1 hour of a failure and that no more than 1 hour of orders is lost.",
+  "options": [
+    {
+      "name": "Single instance, daily backup",
+      "pros": [
+        "Half the cost."
+      ],
+      "cons": [
+        "Restoring takes longer than the hour the requirement allows."
+      ],
+      "cost": "About 75 USD a month",
+      "operations": "A person restores by hand"
+    },
+    {
+      "name": "Standby in a second zone, daily backup",
+      "pros": [
+        "Takes over by itself within minutes."
+      ],
+      "cons": [
+        "Twice the instance cost."
+      ],
+      "cost": "About 150 USD a month",
+      "operations": "None at failure"
+    }
+  ],
+  "recommended": "Standby in a second zone, daily backup",
+  "reason": "The only option that meets the one-hour requirement without a person on call.",
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "components",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "outcome": {
+    "decided": "The only option that meets the one-hour requirement without a person on call.",
+    "option": "Standby in a second zone, daily backup",
+    "by": "Park (customer, project owner)",
+    "on": "2026-12-02",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "reflected_in": [
+    "REQ-COM-009"
+  ]
+}

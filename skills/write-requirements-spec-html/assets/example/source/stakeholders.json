@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Customer: purchasing team",
+    "answers": "What the shop must offer its customers and staff, and how important each thing is. They speak for the end users."
+  },
+  {
+    "name": "Customer: legal team",
+    "answers": "Legal obligations: personal data, retention periods, terms of use."
+  },
+  {
+    "name": "Customer: warehouse team",
+    "answers": "How orders are picked, packed and shipped, and the deadlines that follow from it."
+  },
+  {
+    "name": "System owner",
+    "answers": "What the current system and infrastructure can and cannot do, and technical limits."
+  }
+]

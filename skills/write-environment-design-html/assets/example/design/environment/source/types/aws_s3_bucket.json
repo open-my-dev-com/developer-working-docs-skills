@@ -1,0 +1,170 @@
+{
+  "type": "aws_s3_bucket",
+  "name": "aws_s3_bucket",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/s3_bucket.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "bucket",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "bucket_prefix",
+      "required": false
+    },
+    {
+      "key": "force_destroy",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "object_lock_enabled",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "acceleration_status",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "acl",
+      "required": false,
+      "default": "private",
+      "deprecated": true
+    },
+    {
+      "key": "grant",
+      "required": false,
+      "deprecated": true,
+      "fields": [
+        {
+          "key": "id",
+          "required": false
+        },
+        {
+          "key": "type",
+          "required": true
+        },
+        {
+          "key": "permissions",
+          "required": true
+        },
+        {
+          "key": "uri",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "cors_rule",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "lifecycle_rule",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "logging",
+      "required": false,
+      "deprecated": true,
+      "fields": [
+        {
+          "key": "target_bucket",
+          "required": true
+        },
+        {
+          "key": "target_prefix",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "object_lock_configuration",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "policy",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "replication_configuration",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "request_payer",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "server_side_encryption_configuration",
+      "required": false,
+      "deprecated": true
+    },
+    {
+      "key": "versioning",
+      "required": false,
+      "deprecated": true,
+      "fields": [
+        {
+          "key": "enabled",
+          "required": false
+        },
+        {
+          "key": "mfa_delete",
+          "required": false,
+          "default": "false",
+          "security": true
+        }
+      ]
+    },
+    {
+      "key": "website",
+      "required": false,
+      "deprecated": true,
+      "fields": [
+        {
+          "key": "index_document",
+          "required": false,
+          "condition": "Required, unless using `redirect_all_requests_to`"
+        },
+        {
+          "key": "error_document",
+          "required": false
+        },
+        {
+          "key": "redirect_all_requests_to",
+          "required": false,
+          "default": "the protocol that is used in the original request"
+        },
+        {
+          "key": "routing_rules",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

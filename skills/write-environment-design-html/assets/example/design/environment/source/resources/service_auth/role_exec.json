@@ -1,0 +1,51 @@
+{
+  "key": "role_exec",
+  "type": "aws_iam_role",
+  "area": "service_auth",
+  "title": "Role: task start",
+  "outside": "Roles are not nodes of the diagram.",
+  "code": "app/iam.tf: aws_iam_role.exec",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "name": {
+      "value": "shop-${env}-api-exec-role",
+      "basis": "Naming rule."
+    },
+    "description": {
+      "value": "Starts the shop API task: pulls the image, reads its secrets, writes its logs",
+      "basis": "Customer's security standard, section 2.4. One role per purpose."
+    },
+    "assume_role_policy": {
+      "value": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Principal": {
+              "Service": "ecs-tasks.amazonaws.com"
+            },
+            "Action": "sts:AssumeRole"
+          }
+        ]
+      },
+      "basis": "Only ECS tasks may use the role."
+    },
+    "max_session_duration": {
+      "default": true,
+      "basis": "One hour, the shortest the platform allows."
+    },
+    "permissions_boundary": {
+      "decisions": [
+        "DEC-065"
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-api-exec-role"
+      }
+    }
+  }
+}

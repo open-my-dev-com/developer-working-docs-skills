@@ -1,0 +1,16 @@
+{
+  "id": "DEC-073",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Where evidence is kept",
+  "question": "Where are log exports kept during a security incident so that the team itself cannot change or delete them?",
+  "waiting_on": [
+    "Customer: security team"
+  ],
+  "raised": {
+    "on": "2026-12-10",
+    "by": "Kim",
+    "doc": "operation",
+    "where": "security evidence"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "type": "aws_ecs_cluster",
+  "name": "aws_ecs_cluster",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/ecs_cluster.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "name",
+      "required": true
+    },
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "configuration",
+      "required": false,
+      "fields": [
+        {
+          "key": "execute_command_configuration",
+          "required": false,
+          "security": true,
+          "fields": [
+            {
+              "key": "kms_key_id",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "log_configuration",
+              "required": false,
+              "security": true,
+              "fields": [
+                {
+                  "key": "cloud_watch_encryption_enabled",
+                  "required": false,
+                  "security": true
+                },
+                {
+                  "key": "cloud_watch_log_group_name",
+                  "required": false,
+                  "security": true
+                },
+                {
+                  "key": "s3_bucket_name",
+                  "required": false
+                },
+                {
+                  "key": "s3_bucket_encryption_enabled",
+                  "required": false,
+                  "security": true
+                },
+                {
+                  "key": "s3_key_prefix",
+                  "required": false
+                }
+              ]
+            },
+            {
+              "key": "logging",
+              "required": false,
+              "security": true
+            }
+          ]
+        },
+        {
+          "key": "managed_storage_configuration",
+          "required": false,
+          "fields": [
+            {
+              "key": "fargate_ephemeral_storage_kms_key_id",
+              "required": false,
+              "security": true
+            },
+            {
+              "key": "kms_key_id",
+              "required": false,
+              "security": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "service_connect_defaults",
+      "required": false,
+      "fields": [
+        {
+          "key": "namespace",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "setting",
+      "required": false,
+      "fields": [
+        {
+          "key": "name",
+          "required": true
+        },
+        {
+          "key": "value",
+          "required": true
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

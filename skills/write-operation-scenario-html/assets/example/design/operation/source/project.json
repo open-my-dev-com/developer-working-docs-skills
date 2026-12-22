@@ -1,0 +1,17 @@
+{
+  "title": "Online shop: operation scenarios",
+  "lang": "en",
+  "status": "draft",
+  "production": "prod",
+  "summary": "The situations of running the shop that were agreed to be worth writing down: what is done when something fails, when security is at stake, and what is done regularly.",
+  "requirements_root": "requirements",
+  "decisions_root": "decisions",
+  "environment_root": "design/environment",
+  "history": [
+    {
+      "date": "2026-12-10",
+      "summary": "First version.",
+      "by": "Kim"
+    }
+  ]
+}

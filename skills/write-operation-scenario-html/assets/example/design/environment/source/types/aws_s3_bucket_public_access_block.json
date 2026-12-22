@@ -1,0 +1,53 @@
+{
+  "type": "aws_s3_bucket_public_access_block",
+  "name": "aws_s3_bucket_public_access_block",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/s3_bucket_public_access_block.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "bucket",
+      "required": true
+    },
+    {
+      "key": "block_public_acls",
+      "required": false,
+      "default": "false",
+      "security": true
+    },
+    {
+      "key": "block_public_policy",
+      "required": false,
+      "default": "false",
+      "security": true
+    },
+    {
+      "key": "ignore_public_acls",
+      "required": false,
+      "default": "false",
+      "security": true
+    },
+    {
+      "key": "restrict_public_buckets",
+      "required": false,
+      "default": "false",
+      "security": true
+    },
+    {
+      "key": "skip_destroy",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "lang": "en",
+  "code": "ST-ORD",
+  "title": "Order handling from order entry to shipment",
+  "date": "2026-12-11",
+  "author": "Example Author",
+  "updated": "",
+  "updated_by": "",
+  "history": [
+    {
+      "date": "2026-12-11",
+      "author": "Example Author",
+      "changes": [
+        "Initial version"
+      ]
+    }
+  ],
+  "summary": "Verifies that the whole system carries an order from entry to shipment as the business process describes, and that it meets the response time, recovery and access requirements.",
+  "scope": [
+    "The order process from order entry to the shipment notice, run through the screens as a user does.",
+    "Response time of the order list, recovery after the application server stops, and what each role can open.",
+    "Not included: single interfaces between components (integration test `IT-ORDR`) and judgement by the customer (acceptance test `UAT-ORD`)."
+  ],
+  "environment": [
+    "Staging environment, built from the same environment design as production.",
+    "Order data: 50,000 orders loaded with the staging data script; the load of the first production year stated in the non-functional requirements."
+  ],
+  "entry_criteria": [
+    "Every case of the integration test specifications for this area is OK.",
+    "The staging environment was built by the build steps of the environment design and its checklist is complete."
+  ],
+  "exit_criteria": [
+    "Every case is OK, or the customer agreed in a recorded decision to carry an NG case forward.",
+    "Every measured value meets its target."
+  ],
+  "scenarios": [
+    {
+      "title": "Order to shipment",
+      "description": "Checks that one order passes through every step of the order process with the state the process names at each step.",
+      "verifies": [
+        "BP-ORD-01"
+      ],
+      "preconditions": [
+        "Logged in as order clerk `clerk01`",
+        "Product `P-100` shows `In stock: 5` on the Inventory screen"
+      ],
+      "cases": [
+        {
+          "code": "ST-ORD-01",
+          "title": "An order is entered, picked and shipped",
+          "purpose": "The normal course of the process from start to end.",
+          "verifies": [
+            "REQ-ORD-001"
+          ],
+          "steps": [
+            {
+              "action": "Open the Order entry screen (Orders > New order).\nEnter:\n[Customer] `C-0001`\n[Product] `P-100`\n[Quantity] `2`\nThen click [Save].",
+              "checks": [
+                {
+                  "expected": "The Order detail screen opens and [Status] shows `Received`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                },
+                {
+                  "expected": "The Inventory screen shows `In stock: 3` for `P-100`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Log in as warehouse worker `wh01`, open the Picking list screen and click [Picked] on the row of the order.",
+              "checks": [
+                {
+                  "expected": "The row leaves the Picking list.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Open the Shipment screen and click [Ship] on the row of the order.",
+              "checks": [
+                {
+                  "expected": "The Order detail screen shows [Status] `Shipped`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                },
+                {
+                  "expected": "The mailbox of customer `C-0001` holds a shipment notice with the order number.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Response time",
+      "description": "Checks the response time the non-functional requirements state, with the data volume of the first production year.",
+      "verifies": [
+        "REQ-ORD-010"
+      ],
+      "cases": [
+        {
+          "code": "ST-ORD-02",
+          "title": "Order list with 50,000 orders",
+          "purpose": "The screen used most often stays within the agreed time at full volume.",
+          "preconditions": [
+            "50,000 orders are loaded (`SELECT COUNT(*) FROM orders` returns `50000`)",
+            "No other test is running in the environment"
+          ],
+          "steps": [
+            {
+              "action": "Run the load script from the test client:\n`k6 run --vus 20 --duration 5m order-list.js`\nNo screen shows this value; read `http_req_duration` `p(95)` in the output.",
+              "checks": [
+                {
+                  "expected": "The 95th percentile of the response time is within the target.",
+                  "target": "`p(95)` 2 seconds or less with 20 users at once",
+                  "measured": "",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                },
+                {
+                  "expected": "`http_req_failed` is `0.00%`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Recovery",
+      "description": "Checks that the recovery the operation design describes works when it is carried out as written.",
+      "verifies": [
+        "S-02"
+      ],
+      "cases": [
+        {
+          "code": "ST-ORD-03",
+          "title": "The application server stops during business hours",
+          "purpose": "The operation scenario is followed step by step and the service returns within the agreed time.",
+          "verifies": [
+            "REQ-ORD-011"
+          ],
+          "preconditions": [
+            "The person running the test has the operation scenario `S-02` open"
+          ],
+          "steps": [
+            {
+              "action": "Stop the application task of the staging environment with the command the operation scenario gives for the exercise.",
+              "checks": [
+                {
+                  "expected": "The monitoring alert named in the scenario arrives.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Carry out the steps of the operation scenario `S-02` in order, without doing anything it does not say.",
+              "checks": [
+                {
+                  "expected": "The Order list screen opens again.",
+                  "target": "Service back within 30 minutes of the stop",
+                  "measured": "",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                },
+                {
+                  "expected": "The order saved just before the stop is in the Order list with [Status] `Received`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                },
+                {
+                  "expected": "Every step of the scenario could be done as written. Write a step that could not as NG with what was missing.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Access by role",
+      "description": "Checks that each role opens only what the requirements give it.",
+      "verifies": [
+        "REQ-ORD-012"
+      ],
+      "cases": [
+        {
+          "code": "ST-ORD-04",
+          "title": "A warehouse worker cannot enter an order",
+          "purpose": "A role without the right is refused on the screen and when the address is opened directly.",
+          "preconditions": [
+            "Logged in as warehouse worker `wh01`"
+          ],
+          "steps": [
+            {
+              "action": "Look at the menu.",
+              "checks": [
+                {
+                  "expected": "The menu has no [New order] entry.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Enter the address of the Order entry screen `/orders/new` in the browser.",
+              "checks": [
+                {
+                  "expected": "The screen shows `You do not have permission to open this page.` and no entry form.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

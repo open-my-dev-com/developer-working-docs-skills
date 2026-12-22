@@ -1,0 +1,35 @@
+{
+  "key": "bucket_pab",
+  "type": "aws_s3_bucket_public_access_block",
+  "area": "data",
+  "title": "Bucket: public access block",
+  "node": "files",
+  "code": "data/s3.tf: aws_s3_bucket_public_access_block.files",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "bucket": {
+      "ref": "bucket",
+      "attr": "id",
+      "basis": "Its bucket."
+    },
+    "block_public_acls": {
+      "value": true,
+      "basis": "Customer's security standard, section 3.1. Images are served through the application, never from the bucket directly."
+    },
+    "block_public_policy": {
+      "value": true,
+      "basis": "Customer's security standard, section 3.1. Images are served through the application, never from the bucket directly."
+    },
+    "ignore_public_acls": {
+      "value": true,
+      "basis": "Customer's security standard, section 3.1. Images are served through the application, never from the bucket directly."
+    },
+    "restrict_public_buckets": {
+      "value": true,
+      "basis": "Customer's security standard, section 3.1. Images are served through the application, never from the bucket directly."
+    }
+  }
+}

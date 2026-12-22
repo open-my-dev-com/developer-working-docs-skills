@@ -1,0 +1,40 @@
+{
+  "key": "rt_private",
+  "type": "aws_route_table",
+  "area": "network",
+  "title": "Route table: private",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/routes.tf: aws_route_table.private",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "vpc_id": {
+      "ref": "vpc",
+      "attr": "id",
+      "basis": "Belongs to the VPC of its environment."
+    },
+    "route": {
+      "rows": [
+        {
+          "cidr_block": "0.0.0.0/0",
+          "nat_gateway_id": {
+            "ref": "nat",
+            "attr": "id"
+          },
+          "basis": "Private subnets go out through the NAT gateway only; nothing comes in."
+        }
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-private-rt",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

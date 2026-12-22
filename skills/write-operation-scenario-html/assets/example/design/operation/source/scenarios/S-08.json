@@ -1,0 +1,90 @@
+{
+  "id": "S-08",
+  "kind": "failure",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "A change to the infrastructure broke production",
+  "severity": "1",
+  "resources": [
+    "vpc",
+    "igw",
+    "rt_public",
+    "rt_private",
+    "sn_pub_a",
+    "sn_pub_c",
+    "sn_app_a",
+    "sn_app_c",
+    "sn_db_a",
+    "sn_db_c",
+    "rta_pub_a",
+    "rta_pub_c",
+    "rta_app_a",
+    "rta_app_c",
+    "rta_db_a",
+    "rta_db_c",
+    "sg_alb",
+    "sg_app",
+    "sg_db",
+    "sgr_alb_in_https",
+    "sgr_alb_out_app",
+    "sgr_app_in_alb",
+    "sgr_app_out_db",
+    "sgr_db_in_app"
+  ],
+  "cause": "A run of the infrastructure code changed the network, a rule or a setting so that parts cannot reach each other.",
+  "impact": "Depends on the change: from one function to the whole shop.",
+  "basis": "These parts do not fail by themselves; they change only through the code. Agreed with Lee on 2026-12-09.",
+  "requirements": [
+    "REQ-COM-009"
+  ],
+  "by": "ops",
+  "escalate": "lead",
+  "noticed": [
+    {
+      "alarm": "alarm_5xx"
+    },
+    {
+      "how": "A member or the customer reports that the shop does not work"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "`git log -1 --since='2 hours ago' --format='%h %cI %s' -- infra/network infra/db infra/app infra/secrets`",
+      "pass": "A commit is listed, and its time is before the alarm fired"
+    },
+    {
+      "look": "The operator who ran the code",
+      "pass": "Confirms that the build step was run for production"
+    }
+  ],
+  "risk": "Reverting runs the code again. Read the plan before applying: it must show only the reverted change. Do not revert a change to the database root this way; it can replace the database.",
+  "tools": "Terraform, git",
+  "steps": [
+    {
+      "where": "Infrastructure repository",
+      "do": "`git revert` of that commit, reviewed by a second person.",
+      "look": "The merge",
+      "pass": "Merged, with a reviewer who is not the author"
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "The first half of the build step of that code root (environment design), then `terraform plan` with the same files.",
+      "look": "The resources the plan lists",
+      "pass": "Only those of the reverted commit; nothing is destroyed that the commit did not create",
+      "else": "Stop and call the lead: the plan does more than the revert."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "Run the build step.",
+      "look": "`aws cloudwatch describe-alarms --alarm-names shop-prod-api-5xx --query 'MetricAlarms[0].StateValue' --output text`, 10 minutes later",
+      "pass": "`OK`",
+      "else": "The change was not the cause: go back to the list."
+    }
+  ],
+  "after": [
+    "The change is made again only after it ran in staging.",
+    "The contact tells the customer's IT team that it is over, with start, end and cause.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

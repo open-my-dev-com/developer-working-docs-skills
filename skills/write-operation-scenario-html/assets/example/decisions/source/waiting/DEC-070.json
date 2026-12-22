@@ -1,0 +1,16 @@
+{
+  "id": "DEC-070",
+  "kind": "question",
+  "status": "waiting",
+  "title": "How fast the database must be back",
+  "question": "After a loss of the production database: how long may the shop be down, and how many minutes of orders may be lost? The requirements give the backup, not these two.",
+  "waiting_on": [
+    "Customer: IT team"
+  ],
+  "raised": {
+    "on": "2026-12-10",
+    "by": "Kim",
+    "doc": "operation",
+    "where": "R-03"
+  }
+}

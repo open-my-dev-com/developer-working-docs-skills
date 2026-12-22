@@ -1,0 +1,70 @@
+[
+  {
+    "key": "slack",
+    "name": "Slack",
+    "purpose": "Day to day talk in the team and with the customer's project members. Nothing is decided here: a decision goes to the decision register.",
+    "url": "https://example-org.slack.com",
+    "places": [
+      {
+        "name": "#shop-dev",
+        "holds": "Talk among the developers",
+        "id": "C0000000001"
+      },
+      {
+        "name": "#shop-customer",
+        "holds": "Questions to the customer and their answers",
+        "id": "C0000000002"
+      }
+    ],
+    "reach": {
+      "by": "mcp",
+      "name": "Slack connector",
+      "checked_on": "2026-12-12"
+    },
+    "agent": {
+      "read": "yes",
+      "write": "ask",
+      "note": "Never posts in #shop-customer."
+    },
+    "cite": "The link of the message (Copy link), with the date and who wrote it.",
+    "secrets_kept": "The connector signs in as the person using it; no token is kept in the project."
+  },
+  {
+    "key": "github",
+    "name": "GitHub",
+    "purpose": "The code, the issues and the pull requests.",
+    "url": "https://github.com/example-org/online-shop",
+    "places": [
+      {
+        "name": "Issues",
+        "holds": "Bugs and changes",
+        "url": "https://github.com/example-org/online-shop/issues"
+      }
+    ],
+    "reach": {
+      "by": "cli",
+      "name": "gh",
+      "checked_on": "2026-12-12"
+    },
+    "agent": {
+      "read": "yes",
+      "write": "ask"
+    },
+    "cite": "The issue or pull request number with its link."
+  },
+  {
+    "key": "wiki",
+    "name": "Customer wiki",
+    "purpose": "The customer's own manuals and business rules.",
+    "places": [],
+    "reach": {
+      "by": "none"
+    },
+    "agent": {
+      "read": "no",
+      "write": "no",
+      "note": "The user reads it and brings what is needed."
+    },
+    "cite": "The page title and the date it was read."
+  }
+]

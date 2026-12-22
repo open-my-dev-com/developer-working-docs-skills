@@ -1,0 +1,29 @@
+{
+  "key": "bucket_sse",
+  "type": "aws_s3_bucket_server_side_encryption_configuration",
+  "area": "data",
+  "title": "Bucket: encryption",
+  "node": "files",
+  "code": "data/s3.tf: aws_s3_bucket_server_side_encryption_configuration.files",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "bucket": {
+      "ref": "bucket",
+      "attr": "id",
+      "basis": "Its bucket."
+    },
+    "rule": {
+      "rows": [
+        {
+          "apply_server_side_encryption_by_default": {
+            "sse_algorithm": "AES256"
+          },
+          "basis": "Images are not personal data; the service's own encryption (Customer's security standard, section 6.2.)"
+        }
+      ]
+    }
+  }
+}

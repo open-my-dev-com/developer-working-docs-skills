@@ -1,0 +1,303 @@
+[
+  {
+    "id": "W-1",
+    "name": "Project management",
+    "phase": "phase1",
+    "kind": "management",
+    "span": "phase",
+    "people": 0.2,
+    "reason": "Weekly meeting with the customer, progress report, keeping the documents current.",
+    "estimate": {
+      "months": 0.5
+    }
+  },
+  {
+    "id": "W-2",
+    "name": "Environments",
+    "phase": "phase1",
+    "kind": "environment",
+    "reason": "Development and staging environments and the deployment pipeline of the architecture.",
+    "estimate": {
+      "months": 0.3
+    }
+  },
+  {
+    "id": "W-3",
+    "name": "Design",
+    "phase": "phase1",
+    "kind": "design",
+    "requirements": [
+      "REQ-MEM-001",
+      "REQ-ORD-001"
+    ],
+    "children": [
+      {
+        "id": "W-3-1",
+        "name": "Database design",
+        "requirements": [
+          "REQ-MEM-001",
+          "REQ-MEM-003",
+          "REQ-ORD-001",
+          "REQ-ORD-002"
+        ],
+        "estimate": {
+          "months": 0.3,
+          "basis": "Seven entities in the conceptual design"
+        }
+      },
+      {
+        "id": "W-3-2",
+        "name": "Screen and API design",
+        "requirements": [
+          "REQ-MEM-001",
+          "REQ-ORD-001",
+          "REQ-ADM-001"
+        ],
+        "estimate": {
+          "months": 0.5,
+          "basis": "The number of screens is not known yet. Taken as about 15 with Kim.",
+          "provisional": true,
+          "revisit": "When the list of screens is agreed"
+        }
+      }
+    ]
+  },
+  {
+    "id": "W-4",
+    "name": "Members",
+    "phase": "phase1",
+    "kind": "build",
+    "requirements": [
+      "REQ-MEM-001"
+    ],
+    "children": [
+      {
+        "id": "W-4-1",
+        "name": "Sign-up and email verification",
+        "requirements": [
+          "REQ-MEM-001",
+          "REQ-MEM-002"
+        ],
+        "after": [
+          "W-3-1",
+          "W-2"
+        ],
+        "estimate": {
+          "months": 0.5
+        }
+      },
+      {
+        "id": "W-4-2",
+        "name": "Profile editing",
+        "requirements": [
+          "REQ-MEM-003"
+        ],
+        "after": [
+          "W-4-1"
+        ],
+        "estimate": {
+          "months": 0.2
+        }
+      }
+    ]
+  },
+  {
+    "id": "W-5",
+    "name": "Orders",
+    "phase": "phase1",
+    "kind": "build",
+    "requirements": [
+      "REQ-ORD-001"
+    ],
+    "children": [
+      {
+        "id": "W-5-1",
+        "name": "Ordering and payment",
+        "requirements": [
+          "REQ-ORD-001"
+        ],
+        "after": [
+          "W-3-1",
+          "W-3-2"
+        ],
+        "decisions": [
+          "DEC-021"
+        ],
+        "estimate": {
+          "min": 0.6,
+          "max": 0.9,
+          "basis": "The payment provider is not chosen. The high end is for a provider without a test environment."
+        }
+      },
+      {
+        "id": "W-5-2",
+        "name": "Order cancellation",
+        "requirements": [
+          "REQ-ORD-002"
+        ],
+        "after": [
+          "W-5-1"
+        ],
+        "estimate": {
+          "months": 0.3
+        }
+      },
+      {
+        "id": "W-5-3",
+        "name": "Order history",
+        "requirements": [
+          "REQ-ORD-003"
+        ],
+        "after": [
+          "W-5-1"
+        ],
+        "estimate": {
+          "months": 0.2
+        }
+      }
+    ]
+  },
+  {
+    "id": "W-6",
+    "name": "Order handling for staff",
+    "phase": "phase1",
+    "kind": "build",
+    "requirements": [
+      "REQ-ADM-001"
+    ],
+    "after": [
+      "W-3-2"
+    ],
+    "estimate": {
+      "months": 0.4
+    }
+  },
+  {
+    "id": "W-7",
+    "name": "Test",
+    "phase": "phase1",
+    "kind": "test",
+    "children": [
+      {
+        "id": "W-7-1",
+        "name": "Integration test",
+        "people": 2,
+        "after": [
+          "W-4-2",
+          "W-5-2",
+          "W-5-3",
+          "W-6"
+        ],
+        "reason": "All phase 1 requirements, by the integration test specification.",
+        "estimate": {
+          "months": 0.5
+        }
+      },
+      {
+        "id": "W-7-2",
+        "name": "Response time check",
+        "requirements": [
+          "REQ-COM-001"
+        ],
+        "after": [
+          "W-7-1"
+        ],
+        "estimate": {
+          "months": 0.2
+        }
+      }
+    ]
+  },
+  {
+    "id": "W-8",
+    "name": "Release",
+    "phase": "phase1",
+    "kind": "release",
+    "after": [
+      "W-7-2"
+    ],
+    "reason": "Production environment, data from the phone orders, go-live.",
+    "estimate": {
+      "months": 0.2
+    }
+  },
+  {
+    "id": "W-9",
+    "name": "Design additions",
+    "phase": "phase2",
+    "kind": "design",
+    "requirements": [
+      "REQ-ORD-004",
+      "REQ-MEM-004"
+    ],
+    "estimate": {
+      "months": 0.2
+    }
+  },
+  {
+    "id": "W-10",
+    "name": "Partial refund",
+    "phase": "phase2",
+    "kind": "build",
+    "requirements": [
+      "REQ-ORD-004"
+    ],
+    "after": [
+      "W-9"
+    ],
+    "estimate": {
+      "months": 0.5,
+      "basis": "Depends on the payment provider of phase 1. Taken as the same size as cancellation plus the provider's refund call.",
+      "provisional": true,
+      "revisit": "When W-5-1 is done"
+    }
+  },
+  {
+    "id": "W-11",
+    "name": "Member points",
+    "phase": "phase2",
+    "kind": "build",
+    "requirements": [
+      "REQ-MEM-004"
+    ],
+    "after": [
+      "W-9"
+    ],
+    "decisions": [
+      "DEC-022"
+    ],
+    "estimate": {
+      "min": 0.6,
+      "max": 1.0,
+      "basis": "The rules for earning points are not decided. The high end is for rules that differ by product group."
+    }
+  },
+  {
+    "id": "W-12",
+    "name": "Test",
+    "phase": "phase2",
+    "kind": "test",
+    "people": 2,
+    "after": [
+      "W-10",
+      "W-11"
+    ],
+    "reason": "Phase 2 requirements and the phase 1 cases again.",
+    "estimate": {
+      "months": 0.4
+    }
+  },
+  {
+    "id": "W-13",
+    "name": "Release",
+    "phase": "phase2",
+    "kind": "release",
+    "after": [
+      "W-12"
+    ],
+    "reason": "Go-live of phase 2.",
+    "estimate": {
+      "months": 0.1
+    }
+  }
+]

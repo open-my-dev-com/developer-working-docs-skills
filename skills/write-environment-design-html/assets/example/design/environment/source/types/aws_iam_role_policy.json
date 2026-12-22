@@ -1,0 +1,32 @@
+{
+  "type": "aws_iam_role_policy",
+  "name": "aws_iam_role_policy",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/iam_role_policy.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "name",
+      "required": false
+    },
+    {
+      "key": "name_prefix",
+      "required": false
+    },
+    {
+      "key": "policy",
+      "required": true
+    },
+    {
+      "key": "role",
+      "required": true
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

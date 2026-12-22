@@ -1,0 +1,279 @@
+{
+  "lang": "en",
+  "kind": "external",
+  "code": "IT-ORDR",
+  "title": "Order placement with payment gateway",
+  "date": "2026-12-07",
+  "author": "Example Author",
+  "updated": "",
+  "updated_by": "",
+  "history": [
+    {
+      "date": "2026-12-07",
+      "author": "Example Author",
+      "changes": [
+        "Initial version"
+      ]
+    }
+  ],
+  "summary": "Verifies that an order placed in the shop reserves stock, charges the payment gateway, and stays consistent when the gateway declines or does not answer.",
+  "targets": [
+    "Shop web screens",
+    "Order API",
+    "Inventory service",
+    "Payment client"
+  ],
+  "external_systems": [
+    "Payment gateway (sandbox)"
+  ],
+  "scenarios": [
+    {
+      "title": "Place an order",
+      "description": "Checks that stock and money move together: both the reservation and the charge happen, or neither does.",
+      "preconditions": [
+        "Logged in to the shop as test customer `tester01`"
+      ],
+      "cases": [
+        {
+          "code": "IT-ORDR-01",
+          "title": "Payment succeeds",
+          "purpose": "The normal path: stock is reserved and the card is charged exactly once.",
+          "preconditions": [
+            "Product `P-100` (price `1,500`) shows `In stock: 5` on the admin Inventory screen",
+            "The cart is empty"
+          ],
+          "steps": [
+            {
+              "action": "Open the Product detail screen for `P-100` (Shop > search `P-100` > click the product).\nEnter `2` in [Quantity] and click [Add to cart].",
+              "checks": [
+                {
+                  "expected": "The cart icon in the header shows `2`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Click the cart icon.",
+              "checks": []
+            },
+            {
+              "action": "Click [Checkout].",
+              "checks": [
+                {
+                  "expected": "The Checkout screen opens and the order summary lists `P-100` x 2.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "On the Checkout screen enter:\n[Card number] `4111 1111 1111 1111`\n[Expiry] `12/30`\n[Security code] `123`\nThen click [Place order].",
+              "checks": [
+                {
+                  "expected": "The Order complete screen appears.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                },
+                {
+                  "expected": "The screen shows an order number.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Open the test mailbox `https://mail.test.example/tester01`.",
+              "checks": [
+                {
+                  "expected": "An email titled `Your order is confirmed` is at the top of the inbox.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Open My page > Order history and click the order just placed.",
+              "checks": [
+                {
+                  "expected": "[Status] shows `Paid`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Log in to the admin site (`https://admin.test.example`, account `qa-admin`) and open Inventory > search `P-100`.",
+              "checks": [
+                {
+                  "expected": "[In stock] shows `3`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Open the gateway sandbox console (`https://sandbox.pay.example`) > Payments and search by the order number.",
+              "checks": [
+                {
+                  "expected": "Exactly one payment is listed, with amount `3,000`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ],
+          "verifies": [
+            "REQ-ORD-001",
+            "API-ORD-021"
+          ]
+        },
+        {
+          "code": "IT-ORDR-02",
+          "title": "Payment is declined",
+          "purpose": "A declined card leaves no reservation and no paid order behind.",
+          "preconditions": [
+            "Product `P-100` shows `In stock: 5` on the admin Inventory screen",
+            "The cart contains `P-100` x 2"
+          ],
+          "steps": [
+            {
+              "action": "Click the cart icon.",
+              "checks": []
+            },
+            {
+              "action": "Click [Checkout].",
+              "checks": []
+            },
+            {
+              "action": "On the Checkout screen enter:\n[Card number] `4000 0000 0000 0002`\n[Expiry] `12/30`\n[Security code] `123`\nThen click [Place order].",
+              "checks": [
+                {
+                  "expected": "The Checkout screen stays open and shows the message `Your card was declined.` above the form.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Open My page > Order history.",
+              "checks": [
+                {
+                  "expected": "No new order appears in the list.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Log in to the admin site (`https://admin.test.example`, account `qa-admin`) and open Inventory > search `P-100`.",
+              "checks": [
+                {
+                  "expected": "[In stock] still shows `5`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ],
+          "verifies": [
+            "REQ-ORD-001",
+            "API-ORD-021"
+          ]
+        }
+      ],
+      "verifies": [
+        "SCR-ORD-030"
+      ]
+    },
+    {
+      "title": "Gateway failure",
+      "description": "Checks that the order flow stays consistent when the payment gateway is slow or silent.",
+      "cases": [
+        {
+          "code": "IT-ORDR-03",
+          "title": "Gateway does not answer within the timeout",
+          "purpose": "A timeout is shown to the customer, and a late gateway answer does not leave a charge without an order.",
+          "preconditions": [
+            "Logged in to the shop as test customer `tester01`",
+            "Product `P-100` shows `In stock: 5` on the admin Inventory screen",
+            "The cart contains `P-100` x 1",
+            "In the gateway sandbox console > Settings, [Response delay] is set to `30 seconds`"
+          ],
+          "steps": [
+            {
+              "action": "Click the cart icon.",
+              "checks": []
+            },
+            {
+              "action": "Click [Checkout].",
+              "checks": []
+            },
+            {
+              "action": "On the Checkout screen enter:\n[Card number] `4111 1111 1111 1111`\n[Expiry] `12/30`\n[Security code] `123`\nThen click [Place order].",
+              "checks": [
+                {
+                  "expected": "Within `10 seconds` (the time limit of the payment call) the Checkout screen shows `Payment could not be completed. Please try again.`",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Log in to the admin site (`https://admin.test.example`, account `qa-admin`) and open Inventory > search `P-100`.",
+              "checks": [
+                {
+                  "expected": "[In stock] still shows `5`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "On the application server run `grep PAYMENT_TIMEOUT /var/log/shop/app.log | tail -1` (no screen shows this).",
+              "checks": [
+                {
+                  "expected": "The last line contains `PAYMENT_TIMEOUT` and the customer id `tester01`.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            },
+            {
+              "action": "Wait 30 seconds, then open the gateway sandbox console (`https://sandbox.pay.example`) > Payments and search by customer `tester01`.",
+              "checks": [
+                {
+                  "expected": "No payment in status `Captured` exists for this attempt.",
+                  "result": "",
+                  "executed_on": "",
+                  "executed_by": ""
+                }
+              ]
+            }
+          ],
+          "verifies": [
+            "REQ-ORD-001",
+            "API-ORD-021"
+          ]
+        }
+      ],
+      "verifies": [
+        "SCR-ORD-030"
+      ]
+    }
+  ]
+}

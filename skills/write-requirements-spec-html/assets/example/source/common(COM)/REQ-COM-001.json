@@ -1,0 +1,26 @@
+{
+  "id": "REQ-COM-001",
+  "title": "Response time of list screens",
+  "actor": "The system",
+  "statement": "The system must display any list screen within 3 seconds with 500 concurrent users.",
+  "category": "nonfunctional",
+  "quality": "performance",
+  "priority": "must",
+  "status": "agreed",
+  "acceptance": [
+    "Measured at the 95th percentile under the agreed load test."
+  ],
+  "related": [],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "change": "New.",
+      "source": {
+        "kind": "document",
+        "label": "Customer request document v2",
+        "ref": "docs/inbox/request-v2.pdf"
+      },
+      "by": "Kim"
+    }
+  ]
+}

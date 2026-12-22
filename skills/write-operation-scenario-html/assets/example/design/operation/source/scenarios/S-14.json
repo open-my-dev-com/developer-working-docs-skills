@@ -1,0 +1,40 @@
+{
+  "id": "S-14",
+  "kind": "routine",
+  "status": "draft",
+  "title": "Try the restore of the database",
+  "when": "Every six months, and before the first release to production",
+  "without_it": "Nobody knows whether the restore works, how long it takes, or whether it meets the objective.",
+  "for": [
+    "S-04"
+  ],
+  "risk": "A second instance exists in the production account while the test runs: it costs, and it stays if it is not deleted. Nothing of the running instance is renamed.",
+  "by": "ops",
+  "steps": [
+    {
+      "where": "Document of S-04, steps 1 to 3",
+      "do": "Restore into `shop-prod-db-restore` to a time one hour ago and compare; do not rename anything. Note the start and the end.",
+      "look": "The time from step 1 to the end of step 3",
+      "pass": "Within the `rto` of S-04",
+      "else": "Tell Lee the same day: the objective is not met."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws rds delete-db-instance --db-instance-identifier shop-prod-db-restore --skip-final-snapshot --query 'DBInstance.DBInstanceStatus' --output text`",
+      "look": "The text printed",
+      "pass": "`deleting`"
+    },
+    {
+      "where": "This design",
+      "do": "Write date, duration and result into `tested` of S-04.",
+      "look": "The document of S-04",
+      "pass": "Shows the new date"
+    }
+  ],
+  "requirements": [
+    "REQ-COM-007"
+  ],
+  "decisions": [
+    "DEC-070"
+  ]
+}

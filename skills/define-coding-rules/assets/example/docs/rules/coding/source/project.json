@@ -1,0 +1,17 @@
+{
+  "title": "Online shop: coding rules",
+  "lang": "en",
+  "status": "draft",
+  "summary": "What code of the online shop has to satisfy: the commands that must pass and the rules no tool checks.",
+  "history": [
+    {
+      "date": "2026-12-12",
+      "summary": "First version, from the configuration found in the repository and what the team confirmed.",
+      "source": {
+        "kind": "repository",
+        "label": "package.json, eslint.config.js, tsconfig.json"
+      },
+      "by": "Kim"
+    }
+  ]
+}

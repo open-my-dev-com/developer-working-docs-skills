@@ -1,0 +1,33 @@
+{
+  "type": "aws_route_table_association",
+  "name": "aws_route_table_association",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/route_table_association.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "subnet_id",
+      "required": false
+    },
+    {
+      "key": "gateway_id",
+      "required": false
+    },
+    {
+      "key": "route_table_id",
+      "required": true
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

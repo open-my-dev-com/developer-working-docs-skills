@@ -1,0 +1,21 @@
+{
+  "id": "DEC-001",
+  "kind": "proposal",
+  "status": "waiting",
+  "title": "Order cannot be recorded",
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "process",
+    "where": "BP-ORD-001 5",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-08"
+    }
+  },
+  "summary": "When recording the order fails, the member is told the order was not accepted and the cart is kept as it was.",
+  "reason": "No requirement says what the member sees or what happens to the cart in this case. Keeping the cart lets the member order again without choosing the products again."
+}

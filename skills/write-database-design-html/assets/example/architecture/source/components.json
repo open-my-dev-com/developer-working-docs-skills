@@ -1,0 +1,22 @@
+{
+  "components": [
+    {
+      "key": "db",
+      "kind": "database",
+      "name": "Shop database",
+      "technology": {
+        "product": "PostgreSQL",
+        "version": "17",
+        "support_until": "2029-11-08",
+        "checked": {
+          "ref": "https://www.postgresql.org/support/versioning/",
+          "on": "2026-12-01"
+        }
+      },
+      "responsibility": "Members, products, orders and their history.",
+      "requirements": [
+        "REQ-COM-004"
+      ]
+    }
+  ]
+}

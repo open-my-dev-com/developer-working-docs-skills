@@ -1,0 +1,14 @@
+{
+  "id": "S-20",
+  "kind": "failure",
+  "status": "candidate",
+  "title": "The certificate expires",
+  "resources": [
+    "listener"
+  ],
+  "raised": {
+    "by": "Kim",
+    "on": "2026-12-10",
+    "why": "The customer's IT team renews it. What do members see when it is forgotten, and would we notice before they do?"
+  }
+}

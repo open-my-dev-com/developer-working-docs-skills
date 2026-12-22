@@ -1,0 +1,44 @@
+{
+  "key": "cluster",
+  "type": "aws_ecs_cluster",
+  "area": "compute",
+  "title": "Container cluster",
+  "node": "app",
+  "code": "app/ecs.tf: aws_ecs_cluster.main",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "name": {
+      "value": "shop-${env}-cluster",
+      "basis": "Naming rule."
+    },
+    "setting": {
+      "rows": [
+        {
+          "name": "containerInsights",
+          "value": "enabled",
+          "basis": "Task metrics are wanted where alerts exist.",
+          "environments": [
+            "stg",
+            "prod"
+          ]
+        },
+        {
+          "name": "containerInsights",
+          "value": "disabled",
+          "basis": "No alerts in development; no cost for metrics nobody watches.",
+          "environments": [
+            "dev"
+          ]
+        }
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-cluster"
+      }
+    }
+  }
+}

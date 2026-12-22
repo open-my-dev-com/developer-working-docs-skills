@@ -1,0 +1,15 @@
+{
+  "title": "Online shop: common UI design",
+  "lang": "en",
+  "status": "draft",
+  "summary": "The colours, type, components and page frames every screen of the shop and its admin site is drawn with.",
+  "basis": [
+    {
+      "what": "Customer brand guide 2026: brand colour and typeface",
+      "ref": "docs/inbox/brand-guide-2026.pdf"
+    },
+    {
+      "what": "Everything the guide does not cover is proposed by the project team and awaits the customer's confirmation."
+    }
+  ]
+}

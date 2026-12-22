@@ -1,0 +1,446 @@
+{
+  "currency": "USD",
+  "local": {
+    "currency": "JPY",
+    "rate": 150.0,
+    "checked": {
+      "ref": "Bank of Japan, foreign exchange rates (illustrative figure)",
+      "on": "2026-12-01"
+    }
+  },
+  "notes": [
+    "The prices in this example are illustrative and must not be reused. Look every price up on the provider's price page for the region."
+  ],
+  "items": [
+    {
+      "key": "api",
+      "environment": "prod",
+      "name": "Shop API tasks",
+      "node": "api_task",
+      "unit": "task-hour (0.5 vCPU, 1 GB)",
+      "quantity": {
+        "launch": 1460,
+        "year1": 1460,
+        "peak": 2132
+      },
+      "basis": "2 tasks all month; in the sale week 4 more for 168 hours.",
+      "unit_price": 0.031,
+      "checked": {
+        "ref": "https://aws.amazon.com/fargate/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "rds",
+      "environment": "prod",
+      "name": "Shop database",
+      "node": "rds",
+      "unit": "instance-hour (db.t4g.medium, Multi-AZ)",
+      "quantity": {
+        "launch": 730,
+        "year1": 730,
+        "peak": 730
+      },
+      "basis": "One instance all month.",
+      "unit_price": 0.204,
+      "checked": {
+        "ref": "https://aws.amazon.com/rds/postgresql/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "rds_gb",
+      "environment": "prod",
+      "name": "Database storage",
+      "node": "rds",
+      "unit": "GB-month",
+      "quantity": {
+        "launch": 20,
+        "year1": 30,
+        "peak": 30
+      },
+      "basis": "5 GB and 15 GB of data, with room to grow.",
+      "unit_price": 0.276,
+      "checked": {
+        "ref": "https://aws.amazon.com/rds/postgresql/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "alb",
+      "environment": "prod",
+      "name": "Load balancer",
+      "node": "alb",
+      "unit": "hour",
+      "quantity": {
+        "launch": 730,
+        "year1": 730,
+        "peak": 730
+      },
+      "basis": "One load balancer all month.",
+      "unit_price": 0.0243,
+      "checked": {
+        "ref": "https://aws.amazon.com/elasticloadbalancing/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "cdn",
+      "environment": "prod",
+      "name": "Web delivery",
+      "node": "cdn",
+      "unit": "GB transferred",
+      "quantity": {
+        "launch": 40,
+        "year1": 100,
+        "peak": 250
+      },
+      "basis": "About 1.1 MB a visit and 10 visits an order.",
+      "unit_price": 0.114,
+      "checked": {
+        "ref": "https://aws.amazon.com/cloudfront/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "s3",
+      "environment": "prod",
+      "name": "Web files and images",
+      "node": "bucket",
+      "unit": "GB-month",
+      "quantity": {
+        "launch": 3,
+        "year1": 8,
+        "peak": 8
+      },
+      "basis": "Product images.",
+      "unit_price": 0.025,
+      "checked": {
+        "ref": "https://aws.amazon.com/s3/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "secrets",
+      "environment": "prod",
+      "name": "Secrets",
+      "node": "secrets",
+      "unit": "secret-month",
+      "quantity": {
+        "launch": 4,
+        "year1": 4,
+        "peak": 4
+      },
+      "basis": "Database password, two payment keys, carrier key.",
+      "unit_price": 0.4,
+      "checked": {
+        "ref": "https://aws.amazon.com/secrets-manager/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "logs",
+      "environment": "prod",
+      "name": "Logs",
+      "node": "logs",
+      "unit": "GB ingested",
+      "quantity": {
+        "launch": 3,
+        "year1": 8,
+        "peak": 20
+      },
+      "basis": "About 0.8 KB a request.",
+      "unit_price": 0.76,
+      "checked": {
+        "ref": "https://aws.amazon.com/cloudwatch/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "batch",
+      "environment": "prod",
+      "name": "Nightly jobs",
+      "node": "batch_task",
+      "unit": "task-hour (0.25 vCPU, 0.5 GB)",
+      "quantity": {
+        "launch": 15,
+        "year1": 15,
+        "peak": 15
+      },
+      "basis": "Half an hour a night.",
+      "unit_price": 0.0155,
+      "checked": {
+        "ref": "https://aws.amazon.com/fargate/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "pg_fee",
+      "environment": "prod",
+      "name": "Payment provider",
+      "node": "pg",
+      "unit": "month",
+      "quantity": {
+        "launch": 1,
+        "year1": 1,
+        "peak": 1
+      },
+      "basis": "Monthly fee; the per-transaction fee is taken from the payment.",
+      "decisions": [
+        "DEC-012"
+      ]
+    },
+    {
+      "key": "stg_api",
+      "environment": "stg",
+      "name": "Shop API task",
+      "node": "api_task",
+      "unit": "task-hour (0.5 vCPU, 1 GB)",
+      "quantity": {
+        "launch": 730,
+        "year1": 730,
+        "peak": 730
+      },
+      "basis": "One task all month.",
+      "unit_price": 0.031,
+      "checked": {
+        "ref": "https://aws.amazon.com/fargate/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "stg_rds",
+      "environment": "stg",
+      "name": "Shop database",
+      "node": "rds",
+      "unit": "instance-hour (db.t4g.small)",
+      "quantity": {
+        "launch": 730,
+        "year1": 730,
+        "peak": 730
+      },
+      "basis": "One instance all month.",
+      "unit_price": 0.051,
+      "checked": {
+        "ref": "https://aws.amazon.com/rds/postgresql/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "stg_cdn",
+      "environment": "stg",
+      "name": "Web delivery",
+      "node": "cdn",
+      "unit": "GB transferred",
+      "quantity": {
+        "launch": 2,
+        "year1": 2,
+        "peak": 2
+      },
+      "basis": "Testers only.",
+      "unit_price": 0.114,
+      "checked": {
+        "ref": "https://aws.amazon.com/cloudfront/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "stg_s3",
+      "environment": "stg",
+      "name": "Web files and images",
+      "node": "bucket",
+      "unit": "GB-month",
+      "quantity": {
+        "launch": 1,
+        "year1": 1,
+        "peak": 1
+      },
+      "basis": "A sample of the images.",
+      "unit_price": 0.025,
+      "checked": {
+        "ref": "https://aws.amazon.com/s3/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "stg_secrets",
+      "environment": "stg",
+      "name": "Secrets",
+      "node": "secrets",
+      "unit": "secret-month",
+      "quantity": {
+        "launch": 4,
+        "year1": 4,
+        "peak": 4
+      },
+      "basis": "Same four as production.",
+      "unit_price": 0.4,
+      "checked": {
+        "ref": "https://aws.amazon.com/secrets-manager/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "stg_logs",
+      "environment": "stg",
+      "name": "Logs",
+      "node": "logs",
+      "unit": "GB ingested",
+      "quantity": {
+        "launch": 1,
+        "year1": 1,
+        "peak": 1
+      },
+      "basis": "Testers only.",
+      "unit_price": 0.76,
+      "checked": {
+        "ref": "https://aws.amazon.com/cloudwatch/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "stg_batch",
+      "environment": "stg",
+      "name": "Nightly jobs",
+      "node": "batch_task",
+      "unit": "task-hour (0.25 vCPU, 0.5 GB)",
+      "quantity": {
+        "launch": 15,
+        "year1": 15,
+        "peak": 15
+      },
+      "basis": "Half an hour a night.",
+      "unit_price": 0.0155,
+      "checked": {
+        "ref": "https://aws.amazon.com/fargate/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "dev_api",
+      "environment": "dev",
+      "name": "Shop API task",
+      "node": "api_task",
+      "unit": "task-hour (0.5 vCPU, 1 GB)",
+      "quantity": {
+        "launch": 220,
+        "year1": 220,
+        "peak": 220
+      },
+      "basis": "One task, weekdays 10 hours a day.",
+      "unit_price": 0.031,
+      "checked": {
+        "ref": "https://aws.amazon.com/fargate/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "dev_rds",
+      "environment": "dev",
+      "name": "Shop database",
+      "node": "rds",
+      "unit": "instance-hour (db.t4g.micro)",
+      "quantity": {
+        "launch": 730,
+        "year1": 730,
+        "peak": 730
+      },
+      "basis": "One instance all month.",
+      "unit_price": 0.025,
+      "checked": {
+        "ref": "https://aws.amazon.com/rds/postgresql/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "dev_alb",
+      "environment": "dev",
+      "name": "Load balancer",
+      "node": "alb",
+      "unit": "hour",
+      "quantity": {
+        "launch": 730,
+        "year1": 730,
+        "peak": 730
+      },
+      "basis": "One load balancer all month.",
+      "unit_price": 0.0243,
+      "checked": {
+        "ref": "https://aws.amazon.com/elasticloadbalancing/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "dev_s3",
+      "environment": "dev",
+      "name": "Web files and images",
+      "node": "bucket",
+      "unit": "GB-month",
+      "quantity": {
+        "launch": 1,
+        "year1": 1,
+        "peak": 1
+      },
+      "basis": "A sample of the images.",
+      "unit_price": 0.025,
+      "checked": {
+        "ref": "https://aws.amazon.com/s3/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "dev_secrets",
+      "environment": "dev",
+      "name": "Secrets",
+      "node": "secrets",
+      "unit": "secret-month",
+      "quantity": {
+        "launch": 4,
+        "year1": 4,
+        "peak": 4
+      },
+      "basis": "Same four as production.",
+      "unit_price": 0.4,
+      "checked": {
+        "ref": "https://aws.amazon.com/secrets-manager/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "dev_logs",
+      "environment": "dev",
+      "name": "Logs",
+      "node": "logs",
+      "unit": "GB ingested",
+      "quantity": {
+        "launch": 1,
+        "year1": 1,
+        "peak": 1
+      },
+      "basis": "Developers only.",
+      "unit_price": 0.76,
+      "checked": {
+        "ref": "https://aws.amazon.com/cloudwatch/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    },
+    {
+      "key": "stg_alb",
+      "environment": "stg",
+      "name": "Load balancer",
+      "node": "alb",
+      "unit": "hour",
+      "quantity": {
+        "launch": 730,
+        "year1": 730,
+        "peak": 730
+      },
+      "basis": "One load balancer all month.",
+      "unit_price": 0.0243,
+      "checked": {
+        "ref": "https://aws.amazon.com/elasticloadbalancing/pricing/ (illustrative figure)",
+        "on": "2026-12-01"
+      }
+    }
+  ]
+}

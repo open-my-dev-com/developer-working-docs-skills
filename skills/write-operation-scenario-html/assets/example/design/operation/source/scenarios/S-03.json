@@ -1,0 +1,69 @@
+{
+  "id": "S-03",
+  "kind": "failure",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "The production database does not answer",
+  "severity": "1",
+  "resources": [
+    "db",
+    "dbsubnet",
+    "logs_db_postgresql",
+    "logs_db_upgrade"
+  ],
+  "cause": "The database instance is down or is failing over to its standby.",
+  "impact": "Ordering, paying and browsing all fail.",
+  "basis": "Production is available 99.5% of the month: about 3.6 hours of outage in 30 days.",
+  "requirements": [
+    "REQ-COM-001"
+  ],
+  "by": "ops",
+  "escalate": "lead",
+  "noticed": [
+    {
+      "alarm": "alarm_5xx"
+    },
+    {
+      "how": "A member or the customer reports that the shop does not work"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "`aws logs tail /shop/prod/api --since 15m --filter-pattern connection | wc -l`",
+      "pass": "More than `0`"
+    },
+    {
+      "look": "`aws rds describe-events --source-identifier shop-prod-db --source-type db-instance --duration 30 --query 'Events[].Message'`",
+      "pass": "A message about a failover, a restart or a failure, or the state of the instance is not `available`"
+    }
+  ],
+  "risk": "Do nothing to the database while it fails over: a restart or a change now makes it longer. Restoring from backup is a different scenario (S-04) and loses data.",
+  "platform": "The standby in the second zone takes over by itself (environment design, {db}: `multi_az`).",
+  "tools": "AWS CLI",
+  "permissions": "Permission set `shop-operator` in production",
+  "steps": [
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "Wait, and look every minute: `aws rds describe-db-instances --db-instance-identifier shop-prod-db --query 'DBInstances[0].DBInstanceStatus' --output text`",
+      "look": "The state",
+      "pass": "`available` within 10 minutes of the first event",
+      "else": "The instance does not come back: S-04, with the lead's decision."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws logs tail /shop/prod/api --since 2m --filter-pattern connection | wc -l`",
+      "look": "The number",
+      "pass": "`0`",
+      "else": "The tasks hold old connections: go on with the next steps."
+    },
+    {
+      "block": "restart_tasks"
+    }
+  ],
+  "after": [
+    "Ask the cloud provider's support for the reason of the failover when the events do not give it.",
+    "The contact tells the customer's IT team that it is over, with start, end and cause.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

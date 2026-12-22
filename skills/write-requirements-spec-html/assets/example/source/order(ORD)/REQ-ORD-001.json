@@ -1,0 +1,52 @@
+{
+  "id": "REQ-ORD-001",
+  "title": "Cancel an order",
+  "actor": "Member",
+  "statement": "Member must be able to cancel their own order within 1 hour after payment.",
+  "reason": "Cancellation requests by phone are the largest share of support calls.",
+  "category": "functional",
+  "priority": "must",
+  "status": "agreed",
+  "acceptance": [
+    "An order cancelled within 1 hour of payment is refunded in full.",
+    "After 1 hour the member can no longer cancel the order."
+  ],
+  "related": [
+    {
+      "id": "REQ-ORD-003",
+      "relation": "related"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "change": "New: cancellation is possible until shipment.",
+      "source": {
+        "kind": "document",
+        "label": "Customer request document v2",
+        "ref": "docs/inbox/request-v2.pdf"
+      },
+      "by": "Kim"
+    },
+    {
+      "date": "2026-12-08",
+      "change": "Changed: \"until shipment\" became \"within 1 hour after payment\", because the warehouse starts picking after 1 hour.",
+      "source": {
+        "kind": "issue",
+        "label": "GitHub issue #42",
+        "ref": "https://github.com/example/shop/issues/42"
+      },
+      "by": "Kim"
+    }
+  ],
+  "design_notes": [
+    {
+      "text": "Idea to expose cancellation as `POST /orders/{id}/cancel`.",
+      "source": {
+        "kind": "issue",
+        "label": "GitHub issue #42",
+        "ref": "https://github.com/example/shop/issues/42"
+      }
+    }
+  ]
+}

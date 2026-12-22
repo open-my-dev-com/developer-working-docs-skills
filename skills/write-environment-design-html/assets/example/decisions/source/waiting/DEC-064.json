@@ -1,0 +1,16 @@
+{
+  "id": "DEC-064",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Certificate of each environment",
+  "question": "Which certificate does each environment use? The customer's IT team issues it in the account of the environment and gives us its ARN and the host name it was issued for.",
+  "waiting_on": [
+    "Customer: IT team"
+  ],
+  "raised": {
+    "on": "2026-12-09",
+    "by": "Kim",
+    "doc": "environment",
+    "where": "listener.certificate_arn"
+  }
+}

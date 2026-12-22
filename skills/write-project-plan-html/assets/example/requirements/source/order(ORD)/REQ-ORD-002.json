@@ -1,0 +1,8 @@
+{
+  "id": "REQ-ORD-002",
+  "title": "Cancel an order",
+  "category": "functional",
+  "priority": "must",
+  "status": "agreed",
+  "phase": "phase1"
+}

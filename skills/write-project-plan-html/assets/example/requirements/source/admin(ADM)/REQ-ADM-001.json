@@ -1,0 +1,8 @@
+{
+  "id": "REQ-ADM-001",
+  "title": "Handle orders",
+  "category": "functional",
+  "priority": "must",
+  "status": "agreed",
+  "phase": "phase1"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "DEC-005",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Payment provider and its test environment",
+  "question": "Which payment provider does the shop have a contract with, and does it offer a test environment?",
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "Payment provider",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

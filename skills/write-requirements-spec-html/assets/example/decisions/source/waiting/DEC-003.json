@@ -1,0 +1,27 @@
+{
+  "id": "DEC-003",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Withdraw from membership",
+  "question": "If withdrawn members' orders are kept for 5 years, how will storage capacity and data separation be handled?",
+  "waiting_on": [
+    "System owner"
+  ],
+  "raised": {
+    "on": "2026-12-01",
+    "by": "Kim",
+    "doc": "requirements",
+    "where": "REQ-MEM-002",
+    "source": {
+      "kind": "meeting",
+      "label": "Kickoff meeting, 2026-12-01",
+      "ref": "docs/meetings/2026-12-01-kickoff.md"
+    }
+  },
+  "progress": [
+    {
+      "date": "2026-12-10",
+      "note": "Customer: legal team: 5 years meets the legal retention requirement."
+    }
+  ]
+}

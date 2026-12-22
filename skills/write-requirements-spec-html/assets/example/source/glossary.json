@@ -1,0 +1,14 @@
+[
+  {
+    "term": "Shipment",
+    "definition": "The moment the warehouse hands the parcel to the carrier.",
+    "aliases": [
+      "dispatch"
+    ]
+  },
+  {
+    "term": "Withdrawal",
+    "definition": "A member closing their account at their own request.",
+    "aliases": []
+  }
+]

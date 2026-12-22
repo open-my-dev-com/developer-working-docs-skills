@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Online shop renewal</title>
+<style>:root{
+  --ink:#18222d; --muted:#5d6b78; --line:#cdd6dc; --head:#e8eef0;
+  --group:#f3f6f7; --paper:#ffffff; --bg:#f5f7f8; --accent:#0b6b5d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:14px/1.6 "Pretendard","Noto Sans KR","Noto Sans JP",-apple-system,BlinkMacSystemFont,
+       "Segoe UI","Hiragino Sans","Yu Gothic UI","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{
+  max-width:1400px; margin:40px auto; padding:40px 44px 48px;
+  background:var(--paper); border:1px solid var(--line); border-radius:10px;
+}
+.kind{
+  display:flex; align-items:center; margin:0 0 8px; color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.08em;
+}
+.kind .code{
+  margin-left:10px; padding:2px 9px; border:1px solid var(--line); border-radius:999px;
+  color:var(--ink); background:var(--group); letter-spacing:.02em;
+  font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+.meta .empty{color:var(--muted)}
+.history{margin:0 0 32px}
+.history summary{
+  display:inline-flex; align-items:center; gap:10px; padding:4px 0;
+  cursor:pointer; list-style:none; font-size:16px; font-weight:700; user-select:none;
+}
+.history summary::-webkit-details-marker{display:none}
+.history summary::before{
+  content:""; width:7px; height:7px; margin:0 3px 2px 2px;
+  border-right:2px solid var(--muted); border-bottom:2px solid var(--muted);
+  transform:rotate(-45deg); transition:transform .15s ease;
+}
+.history[open] summary::before{transform:rotate(45deg)}
+.history .count{
+  padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line);
+  color:var(--muted); font-size:12px; font-weight:600; line-height:18px;
+}
+.history .table-wrap{margin-top:12px}
+.history col.c-date{width:104px}
+.history col.c-author{width:128px}
+.history td.h-key{background:var(--group); text-align:center; white-space:nowrap}
+h1{margin:0 0 24px; font-size:26px; line-height:1.3; font-weight:700; letter-spacing:-.01em}
+.meta{
+  display:grid; grid-template-columns:max-content 1fr max-content 1fr; gap:10px 20px;
+  margin:0 0 20px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.meta dt{color:var(--muted); font-size:12px; font-weight:600; line-height:22px}
+.meta dd{margin:0; line-height:22px}
+.meta .wide{grid-column:2 / -1}
+.bar{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin:0 0 12px}
+h2{margin:0; font-size:16px; font-weight:700}
+.legend{margin:0; color:var(--muted); font-size:12px}
+.legend b{color:var(--ink)}
+.legend .o{color:var(--accent)}
+.table-wrap{overflow-x:auto}
+table{
+  border-collapse:collapse; width:100%; border:1px solid var(--line);
+  font-size:13px; line-height:20px;
+}
+th,td{
+  border:1px solid var(--line); padding:5px 10px; height:32px;
+  vertical-align:middle; text-align:left; font-weight:400;
+}
+thead th{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+col.c-section{width:88px}
+col.c-gutter{width:24px}
+col.c-case{width:44px}
+th.case{padding:8px 0; vertical-align:top}
+th.case span{
+  display:inline-block; writing-mode:vertical-rl; text-orientation:upright; white-space:nowrap;
+  font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  letter-spacing:-.04em;
+}
+th.case .hy{font-style:normal; text-orientation:sideways; margin-inline:3px}
+td.mark{padding-left:0; padding-right:0}
+td.section{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+td.gutter{padding:0; background:var(--group); border-top-style:hidden}
+td.gutter::before{content:""; display:block; width:23px}
+td.item{min-width:260px}
+td.group{background:var(--group); font-weight:600}
+td.cases-empty{background:var(--group)}
+td.mark{text-align:center; font-weight:700; color:var(--accent)}
+code{
+  font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  padding:1px 5px; border-radius:4px; background:var(--group); border:1px solid var(--line);
+}
+td.group code{background:var(--paper)}
+@media (max-width:720px){
+  .sheet{margin:0; padding:24px 16px 32px; border:0; border-radius:0}
+  .meta{grid-template-columns:max-content 1fr}
+  .meta .wide{grid-column:2}
+  .bar{flex-direction:column; gap:4px}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{background:#fff}
+  .sheet{max-width:none; margin:0; padding:0; border:0}
+  .table-wrap{overflow:visible}
+  tr{break-inside:avoid}
+}
+
+h2 .shown{margin-left:8px; color:var(--muted); font-size:12px; font-weight:400}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:0; font-size:12px; color:var(--muted)}
+.chip{padding:1px 9px; border-radius:999px; border:1px solid var(--line); background:var(--group)}
+.chip b{color:var(--ink)}
+.tools{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
+.tools input,.tools select{
+  height:34px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper);
+  color:var(--ink); font:inherit; font-size:13px;
+}
+.tools input{flex:1 1 260px; min-width:200px}
+.tools input:focus,.tools select:focus{outline:2px solid var(--accent); outline-offset:-1px}
+td.code{white-space:nowrap; font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+td.code a,a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--line)}
+a.ref{font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+td.center{text-align:center} td.nowrap,td.center{white-space:nowrap}
+table.list tbody tr{cursor:pointer}
+table.list tbody tr:hover td{background:#f7fafa}
+table.list tr.current td{background:#eef5f4}
+table.list .sub{display:block; color:var(--muted); font-size:12px; line-height:18px}
+.none{margin:12px 0; color:var(--muted); font-size:13px}
+.pill{display:inline-block; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:var(--group); font-size:12px; line-height:18px; white-space:nowrap}
+.status-agreed,.cover-covered{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.status-retired{color:var(--muted); text-decoration:line-through}
+.status-on_hold,.cover-unconfirmed{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.priority-must{color:#b42318; border-color:#f0c4bf; background:#fdf1f0}
+.fold{margin:0 0 6px; font-size:13px}
+.fold summary{display:inline-flex; align-items:center; gap:10px; padding:4px 0; cursor:pointer; list-style:none; font-weight:600; user-select:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:""; width:6px; height:6px; margin:0 3px 2px 2px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(-45deg); transition:transform .15s ease}
+.fold[open] summary::before{transform:rotate(45deg)}
+.fold .count{padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600; line-height:18px}
+.fold .table-wrap{margin:8px 0 14px}
+.meta{grid-template-columns:max-content 1fr}
+.meta .wide{grid-column:2}
+.meta ul{margin:0; padding-left:18px}
+.bar{margin-top:28px}
+.panel{margin:28px 0 0; padding-top:20px; border-top:1px solid var(--line)}
+.js .panel{display:none}
+.js .panel.active{display:block}
+.panel h3{display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:16px}
+.panel h3 .cc{padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:var(--group); font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.panel h4{margin:18px 0 8px; font-size:13px; color:var(--muted)}
+table.detail th.k{width:132px; background:var(--head); font-weight:600; text-align:center; overflow-wrap:anywhere}
+table.detail ul,table.hist ul{margin:0; padding-left:18px}
+.statement{font-size:14px; font-weight:600}
+.wait{display:block; color:var(--muted); font-size:12px}
+ul.progress{margin:4px 0 0; padding-left:16px; color:var(--muted); font-size:12px; line-height:18px}
+ul.progress b{color:var(--ink); font-weight:600}
+h4.party{display:flex; align-items:center; gap:8px; margin:14px 0 0; font-size:13px; color:var(--ink)}
+h4.party:first-of-type{margin-top:10px}
+.fold h4.party + .table-wrap{margin:6px 0 4px}
+table.questions th:first-child{width:128px}
+.wait b{color:var(--ink); font-weight:600}
+.hint{margin:6px 0 0; color:var(--muted); font-size:12px}
+.status-reviewing,.status-proposed{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.generated{margin:32px 0 0; color:var(--muted); font-size:12px}
+@media print{.tools{display:none} .js .panel{display:block !important; break-inside:avoid}}
+.stages{display:flex; flex-wrap:wrap; gap:6px}
+.stage-confirmed{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.stage-draft{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.stage-not_started{color:var(--muted)}
+.tabs{display:flex; gap:4px; margin:28px 0 0; border-bottom:1px solid var(--line)}
+.tabs button{
+  padding:9px 16px; border:1px solid transparent; border-bottom:0; border-radius:8px 8px 0 0; background:none;
+  color:var(--muted); font:inherit; font-weight:600; cursor:pointer; margin-bottom:-1px;
+}
+.tabs button.on{color:var(--ink); background:var(--paper); border-color:var(--line)}
+.tabs button .pill{margin-left:6px}
+.js .tab{display:none}
+.js .tab.on{display:block}
+.tab{padding-top:8px}
+.tab>h2.stage-title{margin:24px 0 4px; font-size:18px}
+.no-js-only{display:block} .js .no-js-only{display:none}
+.diagram{margin:12px 0 8px; padding:8px; border:1px solid var(--line); border-radius:8px; background:#fcfdfd; overflow:auto}
+.diagram svg{display:block; margin:0 auto; max-width:100%; height:auto}
+.diagram.full svg{max-width:none}
+.diagram-bar{display:flex; justify-content:flex-end; margin:12px 0 -6px}
+table .sub{display:block; color:var(--muted); font-size:12px; line-height:18px; font-weight:400}
+table td.name{font-weight:600}
+.mono{font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.diagram-title{margin:20px 0 0; font-size:13px; color:var(--muted); font-weight:600}
+.erd{font-family:inherit}
+.erd .bx{fill:#fff; stroke:#b8c4cb}
+.erd .ghost .bx{stroke-dasharray:4 3; fill:#fafbfb}
+.erd .tt{font-size:13px; font-weight:700; fill:#18222d}
+.erd .st{font-size:11px; fill:#5d6b78; font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.erd .at{font-size:12px; fill:#18222d}
+.erd .at.k{font-weight:600}
+.erd .ty{font-size:11px; fill:#7b8794}
+.erd .km{font-size:9px; font-weight:700; fill:#0b6b5d}
+.erd .sep{stroke:#cdd6dc}
+.erd .ln{fill:none; stroke:#6b7a86; stroke-width:1.2}
+.erd .dashed .ln{stroke-dasharray:5 4}
+.erd .mk{fill:none; stroke:#6b7a86; stroke-width:1.2}
+.erd .mk.o{fill:#fff}
+.erd .lb{font-size:11px; fill:#5d6b78; paint-order:stroke; stroke:#fcfdfd; stroke-width:4px}
+.erd a{cursor:pointer}
+.erd.focus .edge,.erd.focus .ent{opacity:.22}
+.erd.focus .edge.hit,.erd.focus .ent.hit{opacity:1}
+.erd .edge.hit .ln,.erd .edge.hit .mk{stroke:var(--accent); stroke-width:1.8}
+.note{margin:6px 0 0; color:var(--muted); font-size:12px}
+.index{display:flex; flex-wrap:wrap; gap:6px 14px; margin:10px 0 0; font-size:12px}
+.index .area{color:var(--muted); font-weight:600}
+.index .area::after{content:":"}
+.index a{margin-right:8px}
+.index a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line)}
+.browse{display:grid; grid-template-columns:300px minmax(0,1fr); gap:22px; margin-top:22px; align-items:start}
+.picker{position:sticky; top:12px; border:1px solid var(--line); border-radius:8px; background:var(--paper)}
+.picker .tools{margin:0; padding:10px; border-bottom:1px solid var(--line); flex-direction:column}
+.picker .tools input,.picker .tools select{flex:none; width:100%; min-width:0}
+.picker .shown{padding:6px 12px; color:var(--muted); font-size:12px; border-bottom:1px solid var(--line)}
+.picks{max-height:62vh; overflow:auto; margin:0; padding:4px 0; list-style:none}
+.pick{display:block; padding:7px 12px; border-left:3px solid transparent; color:var(--ink); text-decoration:none; cursor:pointer}
+.pick:hover{background:#f7fafa}
+.pick.on{background:#eef5f4; border-left-color:var(--accent)}
+.pick b{display:block; font-size:13px; line-height:18px}
+.pick .pmeta{display:flex; gap:8px; color:var(--muted); font-size:11px; line-height:16px}
+.pick .hitline{display:none; color:var(--accent); font-size:11px; line-height:16px}
+.pick.sub-hit .hitline{display:block}
+.picks .group{padding:8px 12px 2px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.04em}
+.picks .nothing{display:none; padding:10px 12px; color:var(--muted); font-size:12px}
+.js .detail .card{display:none; margin-top:0}
+.js .detail .card.on{display:block}
+tr.hit td{background:#fff8e1}
+@media (max-width:900px){.browse{grid-template-columns:1fr} .picker{position:static} .picks{max-height:240px}}
+.card{margin:22px 0 0; padding:16px 18px 18px; border:1px solid var(--line); border-radius:8px; scroll-margin-top:12px}
+.card:target{border-color:var(--accent); box-shadow:0 0 0 2px #d9ece8}
+.card h3{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 6px; font-size:16px}
+.card h3 .cc{padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:var(--group); font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.card h3 .right{margin-left:auto; display:flex; gap:6px; font-weight:400}
+.card .def{margin:0 0 12px; color:var(--ink)}
+.card h3 .mono{font-size:15px; font-weight:700}
+.card h4{margin:16px 0 6px; font-size:13px; color:var(--muted)}
+.card table td.n{text-align:center; color:var(--muted); width:36px}
+.card table td.k{text-align:center; white-space:nowrap; font:700 11px/20px ui-monospace,"SF Mono",Menlo,Consolas,monospace; color:var(--accent)}
+.card table td.mono,.mono{font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.card table td.name{font-weight:600}
+.card table .sub{display:block; color:var(--muted); font-size:12px; line-height:18px; font-weight:400}
+.dep{margin:0; padding-left:18px}
+.dep .arrow{color:var(--muted); padding:0 6px}
+pre.ddl{margin:6px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:6px; background:#f8fafa; overflow:auto; font:12px/1.55 ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+button.copy{height:26px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); font:inherit; font-size:12px; cursor:pointer}
+button.copy.done{color:var(--accent); border-color:#b9d8d2}
+.warn{color:#8a5a00}
+a.plainlink{color:inherit; text-decoration:none; border-bottom:1px solid var(--line)}
+.detail .card .table-wrap>table{min-width:760px}
+.proposed{margin:16px 0 4px; padding:12px 14px 14px; border:1px solid #ead9b0; border-radius:8px; background:#fffbf0}
+.proposed h2{font-size:14px}
+.asking h4.party{margin:12px 0 4px; font-size:13px}
+.asking h4.party .count{margin-left:6px; color:var(--muted); font-weight:400}
+.proposed .note{margin:2px 0 8px}
+@media print{
+  .tabs,.tools,button.copy{display:none}
+  .js .tab{display:block}
+  .tab{break-before:page}
+  .card{break-inside:avoid}
+  .diagram{overflow:visible; border:0; padding:0}
+  .diagram-bar{display:none}
+  .browse{display:block}
+  .picker{display:none}
+  .js .detail .card{display:block; margin-top:22px}
+}
+@page{size:A4 landscape; margin:12mm}
+
+/* narrow windows: a table wider than the page shows a shade at its right edge until it is scrolled to the end */
+.table-wrap{overflow-x:auto;
+  background:linear-gradient(to left, var(--paper, #fff), var(--paper, #fff)) right center / 24px 100% no-repeat local,
+             linear-gradient(to left, rgba(24,34,45,.26), rgba(24,34,45,0)) right center / 14px 100% no-repeat scroll}
+@media (max-width:760px){
+  .tabs{flex-wrap:wrap; row-gap:4px}
+  td.center, td.nowrap, td.code.nowrap, a.ref{white-space:normal}
+  td, th{overflow-wrap:break-word}
+  thead th, td.num, th.num, td.who, td .pill{white-space:normal}
+  th, td{padding-left:8px; padding-right:8px}
+  td.item{min-width:150px}
+  td.name, table.sum td.name{min-width:110px}
+  table.steps th:nth-child(3), table.steps td:nth-child(3){min-width:150px}
+  table.steps th:nth-child(6), table.steps td:nth-child(6){min-width:110px}
+  table.wide td.w{min-width:130px}
+  table.wait td.q{min-width:170px}
+  table.sum, table.wbs, .table-wrap>table, .detail .card .table-wrap>table, table.cost.short{min-width:0}
+  table.sum td.num .sub, table.wbs td.num .sub{min-width:0}
+  .browse>*, .detail, .detail .card{min-width:0}
+  pre.ddl, pre{max-width:100%; overflow-x:auto}
+}
+@media print{.table-wrap{background:none}}
+</style>
+</head>
+<body>
+<main class="sheet">
+<p class="kind">Database Design</p>
+<h1>Online shop renewal</h1>
+<dl class="meta"><dt>Summary</dt><dd class="wide">Data the renewed online shop keeps about members, their orders and what was ordered.</dd><dt>Stages</dt><dd class="wide"><span class="stages"><span class="pill stage-confirmed">Conceptual design: Confirmed</span><span class="pill stage-confirmed">Logical design: Confirmed</span><span class="pill stage-draft">Physical design: Draft</span></span></dd><dt>DBMS</dt><dd class="wide">PostgreSQL 17</dd><dt>Naming rule</dt><dd class="wide">Lowercase words joined by underscores; table names plural; no reserved words.</dd></dl>
+<details class="fold"><summary>History<span class="count">3</span></summary><div class="table-wrap"><table class=""><thead><tr><th>Date</th><th>Stage</th><th>Change</th><th>Based on</th><th>By</th></tr></thead><tbody><tr><td class="center nowrap">2026-12-10</td><td class="center">Conceptual design</td><td>First conceptual model from the agreed requirements.</td><td>Requirements specification docs/requirements/requirements.html</td><td class="center">Lee</td></tr><tr><td class="center nowrap">2026-12-12</td><td class="center">Logical design</td><td>Attributes and identifiers added; the order and product relationship resolved into order items; normalized to 3NF.</td><td>Requirements specification docs/requirements/requirements.html</td><td class="center">Lee</td></tr><tr><td class="center nowrap">2026-12-15</td><td class="center">Physical design</td><td>Tables for PostgreSQL 17 as fixed by the architecture design.</td><td>System architecture design docs/design/architecture/architecture.md</td><td class="center">Lee</td></tr></tbody></table></div></details>
+<nav class="tabs"><button data-tab="conceptual">Conceptual design<span class="pill stage-confirmed">Confirmed</span></button><button data-tab="logical">Logical design<span class="pill stage-confirmed">Confirmed</span></button><button data-tab="physical">Physical design<span class="pill stage-draft">Draft</span></button><button data-tab="trace">Traceability</button></nav>
+<section class="tab" id="tab-conceptual"><h2 class="stage-title no-js-only">Conceptual design</h2><div class="diagram-bar"><button class="copy zoom" data-full="Actual size" data-fit="Fit to width">Actual size</button></div><div class="diagram"><svg class="erd" xmlns="http://www.w3.org/2000/svg" width="1007" height="239" viewBox="0 0 1007 239" role="img" aria-label="Conceptual design"><g class="edge dashed" data-a="category" data-b="product"><path class="ln" d="M670.3 198.0H755.6V136.0H801.4"/><path class="mk" d="M677.3 192.0v12"/><path class="mk" d="M682.3 192.0v12"/><path class="mk" d="M789.4 136.0L801.4 130.0M789.4 136.0L801.4 142.0"/><circle class="mk o" cx="781.4" cy="136.0" r="4"/><text class="lb" x="726.0" y="193.0" text-anchor="middle">groups</text></g><g class="edge dashed" data-a="delivery_address" data-b="order"><path class="ln" d="M411.7 87.0H462.6V77.0H538.3"/><path class="mk" d="M418.7 81.0v12"/><path class="mk" d="M423.7 81.0v12"/><path class="mk" d="M526.3 77.0L538.3 71.0M526.3 77.0L538.3 83.0"/><circle class="mk o" cx="518.3" cy="77.0" r="4"/><text class="lb" x="487.5" y="72.0" text-anchor="middle">receives</text></g><g class="edge dashed" data-a="order" data-b="product"><path class="ln" d="M670.3 97.0H735.9V116.0H801.4"/><path class="mk" d="M682.3 97.0L670.3 91.0M682.3 97.0L670.3 103.0"/><circle class="mk o" cx="690.3" cy="97.0" r="4"/><path class="mk" d="M789.4 116.0L801.4 110.0M789.4 116.0L801.4 122.0"/><path class="mk" d="M785.4 110.0v12"/><text class="lb" x="768.6" y="111.0" text-anchor="middle">contains</text></g><g class="edge dashed" data-a="order" data-b="payment"><path class="ln" d="M670.3 77.0H716.1V48.0H801.4"/><path class="mk" d="M677.3 71.0v12"/><path class="mk" d="M682.3 71.0v12"/><path class="mk" d="M794.4 42.0v12"/><circle class="mk o" cx="785.4" cy="48.0" r="4"/><text class="lb" x="745.7" y="43.0" text-anchor="middle">is paid by</text></g><g class="edge dashed" data-a="member" data-b="delivery_address"><path class="ln" d="M156.0 105.5H202.8V87.0H270.3"/><path class="mk" d="M163.0 99.5v12"/><path class="mk" d="M168.0 99.5v12"/><path class="mk" d="M258.3 87.0L270.3 81.0M258.3 87.0L270.3 93.0"/><circle class="mk o" cx="250.3" cy="87.0" r="4"/><text class="lb" x="224.9" y="82.0" text-anchor="middle">keeps</text></g><g class="edge dashed" data-a="member" data-b="order"><path class="ln" d="M156.0 125.5H223.5V144.0H341.0H487.5V97.0H538.3"/><path class="mk" d="M163.0 119.5v12"/><path class="mk" d="M168.0 119.5v12"/><path class="mk" d="M526.3 97.0L538.3 91.0M526.3 97.0L538.3 103.0"/><circle class="mk o" cx="518.3" cy="97.0" r="4"/><text class="lb" x="414.2" y="139.0" text-anchor="middle">places</text></g><g class="edge dashed" data-a="category" data-b="category"><path class="ln" d="M670.3 151.0h40V177.0H670.3"/><path class="mk" d="M677.3 145.0v12"/><circle class="mk o" cx="686.3" cy="151.0" r="4"/><path class="mk" d="M682.3 177.0L670.3 171.0M682.3 177.0L670.3 183.0"/><circle class="mk o" cx="690.3" cy="177.0" r="4"/></g><a href="#c-category"><g class="ent" data-key="category"><rect class="bx" x="538.3" y="141.0" width="132.0" height="74.0" rx="6"/><rect class="hd" fill="#fbefd5" x="538.8" y="141.5" width="131.0" height="73.0" rx="5.5"/><text class="tt" x="550.3" y="183.0">Category</text></g></a><a href="#c-delivery_address"><g class="ent" data-key="delivery_address"><rect class="bx" x="270.3" y="63.0" width="141.4" height="48.0" rx="6"/><rect class="hd" fill="#e3f1ee" x="270.8" y="63.5" width="140.4" height="47.0" rx="5.5"/><text class="tt" x="282.3" y="92.0">Delivery address</text></g></a><a href="#c-member"><g class="ent" data-key="member"><rect class="bx" x="24.0" y="87.5" width="132.0" height="56.0" rx="6"/><rect class="hd" fill="#e3f1ee" x="24.5" y="88.0" width="131.0" height="55.0" rx="5.5"/><text class="tt" x="36.0" y="120.5">Member</text></g></a><a href="#c-order"><g class="ent" data-key="order"><rect class="bx" x="538.3" y="59.0" width="132.0" height="56.0" rx="6"/><rect class="hd" fill="#e6edf8" x="538.8" y="59.5" width="131.0" height="55.0" rx="5.5"/><text class="tt" x="550.3" y="92.0">Order</text></g></a><a href="#c-payment"><g class="ent" data-key="payment"><rect class="bx" x="801.4" y="24.0" width="132.0" height="48.0" rx="6"/><rect class="hd" fill="#e6edf8" x="801.9" y="24.5" width="131.0" height="47.0" rx="5.5"/><text class="tt" x="813.4" y="53.0">Payment</text></g></a><a href="#c-product"><g class="ent" data-key="product"><rect class="bx" x="801.4" y="98.0" width="132.0" height="56.0" rx="6"/><rect class="hd" fill="#fbefd5" x="801.9" y="98.5" width="131.0" height="55.0" rx="5.5"/><text class="tt" x="813.4" y="131.0">Product</text></g></a></svg></div><p class="note">Crow&#x27;s foot notation. A solid line is an identifying relationship, a dashed line a non-identifying one. Point at an entity to see what it is connected to; click it to jump to its definition.</p><div class="bar"><h2>Entities</h2></div><div class="table-wrap"><table class="card"><thead><tr><th>Entity</th><th>Area</th><th>Kind</th><th>Definition</th><th>Requirements</th></tr></thead><tbody><tr id="c-delivery_address"><td class="name">Delivery address<span class="sub mono">delivery_address</span></td><td class="center">MEM</td><td class="center">Master</td><td>A place a member has registered to receive orders.</td><td>REQ-MEM-003</td></tr><tr id="c-member"><td class="name">Member<span class="sub mono">member</span></td><td class="center">MEM</td><td class="center">Master</td><td>A person who has signed up and can order.</td><td>REQ-MEM-001<br>REQ-MEM-002</td></tr><tr id="c-order"><td class="name">Order<span class="sub mono">order</span></td><td class="center">ORD</td><td class="center">Transaction</td><td>One purchase by a member, delivered to one address.</td><td>REQ-ORD-001<br>REQ-ORD-002<br>REQ-ORD-003</td></tr><tr id="c-payment"><td class="name">Payment<span class="sub mono">payment</span></td><td class="center">ORD</td><td class="center">Transaction</td><td>The payment made for an order.</td><td>REQ-ORD-005</td></tr><tr id="c-category"><td class="name">Category<span class="sub mono">category</span></td><td class="center">PRD</td><td class="center">Reference</td><td>A group of products; categories form a tree.</td><td>REQ-PRD-002</td></tr><tr id="c-product"><td class="name">Product<span class="sub mono">product</span></td><td class="center">PRD</td><td class="center">Master</td><td>Something the shop sells.</td><td>REQ-PRD-001</td></tr></tbody></table></div><div class="bar"><h2>Relationships</h2></div><div class="table-wrap"><table class="card"><thead><tr><th>Entity</th><th>Relationship</th><th>Entity</th><th>Requirements</th></tr></thead><tbody><tr><td>Member <span class="sub">exactly one</span></td><td class='center'>keeps</td><td>Delivery address <span class="sub">zero or more</span></td><td>REQ-MEM-003</td></tr><tr><td>Member <span class="sub">exactly one</span></td><td class='center'>places</td><td>Order <span class="sub">zero or more</span></td><td>REQ-ORD-001</td></tr><tr><td>Delivery address <span class="sub">exactly one</span></td><td class='center'>receives</td><td>Order <span class="sub">zero or more</span></td><td>REQ-ORD-002</td></tr><tr><td>Order <span class="sub">zero or more</span></td><td class='center'>contains</td><td>Product <span class="sub">one or more</span></td><td>REQ-ORD-004</td></tr><tr><td>Category <span class="sub">exactly one</span></td><td class='center'>groups</td><td>Product <span class="sub">zero or more</span></td><td>REQ-PRD-002</td></tr><tr><td>Category <span class="sub">zero or one</span></td><td class='center'>is the parent of</td><td>Category <span class="sub">zero or more</span></td><td>REQ-PRD-002</td></tr><tr><td>Order <span class="sub">exactly one</span></td><td class='center'>is paid by</td><td>Payment <span class="sub">zero or one</span></td><td>REQ-ORD-005</td></tr></tbody></table></div></section><section class="tab" id="tab-logical"><h2 class="stage-title no-js-only">Logical design</h2><div class="diagram-bar"><button class="copy zoom" data-full="Actual size" data-fit="Fit to width">Actual size</button></div><div class="diagram"><svg class="erd" xmlns="http://www.w3.org/2000/svg" width="1236" height="427" viewBox="0 0 1236 427" role="img" aria-label="Logical design"><g class="edge dashed" data-a="category" data-b="product"><path class="ln" d="M547.0 374.0H603.7V324.0H646.9"/><path class="mk" d="M554.0 368.0v12"/><path class="mk" d="M559.0 368.0v12"/><path class="mk" d="M634.9 324.0L646.9 318.0M634.9 324.0L646.9 330.0"/><circle class="mk o" cx="626.9" cy="324.0" r="4"/></g><g class="edge dashed" data-a="product" data-b="order_item"><path class="ln" d="M835.9 324.0H899.6V267.5H935.9"/><path class="mk" d="M842.9 318.0v12"/><path class="mk" d="M847.9 318.0v12"/><path class="mk" d="M923.9 267.5L935.9 261.5M923.9 267.5L935.9 273.5"/><circle class="mk o" cx="915.9" cy="267.5" r="4"/></g><g class="edge dashed" data-a="delivery_address" data-b="order"><path class="ln" d="M526.4 160.0H583.2V124.5H640.0"/><path class="mk" d="M533.4 154.0v12"/><path class="mk" d="M538.4 154.0v12"/><path class="mk" d="M628.0 124.5L640.0 118.5M628.0 124.5L640.0 130.5"/><circle class="mk o" cx="620.0" cy="124.5" r="4"/></g><g class="edge" data-a="order" data-b="order_item"><path class="ln" d="M842.9 195.5H889.4V206.5H935.9"/><path class="mk" d="M849.9 189.5v12"/><path class="mk" d="M854.9 189.5v12"/><path class="mk" d="M923.9 206.5L935.9 200.5M923.9 206.5L935.9 212.5"/><path class="mk" d="M919.9 200.5v12"/></g><g class="edge dashed" data-a="order" data-b="payment"><path class="ln" d="M842.9 124.5H879.1V83.0H944.5"/><path class="mk" d="M849.9 118.5v12"/><path class="mk" d="M854.9 118.5v12"/><path class="mk" d="M937.5 77.0v12"/><circle class="mk o" cx="928.5" cy="83.0" r="4"/></g><g class="edge dashed" data-a="member" data-b="delivery_address"><path class="ln" d="M229.8 175.5H266.5V160.0H334.3"/><path class="mk" d="M236.8 169.5v12"/><path class="mk" d="M241.8 169.5v12"/><path class="mk" d="M322.3 160.0L334.3 154.0M322.3 160.0L334.3 166.0"/><circle class="mk o" cx="314.3" cy="160.0" r="4"/></g><g class="edge dashed" data-a="member" data-b="order"><path class="ln" d="M229.8 256.5H277.1V272.0H430.4H593.5V195.5H640.0"/><path class="mk" d="M236.8 250.5v12"/><path class="mk" d="M241.8 250.5v12"/><path class="mk" d="M628.0 195.5L640.0 189.5M628.0 195.5L640.0 201.5"/><circle class="mk o" cx="620.0" cy="195.5" r="4"/></g><g class="edge dashed" data-a="category" data-b="category"><path class="ln" d="M547.0 315.0h40V341.0H547.0"/><path class="mk" d="M554.0 309.0v12"/><circle class="mk o" cx="563.0" cy="315.0" r="4"/><path class="mk" d="M559.0 341.0L547.0 335.0M559.0 341.0L547.0 347.0"/><circle class="mk o" cx="567.0" cy="341.0" r="4"/></g><a href="#l-category"><g class="ent" data-key="category"><rect class="bx" x="313.8" y="305.0" width="233.2" height="98.0" rx="6"/><path class="hd" fill="#fbefd5" d="M314.3 335.0v-23.5a6 6 0 0 1 6-6h220.2a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="325.8" y="325.0">Category</text><text class="km" x="325.8" y="353.0">PK</text><text class="at k" x="351.8" y="353.0">Category ID</text><text class="ty" x="535.0" y="353.0" text-anchor="end">Identifier</text><path class="sep" d="M313.8 359.0h233.2"/><text class="km" x="325.8" y="373.0">FK</text><text class="at" x="351.8" y="373.0">Parent category ID</text><text class="ty" x="535.0" y="373.0" text-anchor="end">Identifier</text><text class="at" x="351.8" y="393.0">Name</text><text class="ty" x="535.0" y="393.0" text-anchor="end">Text(100)</text></g></a><a href="#l-delivery_address"><g class="ent" data-key="delivery_address"><rect class="bx" x="334.3" y="81.0" width="192.1" height="158.0" rx="6"/><path class="hd" fill="#e3f1ee" d="M334.8 111.0v-23.5a6 6 0 0 1 6-6h179.1a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="346.3" y="101.0">Delivery address</text><text class="km" x="346.3" y="129.0">PK</text><text class="at k" x="372.3" y="129.0">Address ID</text><text class="ty" x="514.4" y="129.0" text-anchor="end">Identifier</text><path class="sep" d="M334.3 135.0h192.1"/><text class="km" x="346.3" y="149.0">FK</text><text class="at" x="372.3" y="149.0">Member ID</text><text class="ty" x="514.4" y="149.0" text-anchor="end">Identifier</text><text class="at" x="372.3" y="169.0">Recipient</text><text class="ty" x="514.4" y="169.0" text-anchor="end">Text(100)</text><text class="at" x="372.3" y="189.0">Postal code</text><text class="ty" x="514.4" y="189.0" text-anchor="end">Text(10)</text><text class="at" x="372.3" y="209.0">Address</text><text class="ty" x="514.4" y="209.0" text-anchor="end">Text(200)</text><text class="at" x="372.3" y="229.0">Default address</text><text class="ty" x="514.4" y="229.0" text-anchor="end">Yes/No</text></g></a><a href="#l-member"><g class="ent" data-key="member"><rect class="bx" x="24.0" y="127.0" width="205.8" height="178.0" rx="6"/><path class="hd" fill="#e3f1ee" d="M24.5 157.0v-23.5a6 6 0 0 1 6-6h192.8a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="36.0" y="147.0">Member</text><text class="km" x="36.0" y="175.0">PK</text><text class="at k" x="62.0" y="175.0">Member ID</text><text class="ty" x="217.8" y="175.0" text-anchor="end">Identifier</text><path class="sep" d="M24.0 181.0h205.8"/><text class="km" x="36.0" y="195.0">AK</text><text class="at" x="62.0" y="195.0">Email address</text><text class="ty" x="217.8" y="195.0" text-anchor="end">Text(254)</text><text class="at" x="62.0" y="215.0">Password hash</text><text class="ty" x="217.8" y="215.0" text-anchor="end">Text(255)</text><text class="at" x="62.0" y="235.0">Name</text><text class="ty" x="217.8" y="235.0" text-anchor="end">Text(100)</text><text class="at" x="62.0" y="255.0">Status</text><text class="ty" x="217.8" y="255.0" text-anchor="end">Code</text><text class="at" x="62.0" y="275.0">Joined at</text><text class="ty" x="217.8" y="275.0" text-anchor="end">Date and time</text><text class="at" x="62.0" y="295.0">Withdrawn at</text><text class="ty" x="217.8" y="295.0" text-anchor="end">Date and time</text></g></a><a href="#l-order"><g class="ent" data-key="order"><rect class="bx" x="640.0" y="81.0" width="202.9" height="158.0" rx="6"/><path class="hd" fill="#e6edf8" d="M640.5 111.0v-23.5a6 6 0 0 1 6-6h189.9a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="652.0" y="101.0">Order</text><text class="km" x="652.0" y="129.0">PK</text><text class="at k" x="678.0" y="129.0">Order number</text><text class="ty" x="830.9" y="129.0" text-anchor="end">Identifier</text><path class="sep" d="M640.0 135.0h202.9"/><text class="km" x="652.0" y="149.0">FK</text><text class="at" x="678.0" y="149.0">Member ID</text><text class="ty" x="830.9" y="149.0" text-anchor="end">Identifier</text><text class="km" x="652.0" y="169.0">FK</text><text class="at" x="678.0" y="169.0">Address ID</text><text class="ty" x="830.9" y="169.0" text-anchor="end">Identifier</text><text class="at" x="678.0" y="189.0">Status</text><text class="ty" x="830.9" y="189.0" text-anchor="end">Code</text><text class="at" x="678.0" y="209.0">Ordered at</text><text class="ty" x="830.9" y="209.0" text-anchor="end">Date and time</text><text class="at" x="678.0" y="229.0">Cancelled at</text><text class="ty" x="830.9" y="229.0" text-anchor="end">Date and time</text></g></a><a href="#l-order_item"><g class="ent" data-key="order_item"><rect class="bx" x="935.9" y="168.0" width="225.6" height="138.0" rx="6"/><path class="hd" fill="#e6edf8" d="M936.4 198.0v-23.5a6 6 0 0 1 6-6h212.6a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="947.9" y="188.0">Order item</text><text class="km" x="947.9" y="216.0">PK/FK/AK</text><text class="at k" x="1006.7" y="216.0">Order number</text><text class="ty" x="1149.5" y="216.0" text-anchor="end">Identifier</text><text class="km" x="947.9" y="236.0">PK</text><text class="at k" x="1006.7" y="236.0">Line number</text><text class="ty" x="1149.5" y="236.0" text-anchor="end">Integer</text><path class="sep" d="M935.9 242.0h225.6"/><text class="km" x="947.9" y="256.0">FK/AK</text><text class="at" x="1006.7" y="256.0">Product ID</text><text class="ty" x="1149.5" y="256.0" text-anchor="end">Identifier</text><text class="at" x="1006.7" y="276.0">Quantity</text><text class="ty" x="1149.5" y="276.0" text-anchor="end">Integer</text><text class="at" x="1006.7" y="296.0">Unit price</text><text class="ty" x="1149.5" y="296.0" text-anchor="end">Decimal(12,2)</text></g></a><a href="#l-payment"><g class="ent" data-key="payment"><rect class="bx" x="944.5" y="24.0" width="208.4" height="118.0" rx="6"/><path class="hd" fill="#e6edf8" d="M945.0 54.0v-23.5a6 6 0 0 1 6-6h195.4a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="956.5" y="44.0">Payment</text><text class="km" x="956.5" y="72.0">PK</text><text class="at k" x="998.0" y="72.0">Payment ID</text><text class="ty" x="1140.9" y="72.0" text-anchor="end">Identifier</text><path class="sep" d="M944.5 78.0h208.4"/><text class="km" x="956.5" y="92.0">FK/AK</text><text class="at" x="998.0" y="92.0">Order number</text><text class="ty" x="1140.9" y="92.0" text-anchor="end">Identifier</text><text class="at" x="998.0" y="112.0">Amount</text><text class="ty" x="1140.9" y="112.0" text-anchor="end">Decimal(12,2)</text><text class="at" x="998.0" y="132.0">Paid at</text><text class="ty" x="1140.9" y="132.0" text-anchor="end">Date and time</text></g></a><a href="#l-product"><g class="ent" data-key="product"><rect class="bx" x="646.9" y="265.0" width="189.0" height="118.0" rx="6"/><path class="hd" fill="#fbefd5" d="M647.4 295.0v-23.5a6 6 0 0 1 6-6h176.0a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="658.9" y="285.0">Product</text><text class="km" x="658.9" y="313.0">PK</text><text class="at k" x="684.9" y="313.0">Product ID</text><text class="ty" x="823.9" y="313.0" text-anchor="end">Identifier</text><path class="sep" d="M646.9 319.0h189.0"/><text class="km" x="658.9" y="333.0">FK</text><text class="at" x="684.9" y="333.0">Category ID</text><text class="ty" x="823.9" y="333.0" text-anchor="end">Identifier</text><text class="at" x="684.9" y="353.0">Name</text><text class="ty" x="823.9" y="353.0" text-anchor="end">Text(200)</text><text class="at" x="684.9" y="373.0">Price</text><text class="ty" x="823.9" y="373.0" text-anchor="end">Decimal(12,2)</text></g></a></svg></div><p class="note">Crow&#x27;s foot notation. A solid line is an identifying relationship, a dashed line a non-identifying one. Point at an entity to see what it is connected to; click it to jump to its definition.</p><div class="browse"><aside class="picker"><div class="tools"><input class="filter" type="search" placeholder="Search name, key, attribute, column"><select class="area"><option value="">Area: All</option><option value="MEM">Member</option><option value="ORD">Order</option><option value="PRD">Product</option></select></div><div class="shown"><b>7</b> / 7</div><ul class="picks"><li class="group">Member MEM</li><li><a class="pick" href="#l-delivery_address" data-area="MEM" data-own="delivery_address delivery address" data-search="delivery_address delivery address address id address_id|member id member_id|recipient recipient|postal code postal_code|address address_line|default address is_default" data-parts="Address ID address_id|Member ID member_id|Recipient recipient|Postal code postal_code|Address address_line|Default address is_default"><b>Delivery address</b><span class="pmeta"><span class="mono">delivery_address</span><span>6 attributes</span><span>3NF</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#l-member" data-area="MEM" data-own="member member" data-search="member member member id member_id|email address email|password hash password_hash|name name|status status|joined at joined_at|withdrawn at withdrawn_at" data-parts="Member ID member_id|Email address email|Password hash password_hash|Name name|Status status|Joined at joined_at|Withdrawn at withdrawn_at"><b>Member</b><span class="pmeta"><span class="mono">member</span><span>7 attributes</span><span>BCNF</span></span><span class="hitline"></span></a></li><li class="group">Order ORD</li><li><a class="pick" href="#l-order" data-area="ORD" data-own="order order" data-search="order order order number order_no|member id member_id|address id address_id|status status|ordered at ordered_at|cancelled at cancelled_at" data-parts="Order number order_no|Member ID member_id|Address ID address_id|Status status|Ordered at ordered_at|Cancelled at cancelled_at"><b>Order</b><span class="pmeta"><span class="mono">order</span><span>6 attributes</span><span>3NF</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#l-order_item" data-area="ORD" data-own="order_item order item" data-search="order_item order item order number order_no|line number line_no|product id product_id|quantity quantity|unit price unit_price" data-parts="Order number order_no|Line number line_no|Product ID product_id|Quantity quantity|Unit price unit_price"><b>Order item</b><span class="pmeta"><span class="mono">order_item</span><span>5 attributes</span><span>BCNF</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#l-payment" data-area="ORD" data-own="payment payment" data-search="payment payment payment id payment_id|order number order_no|amount amount|paid at paid_at" data-parts="Payment ID payment_id|Order number order_no|Amount amount|Paid at paid_at"><b>Payment</b><span class="pmeta"><span class="mono">payment</span><span>4 attributes</span><span>BCNF</span></span><span class="hitline"></span></a></li><li class="group">Product PRD</li><li><a class="pick" href="#l-category" data-area="PRD" data-own="category category" data-search="category category category id category_id|parent category id parent_id|name name" data-parts="Category ID category_id|Parent category ID parent_id|Name name"><b>Category</b><span class="pmeta"><span class="mono">category</span><span>3 attributes</span><span>3NF</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#l-product" data-area="PRD" data-own="product product" data-search="product product product id product_id|category id category_id|name name|price price" data-parts="Product ID product_id|Category ID category_id|Name name|Price price"><b>Product</b><span class="pmeta"><span class="mono">product</span><span>4 attributes</span><span>3NF</span></span><span class="hitline"></span></a></li><li class="nothing">Nothing matches.</li></ul></aside><div class="detail"><section class="card" id="l-delivery_address"><h3>Delivery address<span class="cc">delivery_address</span><span class="right"><span class="pill">MEM</span></span></h3><p class="def">A place a member has registered to receive orders.<span class="sub">REQ-MEM-003</span></p><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Attribute</th><th>Key</th><th>Type</th><th>Required</th><th>Refers to</th><th>Definition</th></tr></thead><tbody><tr data-part="address_id address id"><td class="n">1</td><td class="name">Address ID<span class="sub mono">address_id</span></td><td class="k">PK</td><td class="nowrap">Identifier</td><td class="center">●</td><td></td><td></td></tr><tr data-part="member_id member id"><td class="n">2</td><td class="name">Member ID<span class="sub mono">member_id</span></td><td class="k">FK</td><td class="nowrap">Identifier</td><td class="center">●</td><td><a class="ref" href="#l-member">Member</a>.Member ID</td><td></td></tr><tr data-part="recipient recipient"><td class="n">3</td><td class="name">Recipient<span class="sub mono">recipient</span></td><td class="k"></td><td class="nowrap">Text(100)</td><td class="center">●</td><td></td><td>Who receives the parcel; may differ from the member.<span class="sub">REQ-MEM-006</span></td></tr><tr data-part="postal_code postal code"><td class="n">4</td><td class="name">Postal code<span class="sub mono">postal_code</span></td><td class="k"></td><td class="nowrap">Text(10)</td><td class="center">●</td><td></td><td>Postal code of the address.<span class="sub">REQ-MEM-006</span></td></tr><tr data-part="address_line address"><td class="n">5</td><td class="name">Address<span class="sub mono">address_line</span></td><td class="k"></td><td class="nowrap">Text(200)</td><td class="center">●</td><td></td><td>Street address down to the room number.<span class="sub">REQ-MEM-006</span></td></tr><tr data-part="is_default default address"><td class="n">6</td><td class="name">Default address<span class="sub mono">is_default</span></td><td class="k"></td><td class="nowrap">Yes/No</td><td class="center">●</td><td></td><td>The address offered first when ordering.<span class="sub">At most one default per member.</span><span class="sub">REQ-MEM-006</span></td></tr></tbody></table></div><h4>Normalization <span class="pill stage-confirmed">3NF</span></h4><ul class="dep"><li>Address ID<span class="arrow">&rarr;</span>Member ID, Recipient, Postal code, Address, Default address</li></ul></section><section class="card" id="l-member"><h3>Member<span class="cc">member</span><span class="right"><span class="pill">MEM</span></span></h3><p class="def">A person who has signed up and can order.<span class="sub">REQ-MEM-001<br>REQ-MEM-002</span></p><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Attribute</th><th>Key</th><th>Type</th><th>Required</th><th>Refers to</th><th>Definition</th></tr></thead><tbody><tr data-part="member_id member id"><td class="n">1</td><td class="name">Member ID<span class="sub mono">member_id</span></td><td class="k">PK</td><td class="nowrap">Identifier</td><td class="center">●</td><td></td><td>Issued at sign-up; never reused.</td></tr><tr data-part="email email address"><td class="n">2</td><td class="name">Email address<span class="sub mono">email</span></td><td class="k">AK</td><td class="nowrap">Text(254)</td><td class="center">●</td><td></td><td>Used to log in.<span class="sub">REQ-MEM-001</span></td></tr><tr data-part="password_hash password hash"><td class="n">3</td><td class="name">Password hash<span class="sub mono">password_hash</span></td><td class="k"></td><td class="nowrap">Text(255)</td><td class="center">●</td><td></td><td>The result of a one-way hash; the password itself is never stored.<span class="sub">REQ-COM-002</span></td></tr><tr data-part="name name"><td class="n">4</td><td class="name">Name<span class="sub mono">name</span></td><td class="k"></td><td class="nowrap">Text(100)</td><td class="center">●</td><td></td><td>The name the member gave at sign-up, shown on orders.<span class="sub">REQ-MEM-001</span></td></tr><tr data-part="status status"><td class="n">5</td><td class="name">Status<span class="sub mono">status</span></td><td class="k"></td><td class="nowrap">Code</td><td class="center">●</td><td></td><td>Whether the member can still log in and order.<span class="sub">Member status (member_status): <code>ACTIVE</code> Active, <code>WITHDRAWN</code> Withdrawn, <code>DORMANT</code> Dormant (retired)</span><span class="sub">REQ-MEM-002</span></td></tr><tr data-part="joined_at joined at"><td class="n">6</td><td class="name">Joined at<span class="sub mono">joined_at</span></td><td class="k"></td><td class="nowrap">Date and time</td><td class="center">●</td><td></td><td>When sign-up was completed.<span class="sub">REQ-MEM-001</span></td></tr><tr data-part="withdrawn_at withdrawn at"><td class="n">7</td><td class="name">Withdrawn at<span class="sub mono">withdrawn_at</span></td><td class="k"></td><td class="nowrap">Date and time</td><td class="center"></td><td></td><td>Empty while the member is active.<span class="sub">Order records are kept after withdrawal; see REQ-MEM-002.</span><span class="sub">REQ-MEM-002</span></td></tr></tbody></table></div><p class="note">Alternate keys (AK): Email address</p><h4>Normalization <span class="pill stage-confirmed">BCNF</span></h4><ul class="dep"><li>Member ID<span class="arrow">&rarr;</span>Email address, Password hash, Name, Status, Joined at, Withdrawn at</li><li>Email address<span class="arrow">&rarr;</span>Member ID <span class="sub">email is a candidate key</span></li></ul></section><section class="card" id="l-order"><h3>Order<span class="cc">order</span><span class="right"><span class="pill">ORD</span></span></h3><p class="def">One purchase by a member, delivered to one address.<span class="sub">REQ-ORD-001<br>REQ-ORD-002<br>REQ-ORD-003</span></p><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Attribute</th><th>Key</th><th>Type</th><th>Required</th><th>Refers to</th><th>Definition</th></tr></thead><tbody><tr data-part="order_no order number"><td class="n">1</td><td class="name">Order number<span class="sub mono">order_no</span></td><td class="k">PK</td><td class="nowrap">Identifier</td><td class="center">●</td><td></td><td></td></tr><tr data-part="member_id member id"><td class="n">2</td><td class="name">Member ID<span class="sub mono">member_id</span></td><td class="k">FK</td><td class="nowrap">Identifier</td><td class="center">●</td><td><a class="ref" href="#l-member">Member</a>.Member ID</td><td></td></tr><tr data-part="address_id address id"><td class="n">3</td><td class="name">Address ID<span class="sub mono">address_id</span></td><td class="k">FK</td><td class="nowrap">Identifier</td><td class="center">●</td><td><a class="ref" href="#l-delivery_address">Delivery address</a>.Address ID</td><td><span class="sub">Can be changed until picking starts.</span><span class="sub">REQ-ORD-002</span></td></tr><tr data-part="status status"><td class="n">4</td><td class="name">Status<span class="sub mono">status</span></td><td class="k"></td><td class="nowrap">Code</td><td class="center">●</td><td></td><td>How far the order has progressed.<span class="sub">Order status (order_status): <code>PAID</code> Paid, <code>PICKING</code> Picking, <code>SHIPPED</code> Shipped, <code>CANCELLED</code> Cancelled</span><span class="sub">REQ-ORD-001</span></td></tr><tr data-part="ordered_at ordered at"><td class="n">5</td><td class="name">Ordered at<span class="sub mono">ordered_at</span></td><td class="k"></td><td class="nowrap">Date and time</td><td class="center">●</td><td></td><td>When the order was placed.<span class="sub">REQ-ORD-004</span></td></tr><tr data-part="cancelled_at cancelled at"><td class="n">6</td><td class="name">Cancelled at<span class="sub mono">cancelled_at</span></td><td class="k"></td><td class="nowrap">Date and time</td><td class="center"></td><td></td><td>When the order was cancelled; empty otherwise.<span class="sub">Cancellation is possible within 1 hour of payment.</span><span class="sub">REQ-ORD-001</span></td></tr></tbody></table></div><h4>Normalization <span class="pill stage-confirmed">3NF</span></h4><ul class="dep"><li>Order number<span class="arrow">&rarr;</span>Member ID, Address ID, Status, Ordered at, Cancelled at</li></ul><div class="table-wrap"><table class=""><thead><tr><th>Violated</th><th>Problem</th><th>Change</th></tr></thead><tbody><tr><td class="center">3NF</td><td>The member&#x27;s name was kept on the order, but it depends on the member, not on the order.</td><td>Removed; the name is read from Member.</td></tr></tbody></table></div></section><section class="card" id="l-order_item"><h3>Order item<span class="cc">order_item</span><span class="right"><span class="pill">ORD</span></span></h3><p class="def">One product within an order, with the quantity and the price at the time of ordering.<span class="sub">REQ-ORD-004</span></p><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Attribute</th><th>Key</th><th>Type</th><th>Required</th><th>Refers to</th><th>Definition</th></tr></thead><tbody><tr data-part="order_no order number"><td class="n">1</td><td class="name">Order number<span class="sub mono">order_no</span></td><td class="k">PK/FK/AK</td><td class="nowrap">Identifier</td><td class="center">●</td><td><a class="ref" href="#l-order">Order</a>.Order number</td><td></td></tr><tr data-part="line_no line number"><td class="n">2</td><td class="name">Line number<span class="sub mono">line_no</span></td><td class="k">PK</td><td class="nowrap">Integer</td><td class="center">●</td><td></td><td></td></tr><tr data-part="product_id product id"><td class="n">3</td><td class="name">Product ID<span class="sub mono">product_id</span></td><td class="k">FK/AK</td><td class="nowrap">Identifier</td><td class="center">●</td><td><a class="ref" href="#l-product">Product</a>.Product ID</td><td></td></tr><tr data-part="quantity quantity"><td class="n">4</td><td class="name">Quantity<span class="sub mono">quantity</span></td><td class="k"></td><td class="nowrap">Integer</td><td class="center">●</td><td></td><td>How many of the product were ordered.<span class="sub">1 or more.</span></td></tr><tr data-part="unit_price unit price"><td class="n">5</td><td class="name">Unit price<span class="sub mono">unit_price</span></td><td class="k"></td><td class="nowrap">Decimal(12,2)</td><td class="center">●</td><td></td><td>The price when the order was placed; later price changes do not affect it.</td></tr></tbody></table></div><p class="note">Alternate keys (AK): Order number, Product ID</p><h4>Normalization <span class="pill stage-confirmed">BCNF</span></h4><ul class="dep"><li>Order number, Line number<span class="arrow">&rarr;</span>Product ID, Quantity, Unit price</li></ul><div class="table-wrap"><table class=""><thead><tr><th>Violated</th><th>Problem</th><th>Change</th></tr></thead><tbody><tr><td class="center">2NF</td><td>The order date was kept on each item, but it depends on the order number alone, a part of the key.</td><td>Moved to Order.</td></tr><tr><td class="center">3NF</td><td>The product name was kept on the item, but it depends on the product.</td><td>Removed. The unit price stays: it is the price at the time of ordering, a fact about the item.</td></tr></tbody></table></div></section><section class="card" id="l-payment"><h3>Payment<span class="cc">payment</span><span class="right"><span class="pill">ORD</span></span></h3><p class="def">The payment made for an order.<span class="sub">REQ-ORD-005</span></p><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Attribute</th><th>Key</th><th>Type</th><th>Required</th><th>Refers to</th><th>Definition</th></tr></thead><tbody><tr data-part="payment_id payment id"><td class="n">1</td><td class="name">Payment ID<span class="sub mono">payment_id</span></td><td class="k">PK</td><td class="nowrap">Identifier</td><td class="center">●</td><td></td><td></td></tr><tr data-part="order_no order number"><td class="n">2</td><td class="name">Order number<span class="sub mono">order_no</span></td><td class="k">FK/AK</td><td class="nowrap">Identifier</td><td class="center">●</td><td><a class="ref" href="#l-order">Order</a>.Order number</td><td></td></tr><tr data-part="amount amount"><td class="n">3</td><td class="name">Amount<span class="sub mono">amount</span></td><td class="k"></td><td class="nowrap">Decimal(12,2)</td><td class="center">●</td><td></td><td>The amount charged.</td></tr><tr data-part="paid_at paid at"><td class="n">4</td><td class="name">Paid at<span class="sub mono">paid_at</span></td><td class="k"></td><td class="nowrap">Date and time</td><td class="center">●</td><td></td><td>When the payment succeeded.<span class="sub">The 1 hour for cancellation counts from here.</span><span class="sub">REQ-ORD-001</span></td></tr></tbody></table></div><p class="note">Alternate keys (AK): Order number</p><h4>Normalization <span class="pill stage-confirmed">BCNF</span></h4><ul class="dep"><li>Payment ID<span class="arrow">&rarr;</span>Order number, Amount, Paid at</li></ul></section><section class="card" id="l-category"><h3>Category<span class="cc">category</span><span class="right"><span class="pill">PRD</span></span></h3><p class="def">A group of products; categories form a tree.<span class="sub">REQ-PRD-002</span></p><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Attribute</th><th>Key</th><th>Type</th><th>Required</th><th>Refers to</th><th>Definition</th></tr></thead><tbody><tr data-part="category_id category id"><td class="n">1</td><td class="name">Category ID<span class="sub mono">category_id</span></td><td class="k">PK</td><td class="nowrap">Identifier</td><td class="center">●</td><td></td><td></td></tr><tr data-part="parent_id parent category id"><td class="n">2</td><td class="name">Parent category ID<span class="sub mono">parent_id</span></td><td class="k">FK</td><td class="nowrap">Identifier</td><td class="center"></td><td><a class="ref" href="#l-category">Category</a>.Category ID</td><td>Empty for a top-level category.</td></tr><tr data-part="name name"><td class="n">3</td><td class="name">Name<span class="sub mono">name</span></td><td class="k"></td><td class="nowrap">Text(100)</td><td class="center">●</td><td></td><td>The name shown in the category menu.</td></tr></tbody></table></div><h4>Normalization <span class="pill stage-confirmed">3NF</span></h4><ul class="dep"><li>Category ID<span class="arrow">&rarr;</span>Parent category ID, Name</li></ul></section><section class="card" id="l-product"><h3>Product<span class="cc">product</span><span class="right"><span class="pill">PRD</span></span></h3><p class="def">Something the shop sells.<span class="sub">REQ-PRD-001</span></p><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Attribute</th><th>Key</th><th>Type</th><th>Required</th><th>Refers to</th><th>Definition</th></tr></thead><tbody><tr data-part="product_id product id"><td class="n">1</td><td class="name">Product ID<span class="sub mono">product_id</span></td><td class="k">PK</td><td class="nowrap">Identifier</td><td class="center">●</td><td></td><td></td></tr><tr data-part="category_id category id"><td class="n">2</td><td class="name">Category ID<span class="sub mono">category_id</span></td><td class="k">FK</td><td class="nowrap">Identifier</td><td class="center">●</td><td><a class="ref" href="#l-category">Category</a>.Category ID</td><td></td></tr><tr data-part="name name"><td class="n">3</td><td class="name">Name<span class="sub mono">name</span></td><td class="k"></td><td class="nowrap">Text(200)</td><td class="center">●</td><td></td><td>The name shown to members.</td></tr><tr data-part="price price"><td class="n">4</td><td class="name">Price<span class="sub mono">price</span></td><td class="k"></td><td class="nowrap">Decimal(12,2)</td><td class="center">●</td><td></td><td>The current selling price.</td></tr></tbody></table></div><h4>Normalization <span class="pill stage-confirmed">3NF</span></h4><ul class="dep"><li>Product ID<span class="arrow">&rarr;</span>Category ID, Name, Price</li></ul><div class="table-wrap"><table class=""><thead><tr><th>Violated</th><th>Problem</th><th>Change</th></tr></thead><tbody><tr><td class="center">3NF</td><td>The category name was kept on the product, but it depends on the category.</td><td>Moved to Category.</td></tr></tbody></table></div></section></div></div></section><section class="tab" id="tab-physical"><h2 class="stage-title no-js-only">Physical design</h2><div class="proposed"><h2>Proposals waiting for a decision <span class="pill stage-draft">1</span></h2><p class="note">Proposals of the decision register this design waits on. Each is approved or rejected there; the design cannot be confirmed while one waits.</p><div class="table-wrap"><table class=""><thead><tr><th>ID</th><th>Item</th><th>Why</th><th>Where</th></tr></thead><tbody><tr><td class="code nowrap">DEC-001</td><td class="name">Hide orders instead of deleting them</td><td>Add a column that records when an order was hidden from lists, so that orders are never physically deleted.</td><td>orders.deleted_at</td></tr></tbody></table></div></div><p class="note">DBMS: <b>PostgreSQL 17</b> (docs/design/architecture: Shop database) &middot; <button class="copy" data-copy="ddl-all" data-done="Copied">Copy the whole DDL</button></p><pre class="ddl" id="ddl-all" hidden>-- Online shop renewal
+-- PostgreSQL 17
+-- Generated from docs/design/database/source. Do not edit; change the source and render again.
+
+CREATE TABLE categories (
+    category_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    parent_id bigint NULL,
+    name varchar(100) NOT NULL,
+    CONSTRAINT pk_categories PRIMARY KEY (category_id)
+);
+COMMENT ON TABLE categories IS &#x27;Category&#x27;;
+COMMENT ON COLUMN categories.category_id IS &#x27;Category ID&#x27;;
+COMMENT ON COLUMN categories.parent_id IS &#x27;Parent category ID&#x27;;
+COMMENT ON COLUMN categories.name IS &#x27;Name&#x27;;
+
+CREATE TABLE members (
+    member_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    email varchar(254) NOT NULL,
+    password_hash varchar(255) NOT NULL,
+    name varchar(100) NOT NULL,
+    status varchar(10) DEFAULT &#x27;ACTIVE&#x27; NOT NULL,
+    joined_at timestamptz DEFAULT now() NOT NULL,
+    withdrawn_at timestamptz NULL,
+    CONSTRAINT pk_members PRIMARY KEY (member_id),
+    CONSTRAINT uk_members_1 UNIQUE (email)
+);
+CREATE INDEX ix_members_status ON members (status);
+COMMENT ON TABLE members IS &#x27;Member&#x27;;
+COMMENT ON COLUMN members.member_id IS &#x27;Member ID&#x27;;
+COMMENT ON COLUMN members.email IS &#x27;Email address&#x27;;
+COMMENT ON COLUMN members.password_hash IS &#x27;Password hash&#x27;;
+COMMENT ON COLUMN members.name IS &#x27;Name&#x27;;
+COMMENT ON COLUMN members.status IS &#x27;Status&#x27;;
+COMMENT ON COLUMN members.joined_at IS &#x27;Joined at&#x27;;
+COMMENT ON COLUMN members.withdrawn_at IS &#x27;Withdrawn at&#x27;;
+
+CREATE TABLE delivery_addresses (
+    address_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    member_id bigint NOT NULL,
+    recipient varchar(100) NOT NULL,
+    postal_code varchar(10) NOT NULL,
+    address_line varchar(200) NOT NULL,
+    is_default boolean DEFAULT false NOT NULL,
+    CONSTRAINT pk_delivery_addresses PRIMARY KEY (address_id)
+);
+CREATE INDEX ix_delivery_addresses_member ON delivery_addresses (member_id);
+COMMENT ON TABLE delivery_addresses IS &#x27;Delivery address&#x27;;
+COMMENT ON COLUMN delivery_addresses.address_id IS &#x27;Address ID&#x27;;
+COMMENT ON COLUMN delivery_addresses.member_id IS &#x27;Member ID&#x27;;
+COMMENT ON COLUMN delivery_addresses.recipient IS &#x27;Recipient&#x27;;
+COMMENT ON COLUMN delivery_addresses.postal_code IS &#x27;Postal code&#x27;;
+COMMENT ON COLUMN delivery_addresses.address_line IS &#x27;Address&#x27;;
+COMMENT ON COLUMN delivery_addresses.is_default IS &#x27;Default address&#x27;;
+
+CREATE TABLE orders (
+    order_no bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    member_id bigint NOT NULL,
+    address_id bigint NOT NULL,
+    status varchar(10) DEFAULT &#x27;PAID&#x27; NOT NULL,
+    ordered_at timestamptz DEFAULT now() NOT NULL,
+    cancelled_at timestamptz NULL,
+    CONSTRAINT pk_orders PRIMARY KEY (order_no),
+    CONSTRAINT ck_orders_status CHECK (status IN (&#x27;PAID&#x27;, &#x27;PICKING&#x27;, &#x27;SHIPPED&#x27;, &#x27;CANCELLED&#x27;))
+);
+CREATE INDEX ix_orders_member_ordered ON orders (member_id, ordered_at DESC);
+COMMENT ON TABLE orders IS &#x27;Order&#x27;;
+COMMENT ON COLUMN orders.order_no IS &#x27;Order number&#x27;;
+COMMENT ON COLUMN orders.member_id IS &#x27;Member ID&#x27;;
+COMMENT ON COLUMN orders.address_id IS &#x27;Address ID&#x27;;
+COMMENT ON COLUMN orders.status IS &#x27;Status&#x27;;
+COMMENT ON COLUMN orders.ordered_at IS &#x27;Ordered at&#x27;;
+COMMENT ON COLUMN orders.cancelled_at IS &#x27;Cancelled at&#x27;;
+
+CREATE TABLE products (
+    product_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    category_id bigint NOT NULL,
+    name varchar(200) NOT NULL,
+    price numeric(12,2) NOT NULL,
+    CONSTRAINT pk_products PRIMARY KEY (product_id)
+);
+CREATE INDEX ix_products_category ON products (category_id);
+COMMENT ON TABLE products IS &#x27;Product&#x27;;
+COMMENT ON COLUMN products.product_id IS &#x27;Product ID&#x27;;
+COMMENT ON COLUMN products.category_id IS &#x27;Category ID&#x27;;
+COMMENT ON COLUMN products.name IS &#x27;Name&#x27;;
+COMMENT ON COLUMN products.price IS &#x27;Price&#x27;;
+
+CREATE TABLE order_items (
+    order_no bigint NOT NULL,
+    line_no smallint NOT NULL,
+    product_id bigint NOT NULL,
+    quantity integer NOT NULL,
+    unit_price numeric(12,2) NOT NULL,
+    CONSTRAINT pk_order_items PRIMARY KEY (order_no, line_no),
+    CONSTRAINT uk_order_items_1 UNIQUE (order_no, product_id)
+);
+CREATE INDEX ix_order_items_product ON order_items (product_id);
+COMMENT ON TABLE order_items IS &#x27;Order item&#x27;;
+COMMENT ON COLUMN order_items.order_no IS &#x27;Order number&#x27;;
+COMMENT ON COLUMN order_items.line_no IS &#x27;Line number&#x27;;
+COMMENT ON COLUMN order_items.product_id IS &#x27;Product ID&#x27;;
+COMMENT ON COLUMN order_items.quantity IS &#x27;Quantity&#x27;;
+COMMENT ON COLUMN order_items.unit_price IS &#x27;Unit price&#x27;;
+
+CREATE TABLE payments (
+    payment_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    order_no bigint NOT NULL,
+    amount numeric(12,2) NOT NULL,
+    paid_at timestamptz NOT NULL,
+    created_at timestamptz DEFAULT now() NOT NULL,
+    CONSTRAINT pk_payments PRIMARY KEY (payment_id),
+    CONSTRAINT uk_payments_1 UNIQUE (order_no)
+);
+COMMENT ON TABLE payments IS &#x27;Payment&#x27;;
+COMMENT ON COLUMN payments.payment_id IS &#x27;Payment ID&#x27;;
+COMMENT ON COLUMN payments.order_no IS &#x27;Order number&#x27;;
+COMMENT ON COLUMN payments.amount IS &#x27;Amount&#x27;;
+COMMENT ON COLUMN payments.paid_at IS &#x27;Paid at&#x27;;
+COMMENT ON COLUMN payments.created_at IS &#x27;When the row was created.&#x27;;
+
+ALTER TABLE categories ADD CONSTRAINT fk_categories_parent_id FOREIGN KEY (parent_id) REFERENCES categories (category_id);
+ALTER TABLE delivery_addresses ADD CONSTRAINT fk_delivery_addresses_member_id FOREIGN KEY (member_id) REFERENCES members (member_id);
+ALTER TABLE orders ADD CONSTRAINT fk_orders_member_id FOREIGN KEY (member_id) REFERENCES members (member_id);
+ALTER TABLE orders ADD CONSTRAINT fk_orders_address_id FOREIGN KEY (address_id) REFERENCES delivery_addresses (address_id);
+ALTER TABLE products ADD CONSTRAINT fk_products_category_id FOREIGN KEY (category_id) REFERENCES categories (category_id);
+ALTER TABLE order_items ADD CONSTRAINT fk_order_items_order_no FOREIGN KEY (order_no) REFERENCES orders (order_no) ON DELETE CASCADE;
+ALTER TABLE order_items ADD CONSTRAINT fk_order_items_product_id FOREIGN KEY (product_id) REFERENCES products (product_id);
+ALTER TABLE payments ADD CONSTRAINT fk_payments_order_no FOREIGN KEY (order_no) REFERENCES orders (order_no);
+</pre><p class="note">DDL run: <span class="pill stage-confirmed">Passed</span> PostgreSQL 16.15, 2026-12-08. Run on 16.15, not on 17; to be run again on the target version.</p><details class="fold"><summary>Looked up for this version<span class="count">2</span></summary><div class="table-wrap"><table class=""><thead><tr><th>What</th><th>Source</th><th>Checked</th></tr></thead><tbody><tr><td>Identity columns (GENERATED ... AS IDENTITY) instead of serial</td><td>https://www.postgresql.org/docs/17/ddl-identity-columns.html</td><td class="center nowrap">2026-12-05</td></tr><tr><td>timestamptz for points in time; identifier length limit of 63 bytes</td><td>https://www.postgresql.org/docs/17/datatype-datetime.html</td><td class="center nowrap">2026-12-05</td></tr></tbody></table></div></details><details class="fold" open><summary>Expected rows<span class="count">7</span></summary><p class="note">About how many rows each table holds at the time its basis names, largest first. An exact figure is given where it is known.</p><div class="table-wrap"><table class=""><thead><tr><th>Table</th><th>Entity</th><th>Rows</th><th>Growth</th><th>Based on</th></tr></thead><tbody><tr><td class="mono name"><a class="plainlink" href="#p-order">orders</a></td><td>Order</td><td class="nowrap">100,000 or more, fewer than 1,000,000</td><td>about 44,000 a year at 120 orders a day</td><td>Phone orders of the last 12 months: 120 a day. Counted three years after launch.</td></tr><tr><td class="mono name"><a class="plainlink" href="#p-order_item">order_items</a></td><td>Order item</td><td class="nowrap">100,000 or more, fewer than 1,000,000</td><td>about 3 an order</td><td>Worked out from orders.</td></tr><tr><td class="mono name"><a class="plainlink" href="#p-payment">payments</a></td><td>Payment</td><td class="nowrap">10,000 or more, fewer than 100,000</td><td>one an order, more when a payment is retried</td><td>Worked out from orders.</td></tr><tr><td class="mono name"><a class="plainlink" href="#p-delivery_address">delivery_addresses</a></td><td>Delivery address</td><td class="nowrap">1,000 or more, fewer than 10,000</td><td>one or two a member</td><td>Worked out from the number of members.</td></tr><tr><td class="mono name"><a class="plainlink" href="#p-member">members</a></td><td>Member</td><td class="nowrap">about 3,000 (1,000 or more, fewer than 10,000)</td><td>about 5,000 a year</td><td>Purchasing team, meeting of 2026-12-01</td></tr><tr><td class="mono name"><a class="plainlink" href="#p-product">products</a></td><td>Product</td><td class="nowrap">1,000 or more, fewer than 10,000</td><td></td><td>&quot;A little over a thousand products&quot;, purchasing team, 2026-12-01</td></tr><tr><td class="mono name"><a class="plainlink" href="#p-category">categories</a></td><td>Category</td><td class="nowrap">10 or more, fewer than 100</td><td></td><td>&quot;About thirty categories&quot;, purchasing team, 2026-12-01</td></tr></tbody></table></div></details><details class="fold" open><summary>Conventions<span class="count">1</span></summary><div class="table-wrap"><table class=""><thead><tr><th>Convention</th><th>Rule</th><th>Requirements</th></tr></thead><tbody><tr><td class="mono name">audit</td><td>A table that records money keeps when each row was created.</td><td>REQ-COM-004</td></tr></tbody></table></div></details><div class="diagram-bar"><button class="copy zoom" data-full="Actual size" data-fit="Fit to width">Actual size</button></div><div class="diagram"><svg class="erd" xmlns="http://www.w3.org/2000/svg" width="1292" height="442" viewBox="0 0 1292 442" role="img" aria-label="Physical design"><g class="edge dashed" data-a="category" data-b="product"><path class="ln" d="M553.9 389.0H667.6V339.0H721.1"/><path class="mk" d="M560.9 383.0v12"/><path class="mk" d="M565.9 383.0v12"/><path class="mk" d="M709.1 339.0L721.1 333.0M709.1 339.0L721.1 345.0"/><circle class="mk o" cx="701.1" cy="339.0" r="4"/></g><g class="edge dashed" data-a="product" data-b="order_item"><path class="ln" d="M882.6 339.0H956.6V287.5H992.9"/><path class="mk" d="M889.6 333.0v12"/><path class="mk" d="M894.6 333.0v12"/><path class="mk" d="M980.9 287.5L992.9 281.5M980.9 287.5L992.9 293.5"/><circle class="mk o" cx="972.9" cy="287.5" r="4"/></g><g class="edge dashed" data-a="delivery_address" data-b="order"><path class="ln" d="M610.9 175.0H647.1V139.5H703.9"/><path class="mk" d="M617.9 169.0v12"/><path class="mk" d="M622.9 169.0v12"/><path class="mk" d="M691.9 139.5L703.9 133.5M691.9 139.5L703.9 145.5"/><circle class="mk o" cx="683.9" cy="139.5" r="4"/></g><g class="edge" data-a="order" data-b="order_item"><path class="ln" d="M899.9 210.5H946.4V226.5H992.9"/><path class="mk" d="M906.9 204.5v12"/><path class="mk" d="M911.9 204.5v12"/><path class="mk" d="M980.9 226.5L992.9 220.5M980.9 226.5L992.9 232.5"/><path class="mk" d="M976.9 220.5v12"/></g><g class="edge dashed" data-a="order" data-b="payment"><path class="ln" d="M899.9 139.5H936.1V93.0H1003.5"/><path class="mk" d="M906.9 133.5v12"/><path class="mk" d="M911.9 133.5v12"/><path class="mk" d="M996.5 87.0v12"/><circle class="mk o" cx="987.5" cy="93.0" r="4"/></g><g class="edge dashed" data-a="member" data-b="delivery_address"><path class="ln" d="M241.3 190.5H277.9V175.0H325.3"/><path class="mk" d="M248.3 184.5v12"/><path class="mk" d="M253.3 184.5v12"/><path class="mk" d="M313.3 175.0L325.3 169.0M313.3 175.0L325.3 181.0"/><circle class="mk o" cx="305.3" cy="175.0" r="4"/></g><g class="edge dashed" data-a="member" data-b="order"><path class="ln" d="M241.3 271.5H288.6V287.0H468.1H657.4V210.5H703.9"/><path class="mk" d="M248.3 265.5v12"/><path class="mk" d="M253.3 265.5v12"/><path class="mk" d="M691.9 210.5L703.9 204.5M691.9 210.5L703.9 216.5"/><circle class="mk o" cx="683.9" cy="210.5" r="4"/></g><g class="edge dashed" data-a="category" data-b="category"><path class="ln" d="M553.9 330.0h40V356.0H553.9"/><path class="mk" d="M560.9 324.0v12"/><circle class="mk o" cx="569.9" cy="330.0" r="4"/><path class="mk" d="M565.9 356.0L553.9 350.0M565.9 356.0L553.9 362.0"/><circle class="mk o" cx="573.9" cy="356.0" r="4"/></g><a href="#p-category"><g class="ent" data-key="category"><rect class="bx" x="382.2" y="320.0" width="171.7" height="98.0" rx="6"/><path class="hd" fill="#fbefd5" d="M382.7 350.0v-23.5a6 6 0 0 1 6-6h158.7a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="394.2" y="340.0">categories</text><text class="st" x="541.9" y="340.0" text-anchor="end">Category</text><text class="km" x="394.2" y="368.0">PK</text><text class="at k" x="420.2" y="368.0">category_id</text><text class="ty" x="541.9" y="368.0" text-anchor="end">bigint</text><path class="sep" d="M382.2 374.0h171.7"/><text class="km" x="394.2" y="388.0">FK</text><text class="at" x="420.2" y="388.0">parent_id</text><text class="ty" x="541.9" y="388.0" text-anchor="end">bigint</text><text class="at" x="420.2" y="408.0">name</text><text class="ty" x="541.9" y="408.0" text-anchor="end">varchar(100)</text></g></a><a href="#p-delivery_address"><g class="ent" data-key="delivery_address"><rect class="bx" x="325.3" y="96.0" width="285.6" height="158.0" rx="6"/><path class="hd" fill="#e3f1ee" d="M325.8 126.0v-23.5a6 6 0 0 1 6-6h272.6a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="337.3" y="116.0">delivery_addresses</text><text class="st" x="598.9" y="116.0" text-anchor="end">Delivery address</text><text class="km" x="337.3" y="144.0">PK</text><text class="at k" x="363.3" y="144.0">address_id</text><text class="ty" x="598.9" y="144.0" text-anchor="end">bigint</text><path class="sep" d="M325.3 150.0h285.6"/><text class="km" x="337.3" y="164.0">FK</text><text class="at" x="363.3" y="164.0">member_id</text><text class="ty" x="598.9" y="164.0" text-anchor="end">bigint</text><text class="at" x="363.3" y="184.0">recipient</text><text class="ty" x="598.9" y="184.0" text-anchor="end">varchar(100)</text><text class="at" x="363.3" y="204.0">postal_code</text><text class="ty" x="598.9" y="204.0" text-anchor="end">varchar(10)</text><text class="at" x="363.3" y="224.0">address_line</text><text class="ty" x="598.9" y="224.0" text-anchor="end">varchar(200)</text><text class="at" x="363.3" y="244.0">is_default</text><text class="ty" x="598.9" y="244.0" text-anchor="end">boolean</text></g></a><a href="#p-member"><g class="ent" data-key="member"><rect class="bx" x="24.0" y="142.0" width="217.3" height="178.0" rx="6"/><path class="hd" fill="#e3f1ee" d="M24.5 172.0v-23.5a6 6 0 0 1 6-6h204.3a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="36.0" y="162.0">members</text><text class="st" x="229.3" y="162.0" text-anchor="end">Member</text><text class="km" x="36.0" y="190.0">PK</text><text class="at k" x="62.0" y="190.0">member_id</text><text class="ty" x="229.3" y="190.0" text-anchor="end">bigint</text><path class="sep" d="M24.0 196.0h217.3"/><text class="km" x="36.0" y="210.0">AK</text><text class="at" x="62.0" y="210.0">email</text><text class="ty" x="229.3" y="210.0" text-anchor="end">varchar(254)</text><text class="at" x="62.0" y="230.0">password_hash</text><text class="ty" x="229.3" y="230.0" text-anchor="end">varchar(255)</text><text class="at" x="62.0" y="250.0">name</text><text class="ty" x="229.3" y="250.0" text-anchor="end">varchar(100)</text><text class="at" x="62.0" y="270.0">status</text><text class="ty" x="229.3" y="270.0" text-anchor="end">varchar(10)</text><text class="at" x="62.0" y="290.0">joined_at</text><text class="ty" x="229.3" y="290.0" text-anchor="end">timestamptz</text><text class="at" x="62.0" y="310.0">withdrawn_at</text><text class="ty" x="229.3" y="310.0" text-anchor="end">timestamptz</text></g></a><a href="#p-order"><g class="ent" data-key="order"><rect class="bx" x="703.9" y="96.0" width="196.0" height="158.0" rx="6"/><path class="hd" fill="#e6edf8" d="M704.4 126.0v-23.5a6 6 0 0 1 6-6h183.0a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="715.9" y="116.0">orders</text><text class="st" x="887.9" y="116.0" text-anchor="end">Order</text><text class="km" x="715.9" y="144.0">PK</text><text class="at k" x="741.9" y="144.0">order_no</text><text class="ty" x="887.9" y="144.0" text-anchor="end">bigint</text><path class="sep" d="M703.9 150.0h196.0"/><text class="km" x="715.9" y="164.0">FK</text><text class="at" x="741.9" y="164.0">member_id</text><text class="ty" x="887.9" y="164.0" text-anchor="end">bigint</text><text class="km" x="715.9" y="184.0">FK</text><text class="at" x="741.9" y="184.0">address_id</text><text class="ty" x="887.9" y="184.0" text-anchor="end">bigint</text><text class="at" x="741.9" y="204.0">status</text><text class="ty" x="887.9" y="204.0" text-anchor="end">varchar(10)</text><text class="at" x="741.9" y="224.0">ordered_at</text><text class="ty" x="887.9" y="224.0" text-anchor="end">timestamptz</text><text class="at" x="741.9" y="244.0">cancelled_at</text><text class="ty" x="887.9" y="244.0" text-anchor="end">timestamptz</text></g></a><a href="#p-order_item"><g class="ent" data-key="order_item"><rect class="bx" x="992.9" y="188.0" width="225.0" height="138.0" rx="6"/><path class="hd" fill="#e6edf8" d="M993.4 218.0v-23.5a6 6 0 0 1 6-6h212.0a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="1004.9" y="208.0">order_items</text><text class="st" x="1205.9" y="208.0" text-anchor="end">Order item</text><text class="km" x="1004.9" y="236.0">PK/FK/AK</text><text class="at k" x="1063.7" y="236.0">order_no</text><text class="ty" x="1205.9" y="236.0" text-anchor="end">bigint</text><text class="km" x="1004.9" y="256.0">PK</text><text class="at k" x="1063.7" y="256.0">line_no</text><text class="ty" x="1205.9" y="256.0" text-anchor="end">smallint</text><path class="sep" d="M992.9 262.0h225.0"/><text class="km" x="1004.9" y="276.0">FK/AK</text><text class="at" x="1063.7" y="276.0">product_id</text><text class="ty" x="1205.9" y="276.0" text-anchor="end">bigint</text><text class="at" x="1063.7" y="296.0">quantity</text><text class="ty" x="1205.9" y="296.0" text-anchor="end">integer</text><text class="at" x="1063.7" y="316.0">unit_price</text><text class="ty" x="1205.9" y="316.0" text-anchor="end">numeric(12,2)</text></g></a><a href="#p-payment"><g class="ent" data-key="payment"><rect class="bx" x="1003.5" y="24.0" width="203.8" height="138.0" rx="6"/><path class="hd" fill="#e6edf8" d="M1004.0 54.0v-23.5a6 6 0 0 1 6-6h190.8a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="1015.5" y="44.0">payments</text><text class="st" x="1195.3" y="44.0" text-anchor="end">Payment</text><text class="km" x="1015.5" y="72.0">PK</text><text class="at k" x="1057.0" y="72.0">payment_id</text><text class="ty" x="1195.3" y="72.0" text-anchor="end">bigint</text><path class="sep" d="M1003.5 78.0h203.8"/><text class="km" x="1015.5" y="92.0">FK/AK</text><text class="at" x="1057.0" y="92.0">order_no</text><text class="ty" x="1195.3" y="92.0" text-anchor="end">bigint</text><text class="at" x="1057.0" y="112.0">amount</text><text class="ty" x="1195.3" y="112.0" text-anchor="end">numeric(12,2)</text><text class="at" x="1057.0" y="132.0">paid_at</text><text class="ty" x="1195.3" y="132.0" text-anchor="end">timestamptz</text><text class="at" x="1057.0" y="152.0">created_at</text><text class="ty" x="1195.3" y="152.0" text-anchor="end">timestamptz</text></g></a><a href="#p-product"><g class="ent" data-key="product"><rect class="bx" x="721.1" y="280.0" width="161.5" height="118.0" rx="6"/><path class="hd" fill="#fbefd5" d="M721.6 310.0v-23.5a6 6 0 0 1 6-6h148.5a6 6 0 0 1 6 6v23.5z"/><text class="tt" x="733.1" y="300.0">products</text><text class="st" x="870.6" y="300.0" text-anchor="end">Product</text><text class="km" x="733.1" y="328.0">PK</text><text class="at k" x="759.1" y="328.0">product_id</text><text class="ty" x="870.6" y="328.0" text-anchor="end">bigint</text><path class="sep" d="M721.1 334.0h161.5"/><text class="km" x="733.1" y="348.0">FK</text><text class="at" x="759.1" y="348.0">category_id</text><text class="ty" x="870.6" y="348.0" text-anchor="end">bigint</text><text class="at" x="759.1" y="368.0">name</text><text class="ty" x="870.6" y="368.0" text-anchor="end">varchar(200)</text><text class="at" x="759.1" y="388.0">price</text><text class="ty" x="870.6" y="388.0" text-anchor="end">numeric(12,2)</text></g></a></svg></div><p class="note">Crow&#x27;s foot notation. A solid line is an identifying relationship, a dashed line a non-identifying one. Point at an entity to see what it is connected to; click it to jump to its definition.</p><div class="browse"><aside class="picker"><div class="tools"><input class="filter" type="search" placeholder="Search name, key, attribute, column"><select class="area"><option value="">Area: All</option><option value="MEM">Member</option><option value="ORD">Order</option><option value="PRD">Product</option></select></div><div class="shown"><b>7</b> / 7</div><ul class="picks"><li class="group">Member MEM</li><li><a class="pick" href="#p-delivery_address" data-area="MEM" data-own="delivery_addresses delivery address delivery_address" data-search="delivery_addresses delivery address delivery_address address_id address id|member_id member id|recipient recipient|postal_code postal code|address_line address|is_default default address" data-parts="address_id Address ID|member_id Member ID|recipient Recipient|postal_code Postal code|address_line Address|is_default Default address"><b><span class="mono">delivery_addresses</span></b><span class="pmeta"><span>Delivery address</span><span>6 columns</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#p-member" data-area="MEM" data-own="members member member" data-search="members member member member_id member id|email email address|password_hash password hash|name name|status status|joined_at joined at|withdrawn_at withdrawn at" data-parts="member_id Member ID|email Email address|password_hash Password hash|name Name|status Status|joined_at Joined at|withdrawn_at Withdrawn at"><b><span class="mono">members</span></b><span class="pmeta"><span>Member</span><span>7 columns</span></span><span class="hitline"></span></a></li><li class="group">Order ORD</li><li><a class="pick" href="#p-order" data-area="ORD" data-own="orders order order" data-search="orders order order order_no order number|member_id member id|address_id address id|status status|ordered_at ordered at|cancelled_at cancelled at|deleted_at" data-parts="order_no Order number|member_id Member ID|address_id Address ID|status Status|ordered_at Ordered at|cancelled_at Cancelled at|deleted_at"><b><span class="mono">orders</span></b><span class="pmeta"><span>Order</span><span>7 columns</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#p-order_item" data-area="ORD" data-own="order_items order item order_item" data-search="order_items order item order_item order_no order number|line_no line number|product_id product id|quantity quantity|unit_price unit price" data-parts="order_no Order number|line_no Line number|product_id Product ID|quantity Quantity|unit_price Unit price"><b><span class="mono">order_items</span></b><span class="pmeta"><span>Order item</span><span>5 columns</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#p-payment" data-area="ORD" data-own="payments payment payment" data-search="payments payment payment payment_id payment id|order_no order number|amount amount|paid_at paid at|created_at" data-parts="payment_id Payment ID|order_no Order number|amount Amount|paid_at Paid at|created_at"><b><span class="mono">payments</span></b><span class="pmeta"><span>Payment</span><span>5 columns</span></span><span class="hitline"></span></a></li><li class="group">Product PRD</li><li><a class="pick" href="#p-category" data-area="PRD" data-own="categories category category" data-search="categories category category category_id category id|parent_id parent category id|name name" data-parts="category_id Category ID|parent_id Parent category ID|name Name"><b><span class="mono">categories</span></b><span class="pmeta"><span>Category</span><span>3 columns</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#p-product" data-area="PRD" data-own="products product product" data-search="products product product product_id product id|category_id category id|name name|price price" data-parts="product_id Product ID|category_id Category ID|name Name|price Price"><b><span class="mono">products</span></b><span class="pmeta"><span>Product</span><span>4 columns</span></span><span class="hitline"></span></a></li><li class="nothing">Nothing matches.</li></ul></aside><div class="detail"><section class="card" id="p-delivery_address"><h3><span class="mono">delivery_addresses</span><span class="cc">Delivery address</span><span class="right"><span class="pill">MEM</span></span></h3><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Column</th><th>Logical name</th><th>Type</th><th>Null</th><th>Default</th><th>Key</th><th>Comment</th></tr></thead><tbody><tr data-part="address_id address id"><td class="n">1</td><td class="mono name">address_id</td><td>Address ID</td><td class="mono nowrap">bigint<span class="sub mono">GENERATED ALWAYS AS IDENTITY</span></td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">PK</td><td> </td></tr><tr data-part="member_id member id"><td class="n">2</td><td class="mono name">member_id</td><td>Member ID</td><td class="mono nowrap">bigint</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">FK</td><td> </td></tr><tr data-part="recipient recipient"><td class="n">3</td><td class="mono name">recipient</td><td>Recipient</td><td class="mono nowrap">varchar(100)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="postal_code postal code"><td class="n">4</td><td class="mono name">postal_code</td><td>Postal code</td><td class="mono nowrap">varchar(10)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="address_line address"><td class="n">5</td><td class="mono name">address_line</td><td>Address</td><td class="mono nowrap">varchar(200)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="is_default default address"><td class="n">6</td><td class="mono name">is_default</td><td>Default address</td><td class="mono nowrap">boolean</td><td class="center">NOT NULL</td><td class="mono">false</td><td class="k"></td><td> </td></tr></tbody></table></div><h4>Indexes</h4><div class="table-wrap"><table class=""><thead><tr><th>Index</th><th>Columns</th><th>Unique</th><th>Reason</th></tr></thead><tbody><tr><td class="mono name">ix_delivery_addresses_member</td><td class="mono">member_id</td><td class="center"></td><td>Addresses are always listed per member.</td></tr></tbody></table></div><h4>DDL <button class="copy" data-copy="ddl-delivery_address" data-done="Copied">Copy</button></h4><pre class="ddl" id="ddl-delivery_address">CREATE TABLE delivery_addresses (
+    address_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    member_id bigint NOT NULL,
+    recipient varchar(100) NOT NULL,
+    postal_code varchar(10) NOT NULL,
+    address_line varchar(200) NOT NULL,
+    is_default boolean DEFAULT false NOT NULL,
+    CONSTRAINT pk_delivery_addresses PRIMARY KEY (address_id)
+);
+CREATE INDEX ix_delivery_addresses_member ON delivery_addresses (member_id);
+COMMENT ON TABLE delivery_addresses IS &#x27;Delivery address&#x27;;
+COMMENT ON COLUMN delivery_addresses.address_id IS &#x27;Address ID&#x27;;
+COMMENT ON COLUMN delivery_addresses.member_id IS &#x27;Member ID&#x27;;
+COMMENT ON COLUMN delivery_addresses.recipient IS &#x27;Recipient&#x27;;
+COMMENT ON COLUMN delivery_addresses.postal_code IS &#x27;Postal code&#x27;;
+COMMENT ON COLUMN delivery_addresses.address_line IS &#x27;Address&#x27;;
+COMMENT ON COLUMN delivery_addresses.is_default IS &#x27;Default address&#x27;;
+ALTER TABLE delivery_addresses ADD CONSTRAINT fk_delivery_addresses_member_id FOREIGN KEY (member_id) REFERENCES members (member_id);</pre></section><section class="card" id="p-member"><h3><span class="mono">members</span><span class="cc">Member</span><span class="right"><span class="pill">MEM</span></span></h3><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Column</th><th>Logical name</th><th>Type</th><th>Null</th><th>Default</th><th>Key</th><th>Comment</th></tr></thead><tbody><tr data-part="member_id member id"><td class="n">1</td><td class="mono name">member_id</td><td>Member ID</td><td class="mono nowrap">bigint<span class="sub mono">GENERATED ALWAYS AS IDENTITY</span></td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">PK</td><td> </td></tr><tr data-part="email email address"><td class="n">2</td><td class="mono name">email</td><td>Email address</td><td class="mono nowrap">varchar(254)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">AK</td><td> </td></tr><tr data-part="password_hash password hash"><td class="n">3</td><td class="mono name">password_hash</td><td>Password hash</td><td class="mono nowrap">varchar(255)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="name name"><td class="n">4</td><td class="mono name">name</td><td>Name</td><td class="mono nowrap">varchar(100)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="status status"><td class="n">5</td><td class="mono name">status</td><td>Status</td><td class="mono nowrap">varchar(10)</td><td class="center">NOT NULL</td><td class="mono">&#x27;ACTIVE&#x27;</td><td class="k"></td><td> </td></tr><tr data-part="joined_at joined at"><td class="n">6</td><td class="mono name">joined_at</td><td>Joined at</td><td class="mono nowrap">timestamptz</td><td class="center">NOT NULL</td><td class="mono">now()</td><td class="k"></td><td> </td></tr><tr data-part="withdrawn_at withdrawn at"><td class="n">7</td><td class="mono name">withdrawn_at</td><td>Withdrawn at</td><td class="mono nowrap">timestamptz</td><td class="center"></td><td class="mono"></td><td class="k"></td><td> </td></tr></tbody></table></div><h4>Indexes</h4><div class="table-wrap"><table class=""><thead><tr><th>Index</th><th>Columns</th><th>Unique</th><th>Reason</th></tr></thead><tbody><tr><td class="mono name">ix_members_status</td><td class="mono">status</td><td class="center"></td><td>The administrator list filters members by status.</td></tr></tbody></table></div><h4>DDL <button class="copy" data-copy="ddl-member" data-done="Copied">Copy</button></h4><pre class="ddl" id="ddl-member">CREATE TABLE members (
+    member_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    email varchar(254) NOT NULL,
+    password_hash varchar(255) NOT NULL,
+    name varchar(100) NOT NULL,
+    status varchar(10) DEFAULT &#x27;ACTIVE&#x27; NOT NULL,
+    joined_at timestamptz DEFAULT now() NOT NULL,
+    withdrawn_at timestamptz NULL,
+    CONSTRAINT pk_members PRIMARY KEY (member_id),
+    CONSTRAINT uk_members_1 UNIQUE (email)
+);
+CREATE INDEX ix_members_status ON members (status);
+COMMENT ON TABLE members IS &#x27;Member&#x27;;
+COMMENT ON COLUMN members.member_id IS &#x27;Member ID&#x27;;
+COMMENT ON COLUMN members.email IS &#x27;Email address&#x27;;
+COMMENT ON COLUMN members.password_hash IS &#x27;Password hash&#x27;;
+COMMENT ON COLUMN members.name IS &#x27;Name&#x27;;
+COMMENT ON COLUMN members.status IS &#x27;Status&#x27;;
+COMMENT ON COLUMN members.joined_at IS &#x27;Joined at&#x27;;
+COMMENT ON COLUMN members.withdrawn_at IS &#x27;Withdrawn at&#x27;;</pre></section><section class="card" id="p-order"><h3><span class="mono">orders</span><span class="cc">Order</span><span class="right"><span class="pill">ORD</span></span></h3><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Column</th><th>Logical name</th><th>Type</th><th>Null</th><th>Default</th><th>Key</th><th>Comment</th></tr></thead><tbody><tr data-part="order_no order number"><td class="n">1</td><td class="mono name">order_no</td><td>Order number</td><td class="mono nowrap">bigint<span class="sub mono">GENERATED ALWAYS AS IDENTITY</span></td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">PK</td><td> </td></tr><tr data-part="member_id member id"><td class="n">2</td><td class="mono name">member_id</td><td>Member ID</td><td class="mono nowrap">bigint</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">FK</td><td> </td></tr><tr data-part="address_id address id"><td class="n">3</td><td class="mono name">address_id</td><td>Address ID</td><td class="mono nowrap">bigint</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">FK</td><td> </td></tr><tr data-part="status status"><td class="n">4</td><td class="mono name">status</td><td>Status</td><td class="mono nowrap">varchar(10)</td><td class="center">NOT NULL</td><td class="mono">&#x27;PAID&#x27;</td><td class="k"></td><td> </td></tr><tr data-part="ordered_at ordered at"><td class="n">5</td><td class="mono name">ordered_at</td><td>Ordered at</td><td class="mono nowrap">timestamptz</td><td class="center">NOT NULL</td><td class="mono">now()</td><td class="k"></td><td> </td></tr><tr data-part="cancelled_at cancelled at"><td class="n">6</td><td class="mono name">cancelled_at</td><td>Cancelled at</td><td class="mono nowrap">timestamptz</td><td class="center"></td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="deleted_at "><td class="n">7</td><td class="mono name">deleted_at <span class="pill stage-draft">Proposed</span></td><td></td><td class="mono nowrap">timestamptz</td><td class="center"></td><td class="mono"></td><td class="k"></td><td>When the order was hidden from lists; empty while it is visible. </td></tr></tbody></table></div><h4>Indexes</h4><div class="table-wrap"><table class=""><thead><tr><th>Index</th><th>Columns</th><th>Unique</th><th>Reason</th></tr></thead><tbody><tr><td class="mono name">ix_orders_member_ordered</td><td class="mono"><span class="sub mono">(member_id, ordered_at DESC)</span></td><td class="center"></td><td>A member&#x27;s order history is listed newest first.</td></tr></tbody></table></div><h4>Check constraints</h4><div class="table-wrap"><table class=""><thead><tr><th>Constraint</th><th>Expression</th><th>Reason</th></tr></thead><tbody><tr><td class="mono name">ck_orders_status</td><td class="mono">status IN (&#x27;PAID&#x27;, &#x27;PICKING&#x27;, &#x27;SHIPPED&#x27;, &#x27;CANCELLED&#x27;)</td><td> Only the status values of the logical design can be stored.</td></tr></tbody></table></div><h4>DDL <button class="copy" data-copy="ddl-order" data-done="Copied">Copy</button></h4><pre class="ddl" id="ddl-order">CREATE TABLE orders (
+    order_no bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    member_id bigint NOT NULL,
+    address_id bigint NOT NULL,
+    status varchar(10) DEFAULT &#x27;PAID&#x27; NOT NULL,
+    ordered_at timestamptz DEFAULT now() NOT NULL,
+    cancelled_at timestamptz NULL,
+    CONSTRAINT pk_orders PRIMARY KEY (order_no),
+    CONSTRAINT ck_orders_status CHECK (status IN (&#x27;PAID&#x27;, &#x27;PICKING&#x27;, &#x27;SHIPPED&#x27;, &#x27;CANCELLED&#x27;))
+);
+CREATE INDEX ix_orders_member_ordered ON orders (member_id, ordered_at DESC);
+COMMENT ON TABLE orders IS &#x27;Order&#x27;;
+COMMENT ON COLUMN orders.order_no IS &#x27;Order number&#x27;;
+COMMENT ON COLUMN orders.member_id IS &#x27;Member ID&#x27;;
+COMMENT ON COLUMN orders.address_id IS &#x27;Address ID&#x27;;
+COMMENT ON COLUMN orders.status IS &#x27;Status&#x27;;
+COMMENT ON COLUMN orders.ordered_at IS &#x27;Ordered at&#x27;;
+COMMENT ON COLUMN orders.cancelled_at IS &#x27;Cancelled at&#x27;;
+ALTER TABLE orders ADD CONSTRAINT fk_orders_member_id FOREIGN KEY (member_id) REFERENCES members (member_id);
+ALTER TABLE orders ADD CONSTRAINT fk_orders_address_id FOREIGN KEY (address_id) REFERENCES delivery_addresses (address_id);</pre></section><section class="card" id="p-order_item"><h3><span class="mono">order_items</span><span class="cc">Order item</span><span class="right"><span class="pill">ORD</span></span></h3><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Column</th><th>Logical name</th><th>Type</th><th>Null</th><th>Default</th><th>Key</th><th>Comment</th></tr></thead><tbody><tr data-part="order_no order number"><td class="n">1</td><td class="mono name">order_no</td><td>Order number</td><td class="mono nowrap">bigint</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">PK/FK/AK</td><td> </td></tr><tr data-part="line_no line number"><td class="n">2</td><td class="mono name">line_no</td><td>Line number</td><td class="mono nowrap">smallint</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">PK</td><td> </td></tr><tr data-part="product_id product id"><td class="n">3</td><td class="mono name">product_id</td><td>Product ID</td><td class="mono nowrap">bigint</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">FK/AK</td><td> </td></tr><tr data-part="quantity quantity"><td class="n">4</td><td class="mono name">quantity</td><td>Quantity</td><td class="mono nowrap">integer</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="unit_price unit price"><td class="n">5</td><td class="mono name">unit_price</td><td>Unit price</td><td class="mono nowrap">numeric(12,2)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr></tbody></table></div><h4>Indexes</h4><div class="table-wrap"><table class=""><thead><tr><th>Index</th><th>Columns</th><th>Unique</th><th>Reason</th></tr></thead><tbody><tr><td class="mono name">ix_order_items_product</td><td class="mono">product_id</td><td class="center"></td><td>Sales per product are counted from the items.</td></tr></tbody></table></div><h4>DDL <button class="copy" data-copy="ddl-order_item" data-done="Copied">Copy</button></h4><pre class="ddl" id="ddl-order_item">CREATE TABLE order_items (
+    order_no bigint NOT NULL,
+    line_no smallint NOT NULL,
+    product_id bigint NOT NULL,
+    quantity integer NOT NULL,
+    unit_price numeric(12,2) NOT NULL,
+    CONSTRAINT pk_order_items PRIMARY KEY (order_no, line_no),
+    CONSTRAINT uk_order_items_1 UNIQUE (order_no, product_id)
+);
+CREATE INDEX ix_order_items_product ON order_items (product_id);
+COMMENT ON TABLE order_items IS &#x27;Order item&#x27;;
+COMMENT ON COLUMN order_items.order_no IS &#x27;Order number&#x27;;
+COMMENT ON COLUMN order_items.line_no IS &#x27;Line number&#x27;;
+COMMENT ON COLUMN order_items.product_id IS &#x27;Product ID&#x27;;
+COMMENT ON COLUMN order_items.quantity IS &#x27;Quantity&#x27;;
+COMMENT ON COLUMN order_items.unit_price IS &#x27;Unit price&#x27;;
+ALTER TABLE order_items ADD CONSTRAINT fk_order_items_order_no FOREIGN KEY (order_no) REFERENCES orders (order_no) ON DELETE CASCADE;
+ALTER TABLE order_items ADD CONSTRAINT fk_order_items_product_id FOREIGN KEY (product_id) REFERENCES products (product_id);</pre></section><section class="card" id="p-payment"><h3><span class="mono">payments</span><span class="cc">Payment</span><span class="right"><span class="pill">ORD</span></span></h3><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Column</th><th>Logical name</th><th>Type</th><th>Null</th><th>Default</th><th>Key</th><th>Comment</th></tr></thead><tbody><tr data-part="payment_id payment id"><td class="n">1</td><td class="mono name">payment_id</td><td>Payment ID</td><td class="mono nowrap">bigint<span class="sub mono">GENERATED ALWAYS AS IDENTITY</span></td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">PK</td><td> </td></tr><tr data-part="order_no order number"><td class="n">2</td><td class="mono name">order_no</td><td>Order number</td><td class="mono nowrap">bigint</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">FK/AK</td><td> </td></tr><tr data-part="amount amount"><td class="n">3</td><td class="mono name">amount</td><td>Amount</td><td class="mono nowrap">numeric(12,2)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="paid_at paid at"><td class="n">4</td><td class="mono name">paid_at</td><td>Paid at</td><td class="mono nowrap">timestamptz</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="created_at "><td class="n">5</td><td class="mono name">created_at</td><td></td><td class="mono nowrap">timestamptz</td><td class="center">NOT NULL</td><td class="mono">now()</td><td class="k"></td><td>When the row was created.  <span class="pill">audit</span></td></tr></tbody></table></div><h4>DDL <button class="copy" data-copy="ddl-payment" data-done="Copied">Copy</button></h4><pre class="ddl" id="ddl-payment">CREATE TABLE payments (
+    payment_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    order_no bigint NOT NULL,
+    amount numeric(12,2) NOT NULL,
+    paid_at timestamptz NOT NULL,
+    created_at timestamptz DEFAULT now() NOT NULL,
+    CONSTRAINT pk_payments PRIMARY KEY (payment_id),
+    CONSTRAINT uk_payments_1 UNIQUE (order_no)
+);
+COMMENT ON TABLE payments IS &#x27;Payment&#x27;;
+COMMENT ON COLUMN payments.payment_id IS &#x27;Payment ID&#x27;;
+COMMENT ON COLUMN payments.order_no IS &#x27;Order number&#x27;;
+COMMENT ON COLUMN payments.amount IS &#x27;Amount&#x27;;
+COMMENT ON COLUMN payments.paid_at IS &#x27;Paid at&#x27;;
+COMMENT ON COLUMN payments.created_at IS &#x27;When the row was created.&#x27;;
+ALTER TABLE payments ADD CONSTRAINT fk_payments_order_no FOREIGN KEY (order_no) REFERENCES orders (order_no);</pre></section><section class="card" id="p-category"><h3><span class="mono">categories</span><span class="cc">Category</span><span class="right"><span class="pill">PRD</span></span></h3><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Column</th><th>Logical name</th><th>Type</th><th>Null</th><th>Default</th><th>Key</th><th>Comment</th></tr></thead><tbody><tr data-part="category_id category id"><td class="n">1</td><td class="mono name">category_id</td><td>Category ID</td><td class="mono nowrap">bigint<span class="sub mono">GENERATED ALWAYS AS IDENTITY</span></td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">PK</td><td> </td></tr><tr data-part="parent_id parent category id"><td class="n">2</td><td class="mono name">parent_id</td><td>Parent category ID</td><td class="mono nowrap">bigint</td><td class="center"></td><td class="mono"></td><td class="k">FK</td><td> </td></tr><tr data-part="name name"><td class="n">3</td><td class="mono name">name</td><td>Name</td><td class="mono nowrap">varchar(100)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr></tbody></table></div><h4>DDL <button class="copy" data-copy="ddl-category" data-done="Copied">Copy</button></h4><pre class="ddl" id="ddl-category">CREATE TABLE categories (
+    category_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    parent_id bigint NULL,
+    name varchar(100) NOT NULL,
+    CONSTRAINT pk_categories PRIMARY KEY (category_id)
+);
+COMMENT ON TABLE categories IS &#x27;Category&#x27;;
+COMMENT ON COLUMN categories.category_id IS &#x27;Category ID&#x27;;
+COMMENT ON COLUMN categories.parent_id IS &#x27;Parent category ID&#x27;;
+COMMENT ON COLUMN categories.name IS &#x27;Name&#x27;;
+ALTER TABLE categories ADD CONSTRAINT fk_categories_parent_id FOREIGN KEY (parent_id) REFERENCES categories (category_id);</pre></section><section class="card" id="p-product"><h3><span class="mono">products</span><span class="cc">Product</span><span class="right"><span class="pill">PRD</span></span></h3><div class="table-wrap"><table class=""><thead><tr><th>#</th><th>Column</th><th>Logical name</th><th>Type</th><th>Null</th><th>Default</th><th>Key</th><th>Comment</th></tr></thead><tbody><tr data-part="product_id product id"><td class="n">1</td><td class="mono name">product_id</td><td>Product ID</td><td class="mono nowrap">bigint<span class="sub mono">GENERATED ALWAYS AS IDENTITY</span></td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">PK</td><td> </td></tr><tr data-part="category_id category id"><td class="n">2</td><td class="mono name">category_id</td><td>Category ID</td><td class="mono nowrap">bigint</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k">FK</td><td> </td></tr><tr data-part="name name"><td class="n">3</td><td class="mono name">name</td><td>Name</td><td class="mono nowrap">varchar(200)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr><tr data-part="price price"><td class="n">4</td><td class="mono name">price</td><td>Price</td><td class="mono nowrap">numeric(12,2)</td><td class="center">NOT NULL</td><td class="mono"></td><td class="k"></td><td> </td></tr></tbody></table></div><h4>Indexes</h4><div class="table-wrap"><table class=""><thead><tr><th>Index</th><th>Columns</th><th>Unique</th><th>Reason</th></tr></thead><tbody><tr><td class="mono name">ix_products_category</td><td class="mono">category_id</td><td class="center"></td><td>Products are listed by category.</td></tr></tbody></table></div><h4>DDL <button class="copy" data-copy="ddl-product" data-done="Copied">Copy</button></h4><pre class="ddl" id="ddl-product">CREATE TABLE products (
+    product_id bigint NOT NULL GENERATED ALWAYS AS IDENTITY,
+    category_id bigint NOT NULL,
+    name varchar(200) NOT NULL,
+    price numeric(12,2) NOT NULL,
+    CONSTRAINT pk_products PRIMARY KEY (product_id)
+);
+CREATE INDEX ix_products_category ON products (category_id);
+COMMENT ON TABLE products IS &#x27;Product&#x27;;
+COMMENT ON COLUMN products.product_id IS &#x27;Product ID&#x27;;
+COMMENT ON COLUMN products.category_id IS &#x27;Category ID&#x27;;
+COMMENT ON COLUMN products.name IS &#x27;Name&#x27;;
+COMMENT ON COLUMN products.price IS &#x27;Price&#x27;;
+ALTER TABLE products ADD CONSTRAINT fk_products_category_id FOREIGN KEY (category_id) REFERENCES categories (category_id);</pre></section></div></div></section><section class="tab" id="tab-trace"><h2 class="stage-title no-js-only">Traceability</h2><div class="bar"><h2>Requirements reflected in the design</h2></div><div class="table-wrap"><table class=""><thead><tr><th>Requirement</th><th>Title</th><th>Rests on it</th></tr></thead><tbody><tr><td class="code">REQ-COM-002</td><td></td><td>Member: Password hash</td></tr><tr><td class="code">REQ-COM-004</td><td></td><td>Convention: audit</td></tr><tr><td class="code">REQ-MEM-001</td><td></td><td>Member<br>Member: Email address<br>Member: Name<br>Member: Joined at</td></tr><tr><td class="code">REQ-MEM-002</td><td></td><td>Member<br>Member: Status<br>Member: Withdrawn at</td></tr><tr><td class="code">REQ-MEM-003</td><td></td><td>Delivery address<br>Member / keeps / Delivery address</td></tr><tr><td class="code">REQ-MEM-006</td><td></td><td>Delivery address: Recipient<br>Delivery address: Postal code<br>Delivery address: Address<br>Delivery address: Default address</td></tr><tr><td class="code">REQ-ORD-001</td><td></td><td>Order<br>Order: Status<br>Order: Cancelled at<br>Payment: Paid at<br>Member / places / Order</td></tr><tr><td class="code">REQ-ORD-002</td><td></td><td>Order<br>Order: Address ID<br>Delivery address / receives / Order</td></tr><tr><td class="code">REQ-ORD-003</td><td></td><td>Order</td></tr><tr><td class="code">REQ-ORD-004</td><td></td><td>Order: Ordered at<br>Order item<br>Order item: Quantity<br>Order item: Unit price<br>Order / contains / Product</td></tr><tr><td class="code">REQ-ORD-005</td><td></td><td>Payment<br>Payment: Amount<br>Order / is paid by / Payment</td></tr><tr><td class="code">REQ-PRD-001</td><td></td><td>Product<br>Product: Name<br>Product: Price</td></tr><tr><td class="code">REQ-PRD-002</td><td></td><td>Category<br>Category: Name<br>Category / groups / Product<br>Category / is the parent of / Category</td></tr></tbody></table></div><div class="bar"><h2>Requirements that need no data</h2></div><div class="table-wrap"><table class=""><thead><tr><th>Requirement</th><th>Reason</th></tr></thead><tbody><tr><td class="code">REQ-COM-001</td><td>A response time target; it constrains indexes, not what is stored.</td></tr><tr><td class="code">REQ-COM-003</td><td>Supported browsers; no data.</td></tr></tbody></table></div></section>
+<p class="note" style="margin-top:28px">Generated from source/. Do not edit this file; change the source and render again.</p>
+</main>
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  function show(name){
+    tabs.forEach(function(b){b.classList.toggle('on',b.dataset.tab===name);});
+    [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.id==='tab-'+name);});
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab);history.replaceState(null,'','#tab-'+b.dataset.tab);});});
+  function route(){
+    var id=location.hash.slice(1); if(!id){show(tabs.length?tabs[0].dataset.tab:'');return;}
+    var el=document.getElementById(id); if(!el){show(tabs.length?tabs[0].dataset.tab:'');return;}
+    var tab=el.classList.contains('tab')?el:el.closest('.tab');
+    if(tab){show(tab.id.slice(4)); if(el.classList.contains('card')){pick(el);} if(el!==tab){el.scrollIntoView();}}
+  }
+  function pick(card){
+    var tab=card.closest('.tab');
+    [].forEach.call(tab.querySelectorAll('.detail .card'),function(c){c.classList.toggle('on',c===card);});
+    [].forEach.call(tab.querySelectorAll('.pick'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+card.id);});
+    var chosen=tab.querySelector('.pick.on');      // keep the chosen entry in sight inside its list
+    var list=chosen&&(chosen.closest('.picks')||chosen.parentNode);
+    if(list){var r=chosen.getBoundingClientRect(), l=list.getBoundingClientRect();
+      if(r.height&&(r.top<l.top||r.bottom>l.bottom)){list.scrollTop+=r.top-l.top-8;}}
+  }
+  [].forEach.call(document.querySelectorAll('.browse'),function(box){
+    var first=box.querySelector('.detail .card'); if(first){pick(first);}
+    var input=box.querySelector('input.filter'), area=box.querySelector('select.area'), shown=box.querySelector('.shown b');
+    function apply(){
+      var words=input.value.toLowerCase().split(/\s+/).filter(Boolean), code=area?area.value:'', count=0, firstHit=null;
+      [].forEach.call(box.querySelectorAll('.pick'),function(a){
+        var own=a.dataset.own||'', all=a.dataset.search||'';
+        var ok=(!code||a.dataset.area===code)&&words.every(function(w){return all.indexOf(w)>=0;});
+        a.parentNode.style.display=ok?'':'none';
+        var inside=ok&&words.length&&!words.every(function(w){return own.indexOf(w)>=0;});
+        a.classList.toggle('sub-hit',!!inside);
+        if(inside){
+          var names=(a.dataset.parts||'').split('|').filter(function(part){return words.some(function(w){return part.toLowerCase().indexOf(w)>=0;});});
+          a.querySelector('.hitline').textContent=names.slice(0,4).join(', ');
+        }
+        if(ok){count++; if(!firstHit){firstHit=a;}}
+      });
+      [].forEach.call(box.querySelectorAll('.picks .group'),function(g){
+        var any=false, n=g.nextElementSibling;
+        while(n&&!n.classList.contains('group')&&!n.classList.contains('nothing')){if(n.style.display!=='none'){any=true;} n=n.nextElementSibling;}
+        g.style.display=any?'':'none';
+      });
+      box.querySelector('.nothing').style.display=count?'none':'block';
+      if(shown){shown.textContent=count;}
+      [].forEach.call(box.querySelectorAll('.detail tr[data-part]'),function(row){
+        row.classList.toggle('hit',words.length>0&&words.some(function(w){return row.dataset.part.indexOf(w)>=0;}));
+      });
+      var current=box.querySelector('.pick.on');
+      if(firstHit&&(!current||current.parentNode.style.display==='none')){pick(document.getElementById(firstHit.getAttribute('href').slice(1)));}
+    }
+    input.addEventListener('input',apply); if(area){area.addEventListener('change',apply);}
+    [].forEach.call(box.querySelectorAll('.pick'),function(a){
+      a.addEventListener('click',function(event){
+        event.preventDefault(); pick(document.getElementById(a.getAttribute('href').slice(1)));
+        history.replaceState(null,'',a.getAttribute('href'));
+      });
+    });
+  });
+  window.addEventListener('hashchange',route); route();
+  [].forEach.call(document.querySelectorAll('svg.erd'),function(svg){
+    [].forEach.call(svg.querySelectorAll('.ent'),function(ent){
+      ent.addEventListener('mouseenter',function(){
+        var key=ent.dataset.key, hit={}; hit[key]=1; svg.classList.add('focus');
+        [].forEach.call(svg.querySelectorAll('.edge'),function(e){
+          var on=e.dataset.a===key||e.dataset.b===key; e.classList.toggle('hit',on);
+          if(on){hit[e.dataset.a]=1; hit[e.dataset.b]=1;}
+        });
+        [].forEach.call(svg.querySelectorAll('.ent'),function(n){n.classList.toggle('hit',!!hit[n.dataset.key]);});
+      });
+      ent.addEventListener('mouseleave',function(){svg.classList.remove('focus');});
+    });
+  });
+  [].forEach.call(document.querySelectorAll('button.zoom'),function(button){
+    button.addEventListener('click',function(){
+      var box=button.parentNode.nextElementSibling, full=box.classList.toggle('full');
+      button.textContent=full?button.dataset.fit:button.dataset.full;
+    });
+  });
+  if(window.innerWidth<760){      // fitted to a narrow window the text of a diagram is too small to read: start at actual size
+    [].forEach.call(document.querySelectorAll('button.zoom'),function(button){button.click();});
+  }
+  [].forEach.call(document.querySelectorAll('button.copy'),function(button){
+    button.addEventListener('click',function(){
+      var source=document.getElementById(button.dataset.copy); if(!source||!navigator.clipboard){return;}
+      navigator.clipboard.writeText(source.textContent).then(function(){
+        var old=button.textContent; button.textContent=button.dataset.done; button.classList.add('done');
+        setTimeout(function(){button.textContent=old; button.classList.remove('done');},1200);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

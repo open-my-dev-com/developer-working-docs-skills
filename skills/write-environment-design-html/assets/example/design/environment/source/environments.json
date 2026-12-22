@@ -1,0 +1,26 @@
+[
+  {
+    "key": "dev",
+    "users": "Developers",
+    "data": "Made-up data only.",
+    "differs": "Smallest sizes; one task; no standby database; no alerts.",
+    "availability": "Always running; no guarantee"
+  },
+  {
+    "key": "stg",
+    "users": "Testers, customer's reviewers",
+    "data": "Made-up data and the test orders of the acceptance test. No copy of production data.",
+    "differs": "Same structure as production, smaller sizes, no standby database.",
+    "availability": "Always"
+  },
+  {
+    "key": "prod",
+    "users": "Members, staff",
+    "data": "Real data, including personal data.",
+    "availability": "Always",
+    "requirements": [
+      "REQ-COM-001",
+      "REQ-COM-006"
+    ]
+  }
+]

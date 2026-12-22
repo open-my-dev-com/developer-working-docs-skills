@@ -1,0 +1,143 @@
+{
+  "key": "order_item",
+  "name": "Order item",
+  "kind": "association",
+  "definition": "One product within an order, with the quantity and the price at the time of ordering.",
+  "requirements": [
+    "REQ-ORD-004"
+  ],
+  "attributes": [
+    {
+      "key": "order_no",
+      "name": "Order number",
+      "type": "identifier",
+      "identifier": true,
+      "references": {
+        "entity": "order",
+        "attribute": "order_no",
+        "on_delete": "cascade"
+      }
+    },
+    {
+      "key": "line_no",
+      "name": "Line number",
+      "type": "integer",
+      "identifier": true
+    },
+    {
+      "key": "product_id",
+      "name": "Product ID",
+      "type": "identifier",
+      "required": true,
+      "references": {
+        "entity": "product",
+        "attribute": "product_id"
+      }
+    },
+    {
+      "key": "quantity",
+      "name": "Quantity",
+      "type": "integer",
+      "required": true,
+      "definition": "How many of the product were ordered.",
+      "requirements": [
+        "REQ-ORD-004"
+      ],
+      "rule": "1 or more."
+    },
+    {
+      "key": "unit_price",
+      "name": "Unit price",
+      "type": "decimal",
+      "length": "12,2",
+      "required": true,
+      "definition": "The price when the order was placed; later price changes do not affect it.",
+      "requirements": [
+        "REQ-ORD-004"
+      ]
+    }
+  ],
+  "alternate_keys": [
+    [
+      "order_no",
+      "product_id"
+    ]
+  ],
+  "normalization": {
+    "form": "BCNF",
+    "dependencies": [
+      {
+        "determinant": [
+          "order_no",
+          "line_no"
+        ],
+        "dependents": [
+          "product_id",
+          "quantity",
+          "unit_price"
+        ]
+      }
+    ],
+    "steps": [
+      {
+        "violated": "2NF",
+        "problem": "The order date was kept on each item, but it depends on the order number alone, a part of the key.",
+        "change": "Moved to Order."
+      },
+      {
+        "violated": "3NF",
+        "problem": "The product name was kept on the item, but it depends on the product.",
+        "change": "Removed. The unit price stays: it is the price at the time of ordering, a fact about the item."
+      }
+    ]
+  },
+  "physical": {
+    "table": "order_items",
+    "columns": [
+      {
+        "attribute": "order_no",
+        "name": "order_no",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "attribute": "line_no",
+        "name": "line_no",
+        "type": "smallint",
+        "nullable": false
+      },
+      {
+        "attribute": "product_id",
+        "name": "product_id",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "attribute": "quantity",
+        "name": "quantity",
+        "type": "integer",
+        "nullable": false
+      },
+      {
+        "attribute": "unit_price",
+        "name": "unit_price",
+        "type": "numeric(12,2)",
+        "nullable": false
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_order_items_product",
+        "columns": [
+          "product_id"
+        ],
+        "reason": "Sales per product are counted from the items."
+      }
+    ],
+    "volume": {
+      "magnitude": 5,
+      "growth": "about 3 an order",
+      "basis": "Worked out from orders."
+    }
+  }
+}

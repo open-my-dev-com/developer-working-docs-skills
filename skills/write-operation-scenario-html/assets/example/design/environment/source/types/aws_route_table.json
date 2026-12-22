@@ -1,0 +1,95 @@
+{
+  "type": "aws_route_table",
+  "name": "aws_route_table",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/route_table.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "vpc_id",
+      "required": true
+    },
+    {
+      "key": "route",
+      "required": false,
+      "fields": [
+        {
+          "key": "cidr_block",
+          "required": true,
+          "security": true
+        },
+        {
+          "key": "ipv6_cidr_block",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "destination_prefix_list_id",
+          "required": false
+        },
+        {
+          "key": "carrier_gateway_id",
+          "required": false
+        },
+        {
+          "key": "core_network_arn",
+          "required": false
+        },
+        {
+          "key": "egress_only_gateway_id",
+          "required": false,
+          "security": true
+        },
+        {
+          "key": "gateway_id",
+          "required": false
+        },
+        {
+          "key": "local_gateway_id",
+          "required": false
+        },
+        {
+          "key": "nat_gateway_id",
+          "required": false
+        },
+        {
+          "key": "network_interface_id",
+          "required": false
+        },
+        {
+          "key": "transit_gateway_id",
+          "required": false
+        },
+        {
+          "key": "vpc_endpoint_id",
+          "required": false
+        },
+        {
+          "key": "vpc_peering_connection_id",
+          "required": false
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "propagating_vgws",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

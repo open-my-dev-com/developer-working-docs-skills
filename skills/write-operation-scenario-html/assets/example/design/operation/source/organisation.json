@@ -1,0 +1,122 @@
+{
+  "roles": [
+    {
+      "key": "lead",
+      "name": "Incident lead",
+      "leads": true,
+      "who": "The operator on duty; Lee when the grade is 1",
+      "duty": "Decides what is done next, names who does it, keeps the record. Does not work on the fix."
+    },
+    {
+      "key": "ops",
+      "name": "Operator",
+      "who": "Two named people of the development team, one on duty per week",
+      "duty": "Does the routine work and the steps of the procedures."
+    },
+    {
+      "key": "dev",
+      "name": "Developer on call",
+      "who": "The development team, one per week",
+      "duty": "Finds the cause in the application when the procedures do not explain it."
+    },
+    {
+      "key": "comm",
+      "name": "Contact",
+      "who": "Kim; the incident lead while the grade is 2 or 3",
+      "duty": "Tells the customer and writes the notices; nobody else does."
+    },
+    {
+      "key": "cust",
+      "name": "Customer's IT team",
+      "who": "The contact named in the operation contract",
+      "duty": "Decides what members are told, and owns the account, the domain and the certificate."
+    }
+  ],
+  "severities": [
+    {
+      "key": "1",
+      "name": "Grade 1",
+      "criteria": "Members cannot order or pay, or personal data may have leaked.",
+      "response": "An incident lead is named at once; everybody needed is called.",
+      "update": "Customer every 30 minutes",
+      "basis": "Operation contract, clause 7."
+    },
+    {
+      "key": "2",
+      "name": "Grade 2",
+      "criteria": "A part of the shop fails or is slow, but orders go through.",
+      "response": "The operator on duty works on it the same day.",
+      "update": "Customer once, when it is over",
+      "basis": "Operation contract, clause 7."
+    },
+    {
+      "key": "3",
+      "name": "Grade 3",
+      "criteria": "Members notice nothing (a standby took over, an alarm in staging).",
+      "response": "Looked at on the next working day.",
+      "update": "In the monthly report",
+      "basis": "Operation contract, clause 7."
+    }
+  ],
+  "declare": [
+    "An alarm of production fired and the first check of its signal does not explain it within 10 minutes.",
+    "Two or more people are working on the same problem.",
+    "The customer or a member reports that ordering or paying fails.",
+    "Anything that looks like a security incident, whatever its size."
+  ],
+  "escalation": [
+    {
+      "to": "ops",
+      "when": "At once, by the alarm mail to the operators' mailbox",
+      "how": "The on-call tool reads the mailbox and calls the operator on duty.",
+      "decisions": [
+        "DEC-072"
+      ]
+    },
+    {
+      "to": "dev",
+      "when": "When a signal or a procedure says so, or after 30 minutes without a cause",
+      "how": "Phone, number in the on-call tool"
+    },
+    {
+      "to": "lead",
+      "when": "At grade 1, at once: Lee takes over the lead",
+      "how": "Phone; the hand-over is said aloud and written into the record"
+    },
+    {
+      "to": "cust",
+      "when": "At grade 1 within 15 minutes of the declaration",
+      "how": "Phone to the contact of the contract, then mail",
+      "basis": "Operation contract, clause 7."
+    }
+  ],
+  "comms": [
+    {
+      "audience": "Customer's IT team",
+      "when": "As the grade says",
+      "how": "Mail with: what members see, since when, what is being done, next message at.",
+      "by": "comm"
+    },
+    {
+      "audience": "Members",
+      "when": "When the customer's IT team decides",
+      "how": "Notice on the shop; the customer's IT team publishes it, we draft it.",
+      "by": "cust"
+    },
+    {
+      "audience": "Our own team",
+      "when": "From the declaration until it is over",
+      "how": "The incident channel of the team chat; decisions only, the working notes go into the record.",
+      "by": "lead"
+    }
+  ],
+  "handoff": [
+    "The lead is handed over explicitly: the new lead says that they have it.",
+    "After four hours the lead and the operator are relieved."
+  ],
+  "unknown": {
+    "within": "15 minutes after the first check",
+    "to": "dev",
+    "then": "Declare an incident. Until a scenario is confirmed nothing is restarted, taken back or changed; only the lead may decide otherwise, and the decision goes into the record with its reason."
+  }
+}

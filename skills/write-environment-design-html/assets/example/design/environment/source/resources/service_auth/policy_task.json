@@ -1,0 +1,40 @@
+{
+  "key": "policy_task",
+  "type": "aws_iam_role_policy",
+  "area": "service_auth",
+  "title": "Permissions: API",
+  "outside": "Roles are not nodes of the diagram.",
+  "code": "app/iam.tf: aws_iam_role_policy.task",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "name": {
+      "value": "shop-${env}-api",
+      "basis": "Naming rule."
+    },
+    "role": {
+      "ref": "role_task",
+      "attr": "name",
+      "basis": "Its role."
+    },
+    "policy": {
+      "value": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Sid": "ProductImages",
+            "Effect": "Allow",
+            "Action": [
+              "s3:GetObject",
+              "s3:PutObject"
+            ],
+            "Resource": "${bucket.arn}/*"
+          }
+        ]
+      },
+      "basis": "Customer's security standard, section 2.4. The application reads and writes product images and nothing else; it cannot delete or list."
+    }
+  }
+}

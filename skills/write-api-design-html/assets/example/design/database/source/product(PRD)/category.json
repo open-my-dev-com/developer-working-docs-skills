@@ -1,0 +1,80 @@
+{
+  "key": "category",
+  "name": "Category",
+  "kind": "reference",
+  "definition": "A group of products; categories form a tree.",
+  "requirements": [
+    "REQ-PRD-002"
+  ],
+  "attributes": [
+    {
+      "key": "category_id",
+      "name": "Category ID",
+      "type": "identifier",
+      "identifier": true
+    },
+    {
+      "key": "parent_id",
+      "name": "Parent category ID",
+      "type": "identifier",
+      "references": {
+        "entity": "category",
+        "attribute": "category_id"
+      },
+      "definition": "Empty for a top-level category."
+    },
+    {
+      "key": "name",
+      "name": "Name",
+      "type": "text",
+      "length": "100",
+      "required": true,
+      "definition": "The name shown in the category menu.",
+      "requirements": [
+        "REQ-PRD-002"
+      ]
+    }
+  ],
+  "normalization": {
+    "form": "3NF",
+    "dependencies": [
+      {
+        "determinant": [
+          "category_id"
+        ],
+        "dependents": [
+          "parent_id",
+          "name"
+        ]
+      }
+    ]
+  },
+  "physical": {
+    "table": "categories",
+    "columns": [
+      {
+        "attribute": "category_id",
+        "name": "category_id",
+        "type": "bigint",
+        "nullable": false,
+        "options": "GENERATED ALWAYS AS IDENTITY"
+      },
+      {
+        "attribute": "parent_id",
+        "name": "parent_id",
+        "type": "bigint",
+        "nullable": true
+      },
+      {
+        "attribute": "name",
+        "name": "name",
+        "type": "varchar(100)",
+        "nullable": false
+      }
+    ],
+    "volume": {
+      "magnitude": 1,
+      "basis": "\"About thirty categories\", purchasing team, 2026-12-01"
+    }
+  }
+}

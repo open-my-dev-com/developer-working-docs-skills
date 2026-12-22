@@ -1,0 +1,66 @@
+{
+  "lang": "en",
+  "title": "Online shop renewal",
+  "summary": "How members sign up, order and cancel once the renewed shop is in place, and what changes from the way it is done today.",
+  "requirements_root": "docs/requirements",
+  "areas": [
+    {
+      "code": "MEM",
+      "folder": "member",
+      "name": "Member"
+    },
+    {
+      "code": "ORD",
+      "folder": "order",
+      "name": "Order"
+    }
+  ],
+  "lanes": [
+    {
+      "key": "member",
+      "name": "Member",
+      "kind": "customer"
+    },
+    {
+      "key": "staff",
+      "name": "Shop staff",
+      "kind": "team",
+      "icon": "headset"
+    },
+    {
+      "key": "shop",
+      "name": "Shop system",
+      "kind": "system"
+    },
+    {
+      "key": "payment",
+      "name": "Payment gateway",
+      "kind": "external",
+      "icon": "credit-card"
+    },
+    {
+      "key": "warehouse",
+      "name": "Warehouse team",
+      "kind": "team",
+      "icon": "warehouse"
+    }
+  ],
+  "no_process": [
+    {
+      "id": "REQ-MEM-003",
+      "reason": "Changing a saved delivery address is a single screen, not a flow."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-11",
+      "summary": "First processes from the agreed requirements and the interview with the shop staff.",
+      "source": {
+        "kind": "interview",
+        "label": "Conversation with Kim, 2026-12-11, current order handling"
+      },
+      "by": "Lee"
+    }
+  ],
+  "decisions_root": "decisions"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "S-06",
+  "kind": "failure",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "The payment provider cannot be reached",
+  "severity": "1",
+  "resources": [
+    "sgr_app_out_https"
+  ],
+  "cause": "The provider has an outage, or refuses us: our address is not on its list any more, or the key is not valid.",
+  "impact": "Members can browse and fill the basket but cannot pay.",
+  "basis": "We cannot repair the provider; what we can do is notice it fast and say so. Agreed with Lee on 2026-12-09.",
+  "by": "ops",
+  "escalate": "lead",
+  "noticed": [
+    {
+      "alarm": "alarm_5xx"
+    },
+    {
+      "how": "A member or the customer reports that the shop does not work"
+    }
+  ],
+  "confirm": [
+    {
+      "look": "`aws logs tail /shop/prod/api --since 15m --filter-pattern payment | wc -l`",
+      "pass": "More than `0`"
+    },
+    {
+      "look": "`aws logs tail /shop/prod/api --since 15m --filter-pattern connection | wc -l`",
+      "pass": "`0` (otherwise it is S-03)"
+    },
+    {
+      "look": "`aws elbv2 describe-target-health --target-group-arn $(terraform -chdir=infra/app output -raw tg_api_arn) --query 'TargetHealthDescriptions[].TargetHealth.State'`",
+      "pass": "All `healthy` (otherwise it is S-02)"
+    }
+  ],
+  "risk": "None for the system: nothing of ours is changed. Do not start the tasks again or take a release back for this.",
+  "steps": [
+    {
+      "where": "Provider's status page and merchant console",
+      "do": "Look at three things: an outage notice, our address under Allowed addresses, the state of the key.",
+      "look": "Which of the three is not as it should be",
+      "pass": "Exactly one explains it",
+      "else": "None does: phone the provider's support with an example of the error from the API log."
+    },
+    {
+      "where": "Provider's merchant console, or its support",
+      "do": [
+        "Address missing: register it again (environment design, build step B-090, operation 1).",
+        "Key not valid: S-10 applies, the key may be in other hands.",
+        "Outage on their side: report it and ask for a case number."
+      ],
+      "look": "`aws logs tail /shop/prod/api --since 5m --filter-pattern payment | wc -l`",
+      "pass": "`0`, once the provider says it is solved"
+    },
+    {
+      "where": "Customer's IT team",
+      "do": "Ask whether a notice is put on the shop while paying fails.",
+      "look": "The record",
+      "pass": "Their decision is in it"
+    }
+  ],
+  "after": [
+    "The contact tells the customer's IT team that it is over, with start, end and cause.",
+    "The lead closes the incident record: what was seen, what was done, at what time."
+  ]
+}

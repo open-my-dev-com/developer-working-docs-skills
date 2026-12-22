@@ -1,0 +1,7 @@
+{
+ "id": "REQ-CRT-002",
+ "title": "Cart persistence",
+ "statement": "The cart contents are kept on the device even without a connection. They remain as they were after the app is closed and opened again.",
+ "status": "agreed",
+ "category": "functional"
+}

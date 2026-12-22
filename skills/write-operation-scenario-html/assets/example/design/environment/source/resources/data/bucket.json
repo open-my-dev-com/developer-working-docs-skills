@@ -1,0 +1,35 @@
+{
+  "key": "bucket",
+  "type": "aws_s3_bucket",
+  "area": "data",
+  "title": "Bucket: product images",
+  "node": "files",
+  "code": "data/s3.tf: aws_s3_bucket.files",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "bucket": {
+      "value": "shop-${env}-files-${account}",
+      "basis": "Naming rule."
+    },
+    "force_destroy": {
+      "value": false,
+      "basis": "Customer's security standard, section 5.1."
+    },
+    "object_lock_enabled": {
+      "default": true,
+      "basis": "Images may be replaced and removed; no retention is required."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-files",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

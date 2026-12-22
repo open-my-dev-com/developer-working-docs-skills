@@ -1,0 +1,134 @@
+{
+  "components": [
+    {
+      "key": "web",
+      "kind": "web_client",
+      "name": "Shop web",
+      "technology": {
+        "product": "React",
+        "version": "19",
+        "checked": {
+          "ref": "https://react.dev/versions",
+          "on": "2026-12-01"
+        }
+      },
+      "responsibility": "The screens members and staff use in the browser.",
+      "requirements": [
+        "REQ-COM-003",
+        "REQ-COM-008"
+      ],
+      "decisions": [
+        "DEC-001"
+      ]
+    },
+    {
+      "key": "api",
+      "kind": "api",
+      "name": "Shop API",
+      "responsibility": "Orders, payment, cancellation and stock: every rule of the shop is applied here.",
+      "requirements": [
+        "REQ-ORD-004",
+        "REQ-COM-001",
+        "REQ-COM-008"
+      ],
+      "decisions": [
+        "DEC-002",
+        "DEC-001"
+      ]
+    },
+    {
+      "key": "batch",
+      "kind": "batch",
+      "name": "Nightly jobs",
+      "responsibility": "Cancels orders left unpaid for 24 hours and sends the daily order summary.",
+      "decisions": [
+        "DEC-006"
+      ]
+    },
+    {
+      "key": "db",
+      "kind": "database",
+      "name": "Shop database",
+      "technology": {
+        "product": "PostgreSQL",
+        "version": "17",
+        "support_until": "2029-11-08",
+        "checked": {
+          "ref": "https://www.postgresql.org/support/versioning/",
+          "on": "2026-12-01"
+        }
+      },
+      "responsibility": "Members, products, orders and their history.",
+      "requirements": [
+        "REQ-COM-004"
+      ]
+    },
+    {
+      "key": "files",
+      "kind": "storage",
+      "name": "Product images",
+      "technology": {
+        "product": "Amazon S3",
+        "managed": true,
+        "checked": {
+          "ref": "https://aws.amazon.com/s3/",
+          "on": "2026-12-01"
+        }
+      },
+      "responsibility": "Product images shown in the shop.",
+      "requirements": [
+        "REQ-PRD-002",
+        "REQ-COM-008"
+      ],
+      "decisions": [
+        "DEC-001"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "member",
+      "to": "web",
+      "label": "HTTPS"
+    },
+    {
+      "from": "staff",
+      "to": "web",
+      "label": "HTTPS"
+    },
+    {
+      "from": "web",
+      "to": "api",
+      "label": "HTTPS, JSON",
+      "description": "Every action of a screen."
+    },
+    {
+      "from": "web",
+      "to": "files",
+      "label": "HTTPS, images"
+    },
+    {
+      "from": "api",
+      "to": "db",
+      "label": "SQL, TLS"
+    },
+    {
+      "from": "batch",
+      "to": "db",
+      "label": "SQL, TLS"
+    },
+    {
+      "from": "api",
+      "to": "payment",
+      "label": "HTTPS, approval and refund",
+      "description": "The member waits for the answer."
+    },
+    {
+      "from": "api",
+      "to": "carrier",
+      "label": "HTTPS, waybill",
+      "async": true,
+      "description": "Retried when the carrier does not answer."
+    }
+  ]
+}

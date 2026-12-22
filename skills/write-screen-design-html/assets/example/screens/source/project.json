@@ -1,0 +1,50 @@
+{
+  "title": "Online shop: screen design",
+  "lang": "en",
+  "summary": "The screens of the admin site for orders, and sign-up.",
+  "ui_root": "ui",
+  "requirements_root": "requirements",
+  "decisions_root": "decisions",
+  "messages": [
+    {
+      "key": "session",
+      "tone": "warning",
+      "where": "dialog",
+      "text": "You were signed out because of inactivity. Please sign in again.",
+      "when": "A request is made after the session ended.",
+      "then": "To the sign-in screen; after signing in, back to the same screen."
+    },
+    {
+      "key": "server",
+      "tone": "danger",
+      "where": "top",
+      "text": "Something went wrong. Please try again in a moment.",
+      "when": "The server answers with an error, or does not answer.",
+      "then": "Stays on the screen; what was typed is kept."
+    },
+    {
+      "key": "forbidden",
+      "tone": "danger",
+      "where": "dialog",
+      "text": "You are not allowed to do this.",
+      "when": "The action is refused for lack of permission.",
+      "then": "Stays on the screen."
+    }
+  ],
+  "wait_seconds": 10,
+  "rules": [
+    {
+      "title": "Dates and times",
+      "rule": "Shown in the time of Korea (UTC+9), whatever the offset of the value received."
+    },
+    {
+      "title": "A message after moving",
+      "rule": "When an action leads to another screen, its message is shown on that screen, the way the message's `where` says."
+    },
+    {
+      "title": "The address of a screen",
+      "rule": "A detail screen carries the id of what it shows in its address, so that loading the page again or opening the address directly shows the same thing."
+    }
+  ],
+  "codes_root": "codes"
+}

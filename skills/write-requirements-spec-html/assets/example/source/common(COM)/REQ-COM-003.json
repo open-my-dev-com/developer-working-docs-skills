@@ -1,0 +1,23 @@
+{
+  "id": "REQ-COM-003",
+  "title": "Supported browsers",
+  "actor": "The system",
+  "statement": "The system must work on the latest two versions of Chrome, Edge and Safari.",
+  "category": "constraint",
+  "priority": "must",
+  "status": "agreed",
+  "acceptance": [],
+  "related": [],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "change": "New.",
+      "source": {
+        "kind": "document",
+        "label": "Customer request document v2",
+        "ref": "docs/inbox/request-v2.pdf"
+      },
+      "by": "Kim"
+    }
+  ]
+}

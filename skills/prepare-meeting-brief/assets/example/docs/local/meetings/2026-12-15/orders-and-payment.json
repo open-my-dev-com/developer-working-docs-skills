@@ -1,0 +1,145 @@
+{
+  "title": "Orders and payment: points to settle",
+  "lang": "en",
+  "date": "2026-12-15",
+  "with": [
+    "Customer: purchasing team"
+  ],
+  "by": "Kim",
+  "kind": [
+    "decision",
+    "problem"
+  ],
+  "purpose": "Choose the payment provider and settle how long an order can be cancelled, so that the order work can start in January.",
+  "slides": [
+    {
+      "type": "ask",
+      "title": "Payment provider",
+      "question": "Which payment provider will the shop use, and does it offer a test environment?",
+      "background": [
+        "Ordering and payment is estimated at 0.6 to 0.9 person-months; the difference is whether a test environment exists."
+      ],
+      "options": [
+        {
+          "name": "A provider with a test environment",
+          "detail": "Payment can be tried end to end before go-live.",
+          "effect": "Estimate stays at the low end.",
+          "recommended": true
+        },
+        {
+          "name": "A provider without one",
+          "detail": "Payment is tried with small real payments.",
+          "effect": "About 0.3 person-months more; refunds of test payments by hand."
+        }
+      ],
+      "blocked": [
+        "`W-5-1` Ordering and payment"
+      ],
+      "needed_by": "2026-12-22",
+      "refs": [
+        "DEC-021",
+        "REQ-ORD-001",
+        "W-5-1"
+      ]
+    },
+    {
+      "type": "change",
+      "title": "How long an order can be cancelled",
+      "before": {
+        "text": "A member can cancel within 1 hour after payment."
+      },
+      "after": {
+        "text": "A member can cancel until picking starts in the warehouse."
+      },
+      "reason": "At night and on holidays picking does not start after 1 hour, so orders are refused cancellation while still on the shelf.",
+      "effects": [
+        "The cancellation step of the order process",
+        "`W-5-2` Order cancellation: estimate to be looked at again"
+      ],
+      "refs": [
+        "REQ-ORD-002",
+        "DEC-023",
+        "W-5-2"
+      ]
+    },
+    {
+      "type": "ask",
+      "title": "Cancellation window",
+      "question": "May we change the rule from \"1 hour after payment\" to \"until picking starts\"?",
+      "needed_by": "2026-12-22",
+      "refs": [
+        "DEC-023",
+        "REQ-ORD-002"
+      ]
+    },
+    {
+      "type": "facts",
+      "title": "Orders: where the requirements stand",
+      "items": [
+        {
+          "text": "Place an order",
+          "state": "agreed",
+          "ref": "REQ-ORD-001"
+        },
+        {
+          "text": "Cancel an order",
+          "state": "agreed",
+          "ref": "REQ-ORD-002"
+        },
+        {
+          "text": "Refund part of an order",
+          "state": "reviewing",
+          "ref": "REQ-ORD-004"
+        },
+        {
+          "text": "Earn and use points",
+          "state": "unreviewed",
+          "ref": "REQ-MEM-004"
+        }
+      ]
+    },
+    {
+      "type": "gaps",
+      "title": "Points: what is still open",
+      "refs": [
+        "REQ-MEM-004",
+        "DEC-022"
+      ],
+      "items": [
+        {
+          "text": "Is the rate the same for every product?",
+          "why": "Decides whether rules are kept per product group."
+        },
+        {
+          "text": "Do points expire?",
+          "why": "Not mentioned in any document so far."
+        }
+      ]
+    },
+    {
+      "type": "timeline",
+      "title": "Where the dates stand",
+      "refs": [
+        "W-5"
+      ],
+      "points": [
+        {
+          "name": "Design agreed",
+          "date": "2027-02-04",
+          "state": "planned"
+        },
+        {
+          "name": "Phase 1 go-live (promised)",
+          "date": "2027-04-01",
+          "state": "fixed"
+        },
+        {
+          "name": "Phase 1 go-live (plan)",
+          "date": "2027-04-17",
+          "state": "late",
+          "note": "16 days after the promised date"
+        }
+      ]
+    }
+  ]
+}

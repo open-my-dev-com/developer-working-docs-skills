@@ -1,0 +1,68 @@
+{
+  "type": "aws_vpc_security_group_egress_rule",
+  "name": "aws_vpc_security_group_egress_rule",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/vpc_security_group_egress_rule.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "cidr_ipv4",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "cidr_ipv6",
+      "required": false
+    },
+    {
+      "key": "description",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "from_port",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "ip_protocol",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "prefix_list_id",
+      "required": false
+    },
+    {
+      "key": "referenced_security_group_id",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "security_group_id",
+      "required": true,
+      "security": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "to_port",
+      "required": false,
+      "security": true
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

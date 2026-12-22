@@ -1,0 +1,20 @@
+{
+  "id": "DEC-012",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Fees of the payment provider",
+  "question": "What does the payment provider charge a month and per transaction?",
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "Payment provider",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

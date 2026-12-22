@@ -1,0 +1,21 @@
+{
+  "id": "DEC-002",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Stock short at picking",
+  "waiting_on": [
+    "Customer: warehouse team",
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-08",
+    "by": "Kim",
+    "doc": "process",
+    "where": "BP-ORD-004 2",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-08"
+    }
+  },
+  "question": "When the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped?"
+}

@@ -1,0 +1,47 @@
+{
+  "key": "member_status",
+  "name": "Member status",
+  "nature": "state",
+  "areas": [
+    "MEM",
+    "ORD"
+  ],
+  "definition": "Whether a member can still log in and order.",
+  "status": "draft",
+  "origin": {
+    "name": "Example data",
+    "ref": "written for this example"
+  },
+  "values": [
+    {
+      "code": "ACTIVE",
+      "name": "Active",
+      "meaning": "The member can log in and order."
+    },
+    {
+      "code": "WITHDRAWN",
+      "name": "Withdrawn",
+      "meaning": "The member left; logging in and ordering are refused."
+    },
+    {
+      "code": "DORMANT",
+      "name": "Dormant",
+      "meaning": "The member had not logged in for a year and had to confirm the e-mail address again.",
+      "status": "retired",
+      "retired_on": "2026-12-11",
+      "note": "Members are no longer made dormant; members that were dormant keep the value until they log in."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "",
+      "to": "ACTIVE",
+      "when": "The member signs up."
+    },
+    {
+      "from": "ACTIVE",
+      "to": "WITHDRAWN",
+      "when": "The member withdraws."
+    }
+  ]
+}

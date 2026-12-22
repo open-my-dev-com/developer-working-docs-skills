@@ -1,0 +1,16 @@
+{
+  "id": "DEC-072",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Who is on call at night",
+  "question": "Is somebody called at night and at weekends, or does an alarm wait until the next working day? Production must be available 99.5% of the month.",
+  "waiting_on": [
+    "Customer: IT team"
+  ],
+  "raised": {
+    "on": "2026-12-10",
+    "by": "Kim",
+    "doc": "operation",
+    "where": "organisation escalation"
+  }
+}

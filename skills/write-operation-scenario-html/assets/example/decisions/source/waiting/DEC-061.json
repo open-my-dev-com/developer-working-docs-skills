@@ -1,0 +1,16 @@
+{
+  "id": "DEC-061",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Size of the production database",
+  "question": "How many orders a day are expected in the first year? The size of the production database follows from it.",
+  "waiting_on": [
+    "Customer: sales team"
+  ],
+  "raised": {
+    "on": "2026-12-09",
+    "by": "Kim",
+    "doc": "environment",
+    "where": "db.instance_class"
+  }
+}

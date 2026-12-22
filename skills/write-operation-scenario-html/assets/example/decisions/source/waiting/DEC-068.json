@@ -1,0 +1,16 @@
+{
+  "id": "DEC-068",
+  "kind": "question",
+  "status": "waiting",
+  "title": "How an operator reaches the database",
+  "question": "The database is reachable from the application only. How does an operator reach it to create the application user and for maintenance: a bastion, a session through the customer's network, or a one-off task? Whatever is chosen is added to this design as resources.",
+  "waiting_on": [
+    "Customer: security team"
+  ],
+  "raised": {
+    "on": "2026-12-09",
+    "by": "Kim",
+    "doc": "environment",
+    "where": "B-080"
+  }
+}

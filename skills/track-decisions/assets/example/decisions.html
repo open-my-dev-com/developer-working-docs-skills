@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="devdocs-answers" content="">
+<title>Online shop: decisions needed</title>
+<style>:root{
+  --ink:#18222d; --muted:#5d6b78; --line:#cdd6dc; --head:#e8eef0;
+  --group:#f3f6f7; --paper:#ffffff; --bg:#f5f7f8; --accent:#0b6b5d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:14px/1.6 "Pretendard","Noto Sans KR","Noto Sans JP",-apple-system,BlinkMacSystemFont,
+       "Segoe UI","Hiragino Sans","Yu Gothic UI","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{
+  max-width:1400px; margin:40px auto; padding:40px 44px 48px;
+  background:var(--paper); border:1px solid var(--line); border-radius:10px;
+}
+.kind{
+  display:flex; align-items:center; margin:0 0 8px; color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.08em;
+}
+.kind .code{
+  margin-left:10px; padding:2px 9px; border:1px solid var(--line); border-radius:999px;
+  color:var(--ink); background:var(--group); letter-spacing:.02em;
+  font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+.meta .empty{color:var(--muted)}
+.history{margin:0 0 32px}
+.history summary{
+  display:inline-flex; align-items:center; gap:10px; padding:4px 0;
+  cursor:pointer; list-style:none; font-size:16px; font-weight:700; user-select:none;
+}
+.history summary::-webkit-details-marker{display:none}
+.history summary::before{
+  content:""; width:7px; height:7px; margin:0 3px 2px 2px;
+  border-right:2px solid var(--muted); border-bottom:2px solid var(--muted);
+  transform:rotate(-45deg); transition:transform .15s ease;
+}
+.history[open] summary::before{transform:rotate(45deg)}
+.history .count{
+  padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line);
+  color:var(--muted); font-size:12px; font-weight:600; line-height:18px;
+}
+.history .table-wrap{margin-top:12px}
+.history col.c-date{width:104px}
+.history col.c-author{width:128px}
+.history td.h-key{background:var(--group); text-align:center; white-space:nowrap}
+h1{margin:0 0 24px; font-size:26px; line-height:1.3; font-weight:700; letter-spacing:-.01em}
+.meta{
+  display:grid; grid-template-columns:max-content 1fr max-content 1fr; gap:10px 20px;
+  margin:0 0 20px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.meta dt{color:var(--muted); font-size:12px; font-weight:600; line-height:22px}
+.meta dd{margin:0; line-height:22px}
+.meta .wide{grid-column:2 / -1}
+.bar{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin:0 0 12px}
+h2{margin:0; font-size:16px; font-weight:700}
+.legend{margin:0; color:var(--muted); font-size:12px}
+.legend b{color:var(--ink)}
+.legend .o{color:var(--accent)}
+.table-wrap{overflow-x:auto}
+table{
+  border-collapse:collapse; width:100%; border:1px solid var(--line);
+  font-size:13px; line-height:20px;
+}
+th,td{
+  border:1px solid var(--line); padding:5px 10px; height:32px;
+  vertical-align:middle; text-align:left; font-weight:400;
+}
+thead th{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+col.c-section{width:88px}
+col.c-gutter{width:24px}
+col.c-case{width:44px}
+th.case{padding:8px 0; vertical-align:top}
+th.case span{
+  display:inline-block; writing-mode:vertical-rl; text-orientation:upright; white-space:nowrap;
+  font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  letter-spacing:-.04em;
+}
+th.case .hy{font-style:normal; text-orientation:sideways; margin-inline:3px}
+td.mark{padding-left:0; padding-right:0}
+td.section{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+td.gutter{padding:0; background:var(--group); border-top-style:hidden}
+td.gutter::before{content:""; display:block; width:23px}
+td.item{min-width:260px}
+td.group{background:var(--group); font-weight:600}
+td.cases-empty{background:var(--group)}
+td.mark{text-align:center; font-weight:700; color:var(--accent)}
+code{
+  font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  padding:1px 5px; border-radius:4px; background:var(--group); border:1px solid var(--line);
+}
+td.group code{background:var(--paper)}
+@media (max-width:720px){
+  .sheet{margin:0; padding:24px 16px 32px; border:0; border-radius:0}
+  .meta{grid-template-columns:max-content 1fr}
+  .meta .wide{grid-column:2}
+  .bar{flex-direction:column; gap:4px}
+}
+@media print{
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{background:#fff}
+  .sheet{max-width:none; margin:0; padding:0; border:0}
+  .table-wrap{overflow:visible}
+  tr{break-inside:avoid}
+}
+
+h2 .shown{margin-left:8px; color:var(--muted); font-size:12px; font-weight:400}
+.chips{display:flex; flex-wrap:wrap; gap:6px; margin:0; font-size:12px; color:var(--muted)}
+.chip{padding:1px 9px; border-radius:999px; border:1px solid var(--line); background:var(--group)}
+.chip b{color:var(--ink)}
+.tools{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px}
+.tools input,.tools select{
+  height:34px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper);
+  color:var(--ink); font:inherit; font-size:13px;
+}
+.tools input{flex:1 1 260px; min-width:200px}
+.tools input:focus,.tools select:focus{outline:2px solid var(--accent); outline-offset:-1px}
+td.code{white-space:nowrap; font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+td.code a,a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--line)}
+a.ref{font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+td.center{text-align:center} td.nowrap,td.center{white-space:nowrap}
+table.list tbody tr{cursor:pointer}
+table.list tbody tr:hover td{background:#f7fafa}
+table.list tr.current td{background:#eef5f4}
+table.list .sub{display:block; color:var(--muted); font-size:12px; line-height:18px}
+.none{margin:12px 0; color:var(--muted); font-size:13px}
+.pill{display:inline-block; padding:0 8px; border-radius:999px; border:1px solid var(--line); background:var(--group); font-size:12px; line-height:18px; white-space:nowrap}
+.status-agreed,.cover-covered{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.status-retired{color:var(--muted); text-decoration:line-through}
+.status-on_hold,.cover-unconfirmed{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.priority-must{color:#b42318; border-color:#f0c4bf; background:#fdf1f0}
+.fold{margin:0 0 6px; font-size:13px}
+.fold summary{display:inline-flex; align-items:center; gap:10px; padding:4px 0; cursor:pointer; list-style:none; font-weight:600; user-select:none}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary::before{content:""; width:6px; height:6px; margin:0 3px 2px 2px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(-45deg); transition:transform .15s ease}
+.fold[open] summary::before{transform:rotate(45deg)}
+.fold .count{padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600; line-height:18px}
+.fold .table-wrap{margin:8px 0 14px}
+.meta{grid-template-columns:max-content 1fr}
+.meta .wide{grid-column:2}
+.meta ul{margin:0; padding-left:18px}
+.bar{margin-top:28px}
+.panel{margin:28px 0 0; padding-top:20px; border-top:1px solid var(--line)}
+.js .panel{display:none}
+.js .panel.active{display:block}
+.panel h3{display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:16px}
+.panel h3 .cc{padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:var(--group); font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.panel h4{margin:18px 0 8px; font-size:13px; color:var(--muted)}
+table.detail th.k{width:132px; background:var(--head); font-weight:600; text-align:center; overflow-wrap:anywhere}
+table.detail ul,table.hist ul{margin:0; padding-left:18px}
+.statement{font-size:14px; font-weight:600}
+.wait{display:block; color:var(--muted); font-size:12px}
+ul.progress{margin:4px 0 0; padding-left:16px; color:var(--muted); font-size:12px; line-height:18px}
+ul.progress b{color:var(--ink); font-weight:600}
+h4.party{display:flex; align-items:center; gap:8px; margin:14px 0 0; font-size:13px; color:var(--ink)}
+h4.party:first-of-type{margin-top:10px}
+.fold h4.party + .table-wrap{margin:6px 0 4px}
+table.questions th:first-child{width:128px}
+.wait b{color:var(--ink); font-weight:600}
+.hint{margin:6px 0 0; color:var(--muted); font-size:12px}
+.status-reviewing,.status-proposed{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.generated{margin:32px 0 0; color:var(--muted); font-size:12px}
+@media print{.tools{display:none} .js .panel{display:block !important; break-inside:avoid}}
+.stages{display:flex; flex-wrap:wrap; gap:6px}
+.stage-confirmed{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.stage-draft{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.stage-not_started{color:var(--muted)}
+.tabs{display:flex; gap:4px; margin:28px 0 0; border-bottom:1px solid var(--line)}
+.tabs button{
+  padding:9px 16px; border:1px solid transparent; border-bottom:0; border-radius:8px 8px 0 0; background:none;
+  color:var(--muted); font:inherit; font-weight:600; cursor:pointer; margin-bottom:-1px;
+}
+.tabs button.on{color:var(--ink); background:var(--paper); border-color:var(--line)}
+.tabs button .pill{margin-left:6px}
+.js .tab{display:none}
+.js .tab.on{display:block}
+.tab{padding-top:8px}
+.tab>h2.stage-title{margin:24px 0 4px; font-size:18px}
+.no-js-only{display:block} .js .no-js-only{display:none}
+.diagram{margin:12px 0 8px; padding:8px; border:1px solid var(--line); border-radius:8px; background:#fcfdfd; overflow:auto}
+.diagram svg{display:block; margin:0 auto; max-width:100%; height:auto}
+.diagram.full svg{max-width:none}
+.diagram-bar{display:flex; justify-content:flex-end; margin:12px 0 -6px}
+table .sub{display:block; color:var(--muted); font-size:12px; line-height:18px; font-weight:400}
+table td.name{font-weight:600}
+.mono{font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.diagram-title{margin:20px 0 0; font-size:13px; color:var(--muted); font-weight:600}
+.erd{font-family:inherit}
+.erd .bx{fill:#fff; stroke:#b8c4cb}
+.erd .ghost .bx{stroke-dasharray:4 3; fill:#fafbfb}
+.erd .tt{font-size:13px; font-weight:700; fill:#18222d}
+.erd .st{font-size:11px; fill:#5d6b78; font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.erd .at{font-size:12px; fill:#18222d}
+.erd .at.k{font-weight:600}
+.erd .ty{font-size:11px; fill:#7b8794}
+.erd .km{font-size:9px; font-weight:700; fill:#0b6b5d}
+.erd .sep{stroke:#cdd6dc}
+.erd .ln{fill:none; stroke:#6b7a86; stroke-width:1.2}
+.erd .dashed .ln{stroke-dasharray:5 4}
+.erd .mk{fill:none; stroke:#6b7a86; stroke-width:1.2}
+.erd .mk.o{fill:#fff}
+.erd .lb{font-size:11px; fill:#5d6b78; paint-order:stroke; stroke:#fcfdfd; stroke-width:4px}
+.erd a{cursor:pointer}
+.erd.focus .edge,.erd.focus .ent{opacity:.22}
+.erd.focus .edge.hit,.erd.focus .ent.hit{opacity:1}
+.erd .edge.hit .ln,.erd .edge.hit .mk{stroke:var(--accent); stroke-width:1.8}
+.note{margin:6px 0 0; color:var(--muted); font-size:12px}
+.index{display:flex; flex-wrap:wrap; gap:6px 14px; margin:10px 0 0; font-size:12px}
+.index .area{color:var(--muted); font-weight:600}
+.index .area::after{content:":"}
+.index a{margin-right:8px}
+.index a{color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line)}
+.browse{display:grid; grid-template-columns:300px minmax(0,1fr); gap:22px; margin-top:22px; align-items:start}
+.picker{position:sticky; top:12px; border:1px solid var(--line); border-radius:8px; background:var(--paper)}
+.picker .tools{margin:0; padding:10px; border-bottom:1px solid var(--line); flex-direction:column}
+.picker .tools input,.picker .tools select{flex:none; width:100%; min-width:0}
+.picker .shown{padding:6px 12px; color:var(--muted); font-size:12px; border-bottom:1px solid var(--line)}
+.picks{max-height:62vh; overflow:auto; margin:0; padding:4px 0; list-style:none}
+.pick{display:block; padding:7px 12px; border-left:3px solid transparent; color:var(--ink); text-decoration:none; cursor:pointer}
+.pick:hover{background:#f7fafa}
+.pick.on{background:#eef5f4; border-left-color:var(--accent)}
+.pick b{display:block; font-size:13px; line-height:18px}
+.pick .pmeta{display:flex; gap:8px; color:var(--muted); font-size:11px; line-height:16px}
+.pick .hitline{display:none; color:var(--accent); font-size:11px; line-height:16px}
+.pick.sub-hit .hitline{display:block}
+.picks .group{padding:8px 12px 2px; color:var(--muted); font-size:11px; font-weight:700; letter-spacing:.04em}
+.picks .nothing{display:none; padding:10px 12px; color:var(--muted); font-size:12px}
+.js .detail .card{display:none; margin-top:0}
+.js .detail .card.on{display:block}
+tr.hit td{background:#fff8e1}
+@media (max-width:900px){.browse{grid-template-columns:1fr} .picker{position:static} .picks{max-height:240px}}
+.card{margin:22px 0 0; padding:16px 18px 18px; border:1px solid var(--line); border-radius:8px; scroll-margin-top:12px}
+.card:target{border-color:var(--accent); box-shadow:0 0 0 2px #d9ece8}
+.card h3{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 6px; font-size:16px}
+.card h3 .cc{padding:2px 9px; border:1px solid var(--line); border-radius:999px; background:var(--group); font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.card h3 .right{margin-left:auto; display:flex; gap:6px; font-weight:400}
+.card .def{margin:0 0 12px; color:var(--ink)}
+.card h3 .mono{font-size:15px; font-weight:700}
+.card h4{margin:16px 0 6px; font-size:13px; color:var(--muted)}
+.card table td.n{text-align:center; color:var(--muted); width:36px}
+.card table td.k{text-align:center; white-space:nowrap; font:700 11px/20px ui-monospace,"SF Mono",Menlo,Consolas,monospace; color:var(--accent)}
+.card table td.mono,.mono{font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+.card table td.name{font-weight:600}
+.card table .sub{display:block; color:var(--muted); font-size:12px; line-height:18px; font-weight:400}
+.dep{margin:0; padding-left:18px}
+.dep .arrow{color:var(--muted); padding:0 6px}
+pre.ddl{margin:6px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:6px; background:#f8fafa; overflow:auto; font:12px/1.55 ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
+button.copy{height:26px; padding:0 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); font:inherit; font-size:12px; cursor:pointer}
+button.copy.done{color:var(--accent); border-color:#b9d8d2}
+.warn{color:#8a5a00}
+.proposed{margin:16px 0 4px; padding:12px 14px 14px; border:1px solid #ead9b0; border-radius:8px; background:#fffbf0}
+.proposed h2{font-size:14px}
+.proposed .note{margin:2px 0 8px}
+@media print{
+  .tabs,.tools,button.copy{display:none}
+  .js .tab{display:block}
+  .tab{break-before:page}
+  .card{break-inside:avoid}
+  .diagram{overflow:visible; border:0; padding:0}
+  .diagram-bar{display:none}
+  .browse{display:block}
+  .picker{display:none}
+  .js .detail .card{display:block; margin-top:22px}
+}
+@page{size:A4 landscape; margin:12mm}
+.swim{font-family:inherit}
+.browse{display:block}
+.picker{position:static; margin-bottom:18px}
+.picker .tools{flex-direction:row}
+.picker .tools input{flex:1 1 260px; width:auto}
+.picker .tools select{flex:0 0 220px; width:auto}
+.picks{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); max-height:176px; padding:4px 6px 8px}
+.picks .group,.picks .nothing{grid-column:1 / -1}
+.pick{border-left:0; border:1px solid transparent; border-radius:6px}
+.pick.on{border-color:var(--accent)}
+.pick .pmeta{align-items:center; flex-wrap:wrap}
+.pick .chg{font-size:11px; line-height:16px; padding:0 6px}
+td code{white-space:nowrap}
+table.steps th:nth-child(3),table.steps td:nth-child(3){min-width:280px}
+table.steps th:nth-child(6),table.steps td:nth-child(6){min-width:220px}
+.card dl.facts{display:grid; grid-template-columns:max-content 1fr; gap:4px 16px; margin:0 0 4px; font-size:13px}
+.card dl.facts dt{color:var(--muted); font-size:12px; font-weight:600}
+.card dl.facts dd{margin:0}
+ul.points{margin:0; padding-left:18px}
+ul.points li{margin:0 0 3px; line-height:1.55}
+.ask-line b{display:inline-block; margin-right:4px; padding:0 6px; border-radius:999px; background:#f0a92b; color:#fff; font-size:11px; line-height:16px}
+.ask-line{display:block; color:#6b4b00; font-size:12px; line-height:18px}
+.who-waits{color:var(--muted)}
+.asking h4.party{margin:12px 0 4px; font-size:13px}
+.asking h4.party .count{margin-left:6px; color:var(--muted); font-weight:400}
+.chg.ask-n{display:inline-block; padding:0 7px; border-radius:999px; color:#fff; background:#f0a92b; font-size:11px; line-height:16px}
+.status-approved,.status-decided,.status-ok{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.status-proposed,.status-open,.status-concern,.status-unverified{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.status-rejected,.status-superseded,.status-not_needed{color:var(--muted)}
+.plain{margin:0 0 12px; padding:10px 14px; border-left:3px solid var(--accent); background:#f4f9f8; border-radius:0 6px 6px 0}
+.plain b{display:block; font-size:11px; color:var(--accent); letter-spacing:.04em}
+table.opts td.pick-yes{background:#eef7f5}
+table.opts ul{margin:0; padding-left:16px}
+table.cost td.num,table.cost th.num{text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums}
+table.cost tr.sum td{background:var(--group); font-weight:700}
+table.cost tr.total td{background:var(--head); font-weight:700; font-size:14px}
+table.cost tr.total.local td{background:#eef7f5; color:var(--accent)}
+table.cost td.unk{color:#8a5a00}
+tr:target td{background:#eef5f4}
+table td.name{font-weight:600}
+table.wide td.w{min-width:240px}
+.except{margin-top:6px; padding:4px 0 0 10px; border-left:3px solid #ead9b0; font-size:13px}
+.except b{margin-right:8px}
+.env{margin-top:26px} .env h3{margin:0 0 2px; font-size:15px}
+.envs{display:none; align-items:center; gap:6px; margin:26px 0 -8px}
+.js .envs{display:flex}
+.envs span{color:var(--muted); font-size:12px; font-weight:600; margin-right:4px}
+.envs button{padding:5px 14px; border:1px solid var(--line); border-radius:999px; background:var(--paper); color:var(--muted); font:inherit; font-size:13px; cursor:pointer}
+.envs button.on{color:#fff; background:var(--accent); border-color:var(--accent); font-weight:600}
+.js .envs~.env{display:none} .js .envs~.env.on{display:block}
+table.compare tr.differs td{background:#fffbf0}
+table.compare td.absent{color:var(--muted); background:var(--group) !important}
+a.plainlink{color:inherit; text-decoration:none}
+table.cost.short{width:auto; min-width:520px}
+@media print{.envs{display:none !important} .js .envs~.env{display:block}}
+.credit{margin:6px 0 0; color:var(--muted); font-size:11px}
+.sec-h{margin:26px 0 6px; font-size:15px; font-weight:700}
+.kindpill{display:inline-block; padding:0 8px; border-radius:999px; font-size:11px; line-height:18px; font-weight:700; color:#fff}
+.kind-proposal{background:#0b6b5d} .kind-question{background:#f0a92b}
+form.answer{margin:14px 0 6px; padding:12px 14px; border:1px solid var(--accent); border-radius:8px; background:#f4faf8}
+form.answer h4{margin:0 0 8px}
+form.answer .picks label{display:block; padding:3px 0; cursor:pointer}
+form.answer textarea{width:100%; margin-top:8px; padding:8px; font:inherit; border:1px solid var(--line); border-radius:6px; resize:vertical}
+form.answer button{font:inherit; padding:5px 12px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:#fff; cursor:pointer}
+form.answer button.drop{background:#fff; color:var(--muted); border-color:var(--line)}
+form.answer .said{color:var(--accent); font-weight:600; margin-left:6px}
+form.answer .said.bad{color:#a23b2a}
+body.answering .answer-off{display:none}
+.answer-count{font-weight:600; color:var(--accent)}
+.pill.status-given{color:#fff; border-color:var(--accent); background:var(--accent)}
+tr.given td,a.pick.given{background:#eef7f5}
+@media print{form.answer,.answer-off{display:none !important}}
+.status-waiting{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
+.status-approved,.status-answered{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
+.status-rejected,.status-withdrawn{color:var(--muted)}
+.party{margin:26px 0 6px; font-size:15px; font-weight:700}
+.party .count{margin-left:8px; padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600}
+.outcome{margin:0 0 12px; padding:10px 14px; border-left:3px solid var(--accent); background:#f4f9f8; border-radius:0 6px 6px 0}
+.outcome .opt{font-weight:700} td .below{display:block; margin-top:3px}
+.outcome b{display:block; font-size:11px; color:var(--accent); letter-spacing:.04em}
+.ask{margin:0 0 12px; padding:10px 14px; border-left:3px solid #f0a92b; background:#fffbf0; border-radius:0 6px 6px 0; font-size:15px}
+.ask b{display:block; font-size:11px; color:#8a5a00; letter-spacing:.04em}
+.tab table.wait{width:100%} table.wait td.q{min-width:360px}
+table.wait .follow{display:block; margin-top:2px; color:#8a5a00; font-size:12px; line-height:18px}
+
+/* narrow windows: a table wider than the page shows a shade at its right edge until it is scrolled to the end */
+.table-wrap{overflow-x:auto;
+  background:linear-gradient(to left, var(--paper, #fff), var(--paper, #fff)) right center / 24px 100% no-repeat local,
+             linear-gradient(to left, rgba(24,34,45,.26), rgba(24,34,45,0)) right center / 14px 100% no-repeat scroll}
+@media (max-width:760px){
+  .tabs{flex-wrap:wrap; row-gap:4px}
+  td.center, td.nowrap, td.code.nowrap, a.ref{white-space:normal}
+  td, th{overflow-wrap:break-word}
+  thead th, td.num, th.num, td.who, td .pill{white-space:normal}
+  th, td{padding-left:8px; padding-right:8px}
+  td.item{min-width:150px}
+  td.name, table.sum td.name{min-width:110px}
+  table.steps th:nth-child(3), table.steps td:nth-child(3){min-width:150px}
+  table.steps th:nth-child(6), table.steps td:nth-child(6){min-width:110px}
+  table.wide td.w{min-width:130px}
+  table.wait td.q{min-width:170px}
+  table.sum, table.wbs, .table-wrap>table, .detail .card .table-wrap>table, table.cost.short{min-width:0}
+  table.sum td.num .sub, table.wbs td.num .sub{min-width:0}
+  .browse>*, .detail, .detail .card{min-width:0}
+  pre.ddl, pre{max-width:100%; overflow-x:auto}
+}
+@media print{.table-wrap{background:none}}
+</style>
+</head>
+<body>
+<main class="sheet">
+<p class="kind">Decisions needed</p>
+<h1>Online shop: decisions needed</h1>
+<dl class="meta"><dt>Summary</dt><dd class="wide">Everything in the project that waits for someone&#x27;s decision or answer, and what was decided. Proposals and questions from every document are kept here under one numbering.</dd><dt>Waiting</dt><dd class="wide"><b>4</b> (Proposal 2, Question 2) · Customer: purchasing team <b>3</b>, Customer: information systems team <b>1</b>, Customer: warehouse team <b>1</b></dd><dt>Settled</dt><dd class="wide"><span class="pill status-approved">Approved <b>1</b></span> <span class="pill status-answered">Answered <b>1</b></span> <span class="pill status-rejected">Rejected <b>1</b></span> <span class="pill status-withdrawn">Withdrawn <b>1</b></span></dd></dl>
+<nav class="tabs"><button data-tab="waiting">Waiting<span class="pill stage-draft">4</span></button><button data-tab="all">All items</button><button data-tab="settled">Settled</button></nav><section class="tab" id="tab-waiting"><h2 class="stage-title no-js-only">Waiting</h2><p class="note">Listed by who has to decide or answer, so that each person can be asked everything in one go. An item that waits on two people appears under both.</p><p class="note answer-off">To answer on this page, start the answer server and open the page through its address.</p><p class="note answer-count" data-text="Answered on this page: {done} of {all}. An answered item stays under Waiting until the agent applies it." data-pill="Answered, not applied yet" hidden></p><h3 class="party">Customer: information systems team<span class="count">1</span></h3><div class="table-wrap"><table class="wait"><thead><tr><th>ID</th><th>Kind</th><th>Matter</th><th>Came up in</th><th>Raised</th></tr></thead><tbody><tr><td class="code nowrap"><a class="ref" href="#DEC-002">DEC-002</a></td><td class="center"><span class="kindpill kind-proposal">Proposal</span></td><td class="q"><b>Server language: Java 21 instead of the in-house Java 8</b><span class="sub">The in-house standard says Java 8. Current frameworks no longer run on it, so we propose Java 21 for this system.</span><span class="sub">Recommended: <b>Java 21</b></span><span class="follow">2026-12-08 They will answer after the standards meeting on 12-15.</span></td><td>Architecture: component: Shop API</td><td class="center nowrap">2026-12-02</td></tr></tbody></table></div><h3 class="party">Customer: purchasing team<span class="count">3</span></h3><div class="table-wrap"><table class="wait"><thead><tr><th>ID</th><th>Kind</th><th>Matter</th><th>Came up in</th><th>Raised</th></tr></thead><tbody><tr><td class="code nowrap"><a class="ref" href="#DEC-003">DEC-003</a></td><td class="center"><span class="kindpill kind-proposal">Proposal</span></td><td class="q"><b>Release unpaid orders after 24 hours</b><span class="sub">An order that is not paid keeps its products reserved. We propose cancelling it by itself after 24 hours so the stock is free again.</span><span class="sub">Recommended: <b>Cancel after 24 hours</b></span></td><td>Architecture: component: Nightly jobs</td><td class="center nowrap">2026-12-03</td></tr><tr><td class="code nowrap"><a class="ref" href="#DEC-004">DEC-004</a></td><td class="center"><span class="kindpill kind-question">Question</span></td><td class="q"><b>Stock on the shelf is less than the order</b><span class="sub">When the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped?</span><span class="sub">Recommended: <b>Ship what is there, tell the member</b></span></td><td>Business process: BP-ORD-004 2</td><td class="center nowrap">2026-12-08</td></tr><tr><td class="code nowrap"><a class="ref" href="#DEC-005">DEC-005</a></td><td class="center"><span class="kindpill kind-question">Question</span></td><td class="q"><b>Payment provider and its fees</b><span class="sub">Which payment provider does the shop have a contract with, what does it charge a month and per transaction, and does it offer a test environment?</span></td><td>Architecture: context: Payment provider; cost</td><td class="center nowrap">2026-12-02</td></tr></tbody></table></div><h3 class="party">Customer: warehouse team<span class="count">1</span></h3><div class="table-wrap"><table class="wait"><thead><tr><th>ID</th><th>Kind</th><th>Matter</th><th>Came up in</th><th>Raised</th></tr></thead><tbody><tr><td class="code nowrap"><a class="ref" href="#DEC-004">DEC-004</a></td><td class="center"><span class="kindpill kind-question">Question</span></td><td class="q"><b>Stock on the shelf is less than the order</b><span class="sub">When the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped?</span><span class="sub">Recommended: <b>Ship what is there, tell the member</b></span></td><td>Business process: BP-ORD-004 2</td><td class="center nowrap">2026-12-08</td></tr></tbody></table></div></section><section class="tab" id="tab-all"><h2 class="stage-title no-js-only">All items</h2><div class="browse"><aside class="picker"><div class="tools"><input class="filter" type="search" placeholder="Search items"><select class="area"><option value="">Status: All</option><option value="waiting">Waiting</option><option value="approved">Approved</option><option value="answered">Answered</option><option value="rejected">Rejected</option><option value="withdrawn">Withdrawn</option></select></div><div class="shown"><b>8</b> / 8</div><ul class="picks"><li><a class="pick" href="#DEC-001" data-area="approved" data-own="dec-001 where the application runs" data-search="dec-001 where the application runs run the application as containers on aws in tokyo, on a service with no servers to look after. it costs a little more per hour than plain servers, but nobody has to patch them. amazon ecs on fargate|amazon ec2  architecture: component: shop api go with fargate. we do not want to look after servers. req-com-008" data-parts="Amazon ECS on Fargate|Amazon EC2"><b>Where the application runs</b><span class="pmeta"><span class="mono">DEC-001</span><span class="kindpill kind-proposal">Proposal</span><span class="pill status-approved">Approved</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#DEC-002" data-area="waiting" data-own="dec-002 server language: java 21 instead of the in-house java 8" data-search="dec-002 server language: java 21 instead of the in-house java 8 the in-house standard says java 8. current frameworks no longer run on it, so we propose java 21 for this system. java 8|java 21 customer: information systems team architecture: component: shop api  " data-parts="Java 8|Java 21"><b>Server language: Java 21 instead of the in-house Java 8</b><span class="pmeta"><span class="mono">DEC-002</span><span class="kindpill kind-proposal">Proposal</span><span class="pill status-waiting">Waiting</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#DEC-003" data-area="waiting" data-own="dec-003 release unpaid orders after 24 hours" data-search="dec-003 release unpaid orders after 24 hours an order that is not paid keeps its products reserved. we propose cancelling it by itself after 24 hours so the stock is free again.  customer: purchasing team architecture: component: nightly jobs  " data-parts=""><b>Release unpaid orders after 24 hours</b><span class="pmeta"><span class="mono">DEC-003</span><span class="kindpill kind-proposal">Proposal</span><span class="pill status-waiting">Waiting</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#DEC-004" data-area="waiting" data-own="dec-004 stock on the shelf is less than the order" data-search="dec-004 stock on the shelf is less than the order when the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped? ship what is there, tell the member|hold the whole order until stock is back customer: warehouse team customer: purchasing team business process: bp-ord-004 2  " data-parts="Ship what is there, tell the member|Hold the whole order until stock is back"><b>Stock on the shelf is less than the order</b><span class="pmeta"><span class="mono">DEC-004</span><span class="kindpill kind-question">Question</span><span class="pill status-waiting">Waiting</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#DEC-005" data-area="waiting" data-own="dec-005 payment provider and its fees" data-search="dec-005 payment provider and its fees which payment provider does the shop have a contract with, what does it charge a month and per transaction, and does it offer a test environment?  customer: purchasing team architecture: context: payment provider; cost  " data-parts=""><b>Payment provider and its fees</b><span class="pmeta"><span class="mono">DEC-005</span><span class="kindpill kind-question">Question</span><span class="pill status-waiting">Waiting</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#DEC-006" data-area="answered" data-own="dec-006 how long are orders of members who left kept" data-search="dec-006 how long are orders of members who left kept for how many years must the orders of a member who left be kept, and may the member&#x27;s name be removed from them?   requirements: req-mem-004 five years, as the tax rules require. the name stays on the order; the login and contact details are deleted. req-mem-004 req-ord-008" data-parts=""><b>How long are orders of members who left kept</b><span class="pmeta"><span class="mono">DEC-006</span><span class="kindpill kind-question">Question</span><span class="pill status-answered">Answered</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#DEC-007" data-area="rejected" data-own="dec-007 sign in with a phone number" data-search="dec-007 sign in with a phone number let members sign in with their phone number and a code sent by text message, as many of them order by phone today.   requirements: req-mem-001 not now. text messages cost per message and the budget for this year is fixed. look at it again next year. " data-parts=""><b>Sign in with a phone number</b><span class="pmeta"><span class="mono">DEC-007</span><span class="kindpill kind-proposal">Proposal</span><span class="pill status-rejected">Rejected</span></span><span class="hitline"></span></a></li><li><a class="pick" href="#DEC-008" data-area="withdrawn" data-own="dec-008 carrier&#x27;s test environment" data-search="dec-008 carrier&#x27;s test environment does the carrier offer a test environment for waybill requests?   architecture: context: carrier  " data-parts=""><b>Carrier&#x27;s test environment</b><span class="pmeta"><span class="mono">DEC-008</span><span class="kindpill kind-question">Question</span><span class="pill status-withdrawn">Withdrawn</span></span><span class="hitline"></span></a></li><li class="nothing">Nothing matches.</li></ul></aside><div class="detail"><section class="card" id="DEC-001"><h3><span>Where the application runs</span><span class="cc">DEC-001</span><span class="right"><span class="kindpill kind-proposal">Proposal</span><span class="pill status-approved">Approved</span></span></h3><div class="outcome"><b>Approved</b><span class="opt">Amazon ECS on Fargate</span>. Go with Fargate. We do not want to look after servers.<span class="sub" style="display:block; color:var(--muted); font-size:12px">Park (customer, project owner), 2026-12-02. Conversation with Kim, 2026-12-02</span></div><div class="plain"><b>In plain words</b>Run the application as containers on AWS in Tokyo, on a service with no servers to look after. It costs a little more per hour than plain servers, but nobody has to patch them.</div><table class="detail"><tbody><tr><th class="k">Situation</th><td>The customer has no servers of its own for this system and one person to operate it. Load is low most of the year and high in the sale week.</td></tr><tr><th class="k">Recommended</th><td><b>Amazon ECS on Fargate</b><span class="sub">With one operator, not having servers to patch matters more than about 15 USD a month.</span></td></tr><tr><th class="k">Came up in</th><td>Architecture: component: Shop API<span class="sub">2026-12-02 Kim. Conversation with Kim, 2026-12-02</span></td></tr><tr><th class="k">Carried by</th><td><code>REQ-COM-008</code></td></tr></tbody></table><h4>Options compared</h4><div class="table-wrap"><table class="opts"><thead><tr><th>Option</th><th>Gains</th><th>Costs and risks</th><th>Cost</th><th>Work to run it</th></tr></thead><tbody><tr><td class="pick-yes"><b>Amazon ECS on Fargate</b> <span class="pill status-approved">Chosen</span><span class="sub">Containers without servers to manage.</span></td><td class="pick-yes"><ul><li>No operating system to patch.</li><li>Grows and shrinks with load.</li></ul></td><td class="pick-yes"><ul><li>Costs more per hour than a server of the same size.</li></ul></td><td class="pick-yes">About 45 USD a month for 2 small tasks</td><td class="pick-yes">Low</td></tr><tr><td><b>Amazon EC2</b><span class="sub">Virtual servers.</span></td><td><ul><li>Lowest price per hour.</li></ul></td><td><ul><li>The operating system must be patched and watched.</li></ul></td><td>About 30 USD a month for 2 small servers</td><td>High for one person</td></tr></tbody></table></div><h4>Looked up</h4><div class="table-wrap"><table class=""><thead><tr><th>What</th><th>Source</th><th>Checked</th></tr></thead><tbody><tr><td>Fargate is offered in ap-northeast-1</td><td>https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/</td><td class="center nowrap">2026-12-01</td></tr></tbody></table></div></section><section class="card" id="DEC-002"><h3><span>Server language: Java 21 instead of the in-house Java 8</span><span class="cc">DEC-002</span><span class="right"><span class="kindpill kind-proposal">Proposal</span><span class="pill status-waiting">Waiting</span></span></h3><div class="plain"><b>In plain words</b>The in-house standard says Java 8. Current frameworks no longer run on it, so we propose Java 21 for this system.</div><table class="detail"><tbody><tr><th class="k">Situation</th><td><ul class="points"><li>REQ-COM-005 says server applications are written in Java 8, the in-house standard since 2016.</li><li>Spring Boot 3 and later need Java 17 or later.</li></ul></td></tr><tr><th class="k">Recommended</th><td><b>Java 21</b><span class="sub">The system is new and will run for years; starting on a version already out of free support adds cost every year.</span></td></tr><tr><th class="k">Waiting on</th><td>Customer: information systems team</td></tr><tr><th class="k">Came up in</th><td>Architecture: component: Shop API<span class="sub">2026-12-02 Kim. Conversation with Kim, 2026-12-02</span></td></tr></tbody></table><h4>Options compared</h4><div class="table-wrap"><table class="opts"><thead><tr><th>Option</th><th>Gains</th><th>Costs and risks</th><th>Cost</th><th>Work to run it</th></tr></thead><tbody><tr><td><b>Java 8</b><span class="sub"></span></td><td><ul><li>Matches the customer&#x27;s other systems.</li></ul></td><td><ul><li>Frameworks that still run on it get no free security updates.</li></ul></td><td>A paid support contract for the framework</td><td>Same as today</td></tr><tr><td class="pick-yes"><b>Java 21</b> <span class="pill status-approved">Recommended</span><span class="sub"></span></td><td class="pick-yes"><ul><li>Runs current frameworks, with free security updates.</li></ul></td><td class="pick-yes"><ul><li>Differs from the in-house standard.</li></ul></td><td class="pick-yes">None extra</td><td class="pick-yes">One new runtime to learn</td></tr></tbody></table></div><form class="answer" data-id="DEC-002" hidden><h4>Your answer</h4><div class="picks"><label><input type="radio" name="pick-DEC-002" value="Java 8"> Java 8</label><label><input type="radio" name="pick-DEC-002" value="Java 21"> Java 21</label><label><input type="radio" name="pick-DEC-002" value=""> My own answer</label></div><textarea rows="3" maxlength="4000" placeholder="Another answer, or a remark" aria-label="Another answer, or a remark"></textarea><p><button type="submit">Save the answer</button> <button type="button" class="drop">Remove the answer</button> <span class="said" data-saved="Saved. It waits to be applied to the register."></span></p></form><h4>Looked up</h4><div class="table-wrap"><table class=""><thead><tr><th>What</th><th>Source</th><th>Checked</th></tr></thead><tbody><tr><td>Java version Spring Boot 3 needs</td><td>https://docs.spring.io/spring-boot/system-requirements.html</td><td class="center nowrap">2026-12-01</td></tr></tbody></table></div><h4>Follow-up</h4><div class="table-wrap"><table class=""><thead><tr><th>Date</th><th>What</th></tr></thead><tbody><tr><td class="center nowrap">2026-12-03</td><td>Sent to the team lead by email with the comparison.</td></tr><tr><td class="center nowrap">2026-12-08</td><td>They will answer after the standards meeting on 12-15.</td></tr></tbody></table></div></section><section class="card" id="DEC-003"><h3><span>Release unpaid orders after 24 hours</span><span class="cc">DEC-003</span><span class="right"><span class="kindpill kind-proposal">Proposal</span><span class="pill status-waiting">Waiting</span></span></h3><div class="plain"><b>In plain words</b>An order that is not paid keeps its products reserved. We propose cancelling it by itself after 24 hours so the stock is free again.</div><table class="detail"><tbody><tr><th class="k">Situation</th><td><ul class="points"><li>No requirement says when an unpaid order stops holding stock.</li><li>Today the staff clear them by hand when they notice.</li></ul></td></tr><tr><th class="k">Recommended</th><td><b>Cancel after 24 hours</b><span class="sub">Long enough for a bank transfer the next morning, short enough that stock is not held over a weekend.</span></td></tr><tr><th class="k">Waiting on</th><td>Customer: purchasing team</td></tr><tr><th class="k">Came up in</th><td>Architecture: component: Nightly jobs<span class="sub">2026-12-03 Kim. Conversation with Kim, 2026-12-03</span></td></tr><tr><th class="k">Related</th><td><a class="ref" href="#DEC-005">DEC-005</a></td></tr></tbody></table><form class="answer" data-id="DEC-003" hidden><h4>Your answer</h4><div class="picks"></div><textarea rows="3" maxlength="4000" placeholder="Another answer, or a remark" aria-label="Another answer, or a remark"></textarea><p><button type="submit">Save the answer</button> <button type="button" class="drop">Remove the answer</button> <span class="said" data-saved="Saved. It waits to be applied to the register."></span></p></form></section><section class="card" id="DEC-004"><h3><span>Stock on the shelf is less than the order</span><span class="cc">DEC-004</span><span class="right"><span class="kindpill kind-question">Question</span><span class="pill status-waiting">Waiting</span></span></h3><div class="ask"><b>Question</b>When the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped?</div><table class="detail"><tbody><tr><th class="k">Situation</th><td><ul class="points"><li>The order process (BP-ORD-004, step 2) assumes the shelf holds what the stock list says.</li><li>The warehouse team said in the meeting of 2026-12-08 that counts are off for about one order in fifty.</li><li>Nothing agreed so far says what happens then.</li><li>Until this is answered the step is drawn as if stock were always there, and the requirement for partial shipment cannot be written.</li></ul></td></tr><tr><th class="k">Recommended</th><td><b>Ship what is there, tell the member</b><span class="sub">The customer&#x27;s complaint statistics name late delivery first; a held order is late by definition.</span></td></tr><tr><th class="k">Waiting on</th><td>Customer: warehouse team, Customer: purchasing team</td></tr><tr><th class="k">Came up in</th><td>Business process: BP-ORD-004 2<span class="sub">2026-12-08 Kim. Conversation with Kim, 2026-12-08</span></td></tr></tbody></table><h4>Options compared</h4><div class="table-wrap"><table class="opts"><thead><tr><th>Option</th><th>Gains</th><th>Costs and risks</th></tr></thead><tbody><tr><td class="pick-yes"><b>Ship what is there, tell the member</b> <span class="pill status-approved">Recommended</span><span class="sub"></span></td><td class="pick-yes"><ul><li>The member gets most of the order on time.</li></ul></td><td class="pick-yes"><ul><li>Two parcels for one order: shipping is paid twice.</li><li>The shop needs a way to refund or re-send the rest.</li></ul></td></tr><tr><td><b>Hold the whole order until stock is back</b><span class="sub"></span></td><td><ul><li>One parcel, no partial refund.</li></ul></td><td><ul><li>The member waits without knowing how long.</li><li>Someone has to watch held orders.</li></ul></td></tr></tbody></table></div><form class="answer" data-id="DEC-004" hidden><h4>Your answer</h4><div class="picks"><label><input type="radio" name="pick-DEC-004" value="Ship what is there, tell the member"> Ship what is there, tell the member</label><label><input type="radio" name="pick-DEC-004" value="Hold the whole order until stock is back"> Hold the whole order until stock is back</label><label><input type="radio" name="pick-DEC-004" value=""> My own answer</label></div><textarea rows="3" maxlength="4000" placeholder="Another answer, or a remark" aria-label="Another answer, or a remark"></textarea><p><button type="submit">Save the answer</button> <button type="button" class="drop">Remove the answer</button> <span class="said" data-saved="Saved. It waits to be applied to the register."></span></p></form></section><section class="card" id="DEC-005"><h3><span>Payment provider and its fees</span><span class="cc">DEC-005</span><span class="right"><span class="kindpill kind-question">Question</span><span class="pill status-waiting">Waiting</span></span></h3><div class="ask"><b>Question</b>Which payment provider does the shop have a contract with, what does it charge a month and per transaction, and does it offer a test environment?</div><table class="detail"><tbody><tr><th class="k">Situation</th><td><ul class="points"><li>The architecture names a payment provider as an outside system, and the cost table has an empty row for it.</li><li>The customer said a contract exists but not with whom.</li><li>The provider decides which interface the shop calls and whether payments can be tried without real money, so the payment component and its tests cannot be designed until this is known.</li><li>The answer is a fact, not a choice.</li></ul></td></tr><tr><th class="k">Waiting on</th><td>Customer: purchasing team</td></tr><tr><th class="k">Came up in</th><td>Architecture: context: Payment provider; cost<span class="sub">2026-12-02 Kim. Conversation with Kim, 2026-12-02</span></td></tr></tbody></table><form class="answer" data-id="DEC-005" hidden><h4>Your answer</h4><div class="picks"></div><textarea rows="3" maxlength="4000" placeholder="Another answer, or a remark" aria-label="Another answer, or a remark"></textarea><p><button type="submit">Save the answer</button> <button type="button" class="drop">Remove the answer</button> <span class="said" data-saved="Saved. It waits to be applied to the register."></span></p></form></section><section class="card" id="DEC-006"><h3><span>How long are orders of members who left kept</span><span class="cc">DEC-006</span><span class="right"><span class="kindpill kind-question">Question</span><span class="pill status-answered">Answered</span></span></h3><div class="outcome"><b>Answer</b>Five years, as the tax rules require. The name stays on the order; the login and contact details are deleted.<span class="sub" style="display:block; color:var(--muted); font-size:12px">Lee (customer, accounting), 2026-12-04. Reply from accounting docs/inbox/2026-12-04-accounting.eml</span></div><div class="ask"><b>Question</b>For how many years must the orders of a member who left be kept, and may the member&#x27;s name be removed from them?</div><table class="detail"><tbody><tr><th class="k">Came up in</th><td>Requirements: REQ-MEM-004<span class="sub">2026-12-01 Kim. Conversation with Kim, 2026-12-01</span></td></tr><tr><th class="k">Carried by</th><td><code>REQ-MEM-004</code> <code>REQ-ORD-008</code></td></tr></tbody></table></section><section class="card" id="DEC-007"><h3><span>Sign in with a phone number</span><span class="cc">DEC-007</span><span class="right"><span class="kindpill kind-proposal">Proposal</span><span class="pill status-rejected">Rejected</span></span></h3><div class="outcome"><b>Rejected</b>Not now. Text messages cost per message and the budget for this year is fixed. Look at it again next year.<span class="sub" style="display:block; color:var(--muted); font-size:12px">Park (customer, project owner), 2026-12-02. Conversation with Kim, 2026-12-02</span></div><div class="plain"><b>In plain words</b>Let members sign in with their phone number and a code sent by text message, as many of them order by phone today.</div><table class="detail"><tbody><tr><th class="k">Recommended</th><td><b>Add phone sign-in</b><span class="sub">Fewer forgotten passwords for members who are used to the phone.</span></td></tr><tr><th class="k">Came up in</th><td>Requirements: REQ-MEM-001<span class="sub">2026-12-01 Kim. Conversation with Kim, 2026-12-01</span></td></tr></tbody></table></section><section class="card" id="DEC-008"><h3><span>Carrier&#x27;s test environment</span><span class="cc">DEC-008</span><span class="right"><span class="kindpill kind-question">Question</span><span class="pill status-withdrawn">Withdrawn</span></span></h3><div class="ask"><b>Question</b>Does the carrier offer a test environment for waybill requests?</div><table class="detail"><tbody><tr><th class="k">Came up in</th><td>Architecture: context: Carrier<span class="sub">2026-12-02 Kim. Conversation with Kim, 2026-12-02</span></td></tr><tr><th class="k">Why withdrawn</th><td>Found in the carrier&#x27;s public developer guide; no need to ask.<span class="sub">2026-12-03</span></td></tr></tbody></table></section></div></div></section><section class="tab" id="tab-settled"><h2 class="stage-title no-js-only">Settled</h2><p class="note">What was decided or answered, newest first, with who said so, where it is recorded, and the requirements that now carry it.</p><div class="table-wrap"><table class="wide"><thead><tr><th>Date</th><th>ID</th><th>Status</th><th>Decided</th><th>By</th><th>Carried by</th></tr></thead><tbody><tr><td class="center nowrap">2026-12-04</td><td class="code nowrap"><a class="ref" href="#DEC-006">DEC-006</a></td><td class="center"><span class="pill status-answered">Answered</span></td><td><b>How long are orders of members who left kept</b><span class="sub">Five years, as the tax rules require. The name stays on the order; the login and contact details are deleted.</span></td><td>Lee (customer, accounting)<span class="sub">Reply from accounting docs/inbox/2026-12-04-accounting.eml</span></td><td><code>REQ-MEM-004</code> <code>REQ-ORD-008</code></td></tr><tr><td class="center nowrap">2026-12-03</td><td class="code nowrap"><a class="ref" href="#DEC-008">DEC-008</a></td><td class="center"><span class="pill status-withdrawn">Withdrawn</span></td><td><b>Carrier&#x27;s test environment</b><span class="sub">Found in the carrier&#x27;s public developer guide; no need to ask.</span></td><td><span class="sub"></span></td><td></td></tr><tr><td class="center nowrap">2026-12-02</td><td class="code nowrap"><a class="ref" href="#DEC-007">DEC-007</a></td><td class="center"><span class="pill status-rejected">Rejected</span></td><td><b>Sign in with a phone number</b><span class="sub">Not now. Text messages cost per message and the budget for this year is fixed. Look at it again next year.</span></td><td>Park (customer, project owner)<span class="sub">Conversation with Kim, 2026-12-02</span></td><td></td></tr><tr><td class="center nowrap">2026-12-02</td><td class="code nowrap"><a class="ref" href="#DEC-001">DEC-001</a></td><td class="center"><span class="pill status-approved">Approved</span></td><td><b>Where the application runs</b><span class="below"><b>Amazon ECS on Fargate</b></span><span class="sub">Go with Fargate. We do not want to look after servers.</span></td><td>Park (customer, project owner)<span class="sub">Conversation with Kim, 2026-12-02</span></td><td><code>REQ-COM-008</code></td></tr></tbody></table></div></section>
+<p class="note" style="margin-top:28px">Generated from docs/decisions/source. Do not edit this file; change the source and render again.</p>
+</main>
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  var tabs=[].slice.call(document.querySelectorAll('.tabs button'));
+  function show(name){
+    tabs.forEach(function(b){b.classList.toggle('on',b.dataset.tab===name);});
+    [].forEach.call(document.querySelectorAll('.tab'),function(t){t.classList.toggle('on',t.id==='tab-'+name);});
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab);history.replaceState(null,'','#tab-'+b.dataset.tab);});});
+  function route(){
+    var id=location.hash.slice(1); if(!id){show(tabs.length?tabs[0].dataset.tab:'');return;}
+    var el=document.getElementById(id); if(!el){show(tabs.length?tabs[0].dataset.tab:'');return;}
+    var tab=el.classList.contains('tab')?el:el.closest('.tab');
+    var card=el.classList.contains('card')?el:el.closest('.card');
+    if(tab){show(tab.id.slice(4)); if(card){pick(card);} if(el!==tab){el.scrollIntoView({block:'center'});}}
+  }
+  function pick(card){
+    var tab=card.closest('.tab');
+    [].forEach.call(tab.querySelectorAll('.detail .card'),function(c){c.classList.toggle('on',c===card);});
+    [].forEach.call(tab.querySelectorAll('.pick'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+card.id);});
+    var chosen=tab.querySelector('.pick.on');      // keep the chosen entry in sight inside its list
+    var list=chosen&&(chosen.closest('.picks')||chosen.parentNode);
+    if(list){var r=chosen.getBoundingClientRect(), l=list.getBoundingClientRect();
+      if(r.height&&(r.top<l.top||r.bottom>l.bottom)){list.scrollTop+=r.top-l.top-8;}}
+  }
+  [].forEach.call(document.querySelectorAll('.browse'),function(box){
+    var first=box.querySelector('.detail .card'); if(first){pick(first);}
+    var input=box.querySelector('input.filter'), area=box.querySelector('select.area'), shown=box.querySelector('.shown b');
+    function apply(){
+      var words=input.value.toLowerCase().split(/\s+/).filter(Boolean), code=area?area.value:'', count=0, firstHit=null;
+      [].forEach.call(box.querySelectorAll('.pick'),function(a){
+        var own=a.dataset.own||'', all=a.dataset.search||'';
+        var ok=(!code||a.dataset.area===code)&&words.every(function(w){return all.indexOf(w)>=0;});
+        a.parentNode.style.display=ok?'':'none';
+        var inside=ok&&words.length&&!words.every(function(w){return own.indexOf(w)>=0;});
+        a.classList.toggle('sub-hit',!!inside);
+        if(inside){
+          var names=(a.dataset.parts||'').split('|').filter(function(part){return words.some(function(w){return part.toLowerCase().indexOf(w)>=0;});});
+          a.querySelector('.hitline').textContent=names.slice(0,4).join(', ');
+        }
+        if(ok){count++; if(!firstHit){firstHit=a;}}
+      });
+      [].forEach.call(box.querySelectorAll('.picks .group'),function(g){
+        var any=false, n=g.nextElementSibling;
+        while(n&&!n.classList.contains('group')&&!n.classList.contains('nothing')){if(n.style.display!=='none'){any=true;} n=n.nextElementSibling;}
+        g.style.display=any?'':'none';
+      });
+      box.querySelector('.nothing').style.display=count?'none':'block';
+      if(shown){shown.textContent=count;}
+      [].forEach.call(box.querySelectorAll('.detail tr[data-part]'),function(row){
+        row.classList.toggle('hit',words.length>0&&words.some(function(w){return row.dataset.part.indexOf(w)>=0;}));
+      });
+      var current=box.querySelector('.pick.on');
+      if(firstHit&&(!current||current.parentNode.style.display==='none')){pick(document.getElementById(firstHit.getAttribute('href').slice(1)));}
+    }
+    input.addEventListener('input',apply); if(area){area.addEventListener('change',apply);}
+    [].forEach.call(box.querySelectorAll('.pick'),function(a){
+      a.addEventListener('click',function(event){
+        event.preventDefault(); pick(document.getElementById(a.getAttribute('href').slice(1)));
+        history.replaceState(null,'',a.getAttribute('href'));
+      });
+    });
+  });
+  window.addEventListener('hashchange',route); route();
+  [].forEach.call(document.querySelectorAll('button.copy'),function(button){
+    button.addEventListener('click',function(){
+      var source=document.getElementById(button.dataset.copy); if(!source||!navigator.clipboard){return;}
+      navigator.clipboard.writeText(source.textContent).then(function(){
+        var old=button.textContent; button.textContent=button.dataset.done; button.classList.add('done');
+        setTimeout(function(){button.textContent=old; button.classList.remove('done');},1200);
+      });
+    });
+  });
+})();
+
+(function () {
+  var meta = document.querySelector('meta[name="devdocs-answers"]');
+  var key = meta && meta.getAttribute('content');
+  var forms = Array.prototype.slice.call(document.querySelectorAll('form.answer'));
+  if (!key || !forms.length) { return; }
+  document.body.classList.add('answering');
+  function call(body) {
+    return fetch('/__answers', {method: body ? 'POST' : 'GET', headers: {'X-Devdocs-Key': key, 'Content-Type': 'application/json'},
+                                body: body ? JSON.stringify(body) : undefined})
+      .then(function (reply) { return reply.json().then(function (data) { if (!reply.ok) { throw new Error(data.error || reply.status); } return data; }); });
+  }
+  function fill(answers) {
+    forms.forEach(function (form) {
+      var mine = answers[form.dataset.id], said = form.querySelector('.said');
+      form.hidden = false;
+      Array.prototype.forEach.call(form.querySelectorAll('input[type=radio]'), function (radio) { radio.checked = !!mine && radio.value === mine.choice; });
+      form.querySelector('textarea').value = mine ? mine.text : '';
+      said.className = 'said';
+      said.textContent = mine ? said.dataset.saved : '';
+    });
+    mark(answers);
+  }
+  function mark(answers) {
+    // Everywhere an item is shown as waiting, an answer given here shows, so nobody has to open the item to find out.
+    var count = document.querySelector('.answer-count'), word = count ? count.dataset.pill : '', done = 0;
+    forms.forEach(function (form) {
+      var id = form.dataset.id, given = !!answers[id];
+      done += given ? 1 : 0;
+      var spots = Array.prototype.slice.call(document.querySelectorAll('#' + id + ' h3 .pill, a.pick[href="#' + id + '"] .pill'));
+      spots.forEach(function (pill) {
+        if (!pill.dataset.was && !pill.classList.contains('status-waiting')) { return; }
+        pill.dataset.was = pill.dataset.was || pill.textContent;
+        pill.textContent = given ? word : pill.dataset.was;
+        pill.classList.toggle('status-given', given);
+        pill.classList.toggle('status-waiting', !given);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('table.wait a.ref[href="#' + id + '"]'), function (link) {
+        var row = link.closest('tr'), cell = link.parentNode, tag = cell.querySelector('.pill.status-given');
+        row.classList.toggle('given', given);
+        if (given && !tag) { tag = document.createElement('span'); tag.className = 'pill status-given'; tag.style.display = 'block'; tag.style.marginTop = '4px'; tag.style.fontFamily = 'system-ui, sans-serif'; tag.textContent = word; cell.appendChild(tag); }
+        if (!given && tag) { cell.removeChild(tag); }
+      });
+      var pick = document.querySelector('a.pick[href="#' + id + '"]');
+      if (pick) { pick.classList.toggle('given', given); }
+    });
+    if (count) {
+      count.hidden = false;
+      count.textContent = count.dataset.text.replace('{done}', done).replace('{all}', forms.length);
+    }
+  }
+  function fail(form, error) {
+    var said = form.querySelector('.said');
+    said.className = 'said bad';
+    said.textContent = String(error.message || error);
+  }
+  forms.forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var picked = form.querySelector('input[type=radio]:checked');
+      call({id: form.dataset.id, choice: picked ? picked.value : '', text: form.querySelector('textarea').value})
+        .then(function (data) { fill(data.answers); }).catch(function (error) { fail(form, error); });
+    });
+    form.querySelector('.drop').addEventListener('click', function () {
+      call({id: form.dataset.id, choice: '', text: ''}).then(function (data) { fill(data.answers); }).catch(function (error) { fail(form, error); });
+    });
+  });
+  call().then(function (data) { fill(data.answers); }).catch(function () { document.body.classList.remove('answering'); });
+})();
+</script>
+</body>
+</html>

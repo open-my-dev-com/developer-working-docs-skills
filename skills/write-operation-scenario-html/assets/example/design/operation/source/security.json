@@ -1,0 +1,44 @@
+{
+  "evidence": [
+    {
+      "what": "Requests the API handled",
+      "where": "{logs_api}, kept one year",
+      "keep": "Exported for the suspected time before anything is changed."
+    },
+    {
+      "what": "Statements and sign-ins of the database",
+      "where": "{logs_db_postgresql}, kept one year",
+      "keep": "Exported in the same way."
+    },
+    {
+      "what": "Who did what in the account",
+      "where": "The account activity record of the customer's cloud team",
+      "keep": "Requested from them; we cannot change it."
+    },
+    {
+      "what": "The exports themselves",
+      "where": "Not decided",
+      "keep": "Waits on the customer's rule.",
+      "decisions": [
+        "DEC-073"
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "to": "Customer's IT team",
+      "within": "15 minutes from the confirmation",
+      "by": "lead",
+      "how": "Phone, then mail with what is known.",
+      "basis": "Operation contract, clause 9."
+    },
+    {
+      "to": "The authority for personal data, and the members affected",
+      "by": "cust",
+      "how": "The customer reports; we supply the facts.",
+      "decisions": [
+        "DEC-071"
+      ]
+    }
+  ]
+}

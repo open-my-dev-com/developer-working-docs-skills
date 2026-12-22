@@ -1,0 +1,16 @@
+{
+  "id": "DEC-071",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Whom to tell about a leak of personal data, and by when",
+  "question": "Which authority and which people must be told about a leak of personal data, within what time, and who on the customer's side does it? We need the rule of the customer's legal team, not our memory of the law.",
+  "waiting_on": [
+    "Customer: legal team"
+  ],
+  "raised": {
+    "on": "2026-12-10",
+    "by": "Kim",
+    "doc": "operation",
+    "where": "security reports"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "REQ-ORD-002",
+  "title": "Change the delivery address of an order",
+  "actor": "Member",
+  "statement": "Member must be able to change the delivery address of their own order until shipment.",
+  "category": "functional",
+  "priority": "should",
+  "status": "reviewing",
+  "acceptance": [],
+  "related": [
+    {
+      "id": "REQ-MEM-003",
+      "relation": "related"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-08",
+      "change": "New.",
+      "source": {
+        "kind": "meeting",
+        "label": "Weekly meeting, 2026-12-08",
+        "ref": "docs/meetings/2026-12-08-weekly.md"
+      },
+      "by": "Kim"
+    }
+  ],
+  "decisions": [
+    "DEC-004"
+  ]
+}

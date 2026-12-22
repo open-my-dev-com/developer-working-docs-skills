@@ -1,0 +1,11 @@
+{
+  "id": "API-ORD-010",
+  "status": "candidate",
+  "group": "Orders",
+  "title": "List orders",
+  "raised": {
+    "by": "Kim",
+    "on": "2026-12-10",
+    "why": "SCR-ORD-010 needs it. Which filters and how the pages work is not talked about yet."
+  }
+}

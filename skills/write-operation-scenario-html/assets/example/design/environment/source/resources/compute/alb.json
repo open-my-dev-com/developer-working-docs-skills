@@ -1,0 +1,75 @@
+{
+  "key": "alb",
+  "type": "aws_lb",
+  "area": "compute",
+  "title": "Load balancer",
+  "node": "alb",
+  "code": "app/alb.tf: aws_lb.main",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "name": {
+      "value": "shop-${env}-alb",
+      "basis": "Naming rule."
+    },
+    "load_balancer_type": {
+      "value": "application",
+      "basis": "Architecture: Application Load Balancer."
+    },
+    "internal": {
+      "value": false,
+      "basis": "Reached from outside the VPC in every environment; who may reach it is limited by its security group."
+    },
+    "security_groups": {
+      "refs": [
+        "sg_alb"
+      ],
+      "attr": "id",
+      "basis": "Customer's security standard, section 3.2."
+    },
+    "subnets": {
+      "refs": [
+        "sn_pub_a",
+        "sn_pub_c"
+      ],
+      "attr": "id",
+      "basis": "Both public subnets.",
+      "requirements": [
+        "REQ-COM-001"
+      ]
+    },
+    "enable_deletion_protection": {
+      "values": {
+        "dev": false,
+        "stg": false,
+        "prod": true
+      },
+      "basis": "Production must not be deleted by mistake (Customer's security standard, section 5.1.)"
+    },
+    "drop_invalid_header_fields": {
+      "value": true,
+      "basis": "Customer's security standard, section 3.6."
+    },
+    "idle_timeout": {
+      "value": 60,
+      "basis": "Provider default, confirmed with Lee: no request runs longer.",
+      "unit": "s"
+    },
+    "access_logs": {
+      "decisions": [
+        "DEC-063"
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-alb",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

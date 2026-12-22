@@ -1,0 +1,192 @@
+{
+  "id": "SCR-ORD-010",
+  "name": "Order list",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-09",
+  "frame": "admin",
+  "nav": "Orders",
+  "purpose": "Staff find an order by its number, the member or its state, and open it.",
+  "actors": [
+    "Staff"
+  ],
+  "entry": "The Orders menu",
+  "requirements": [
+    "REQ-ADM-001",
+    "REQ-ADM-003"
+  ],
+  "items": [
+    {
+      "key": "q",
+      "label": "Order number or member",
+      "kind": "input",
+      "placeholder": "Type to search",
+      "rules": [
+        "Matches the start of the order number, or part of the member's name."
+      ],
+      "requirements": [
+        "REQ-ADM-003"
+      ],
+      "type": "text",
+      "length": 50
+    },
+    {
+      "key": "state",
+      "label": "State",
+      "kind": "select",
+      "code_set": "order_status",
+      "options": [
+        "All"
+      ],
+      "sample": "All",
+      "requirements": [
+        "REQ-ADM-003"
+      ],
+      "default": "All"
+    },
+    {
+      "key": "no",
+      "label": "Order number",
+      "kind": "link",
+      "samples": [
+        "10042",
+        "10041",
+        "10040"
+      ],
+      "source": "order.order_no"
+    },
+    {
+      "key": "member",
+      "label": "Member",
+      "kind": "display",
+      "samples": [
+        "Park",
+        "Choi",
+        "Jung"
+      ],
+      "source": "member.name"
+    },
+    {
+      "key": "ostate",
+      "label": "State",
+      "kind": "badge",
+      "samples": [
+        "Paid",
+        "Shipped",
+        "Cancelled"
+      ],
+      "tone": "info",
+      "source": "order.status"
+    },
+    {
+      "key": "amount",
+      "label": "Amount",
+      "kind": "display",
+      "align": "right",
+      "samples": [
+        "42,000",
+        "18,500",
+        "63,000"
+      ],
+      "source": "order.total",
+      "type": "number",
+      "format": "Thousands separated, no decimals"
+    }
+  ],
+  "actions": [
+    {
+      "key": "search",
+      "label": "Search",
+      "style": "primary",
+      "does": "Lists the orders that match, newest first, 20 to a page.",
+      "requirements": [
+        "REQ-ADM-003"
+      ],
+      "steps": [
+        "Trim the search text.",
+        "Find orders matching all conditions given.",
+        "Show the first page; when nothing matches show the empty state."
+      ],
+      "messages": [
+        "none"
+      ]
+    },
+    {
+      "key": "open",
+      "label": "Open",
+      "style": "quiet",
+      "does": "Opens the order.",
+      "to": "SCR-ORD-020",
+      "trigger": "Click on the order number or Open"
+    }
+  ],
+  "messages": [
+    {
+      "key": "none",
+      "tone": "info",
+      "text": "No order matches.",
+      "when": "The search finds nothing."
+    }
+  ],
+  "layout": [
+    {
+      "type": "heading",
+      "text": "Orders"
+    },
+    {
+      "type": "toolbar",
+      "fields": [
+        "q",
+        "state"
+      ],
+      "actions": [
+        "search"
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        "no",
+        "member",
+        "ostate",
+        "amount"
+      ],
+      "actions": [
+        "open"
+      ],
+      "rows": 3,
+      "empty_text": "No order matches."
+    },
+    {
+      "type": "pagination"
+    }
+  ],
+  "states": [
+    {
+      "key": "empty",
+      "name": "Nothing found",
+      "empty": true
+    }
+  ],
+  "path": "Admin > Orders",
+  "history": [
+    {
+      "date": "2026-12-09",
+      "summary": "First version.",
+      "by": "Kim"
+    }
+  ],
+  "access": [
+    {
+      "who": "Staff",
+      "can": "Search and open orders"
+    }
+  ],
+  "opening": [
+    "Lists the orders of the last 7 days, newest first, 20 to a page.",
+    "The search conditions are empty; State is All."
+  ],
+  "notes": [
+    "The list keeps its conditions and page when the user comes back from the detail."
+  ]
+}

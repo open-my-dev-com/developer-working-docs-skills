@@ -1,0 +1,21 @@
+{
+  "id": "DEC-009",
+  "kind": "proposal",
+  "status": "waiting",
+  "title": "Finding known weaknesses",
+  "summary": "Container images are scanned when they are pushed, and library updates are proposed automatically in the repository.",
+  "reason": "No requirement covers it, and with one operator nobody would look for weaknesses by hand.",
+  "waiting_on": [
+    "Park (customer, project owner)"
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "Finding known weaknesses",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

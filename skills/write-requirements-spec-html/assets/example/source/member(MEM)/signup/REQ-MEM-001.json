@@ -1,0 +1,27 @@
+{
+  "id": "REQ-MEM-001",
+  "title": "Sign up with an email address",
+  "actor": "Guest",
+  "statement": "Guest must be able to sign up with an email address and a password.",
+  "reason": "Sign-up must not depend on an external account.",
+  "category": "functional",
+  "priority": "must",
+  "status": "agreed",
+  "acceptance": [
+    "After signing up, the person can log in with the same email address and password.",
+    "An email address that is already registered is refused."
+  ],
+  "related": [],
+  "history": [
+    {
+      "date": "2026-12-01",
+      "change": "New.",
+      "source": {
+        "kind": "document",
+        "label": "Customer request document v2",
+        "ref": "docs/inbox/request-v2.pdf"
+      },
+      "by": "Kim"
+    }
+  ]
+}

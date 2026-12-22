@@ -1,0 +1,96 @@
+{
+  "type": "aws_subnet",
+  "name": "aws_subnet",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/subnet.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "assign_ipv6_address_on_creation",
+      "required": false
+    },
+    {
+      "key": "availability_zone",
+      "required": false
+    },
+    {
+      "key": "availability_zone_id",
+      "required": false
+    },
+    {
+      "key": "cidr_block",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "customer_owned_ipv4_pool",
+      "required": false
+    },
+    {
+      "key": "enable_dns64",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "enable_lni_at_device_index",
+      "required": false
+    },
+    {
+      "key": "enable_resource_name_dns_aaaa_record_on_launch",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "enable_resource_name_dns_a_record_on_launch",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "ipv6_cidr_block",
+      "required": false
+    },
+    {
+      "key": "ipv6_native",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "map_customer_owned_ip_on_launch",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "map_public_ip_on_launch",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "outpost_arn",
+      "required": false
+    },
+    {
+      "key": "private_dns_hostname_type_on_launch",
+      "required": false
+    },
+    {
+      "key": "vpc_id",
+      "required": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

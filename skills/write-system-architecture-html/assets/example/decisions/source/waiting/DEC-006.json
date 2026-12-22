@@ -1,0 +1,21 @@
+{
+  "id": "DEC-006",
+  "kind": "proposal",
+  "status": "waiting",
+  "title": "Nightly jobs",
+  "summary": "Unpaid orders hold stock, but no requirement says when they are released. Recommended: release after 24 hours.",
+  "reason": "Unpaid orders hold stock, but no requirement says when they are released. Recommended: release after 24 hours.",
+  "waiting_on": [
+    "Park (customer, project owner)"
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "Nightly jobs",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  }
+}

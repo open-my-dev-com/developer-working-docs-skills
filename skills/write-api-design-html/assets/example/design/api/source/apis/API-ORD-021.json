@@ -1,0 +1,918 @@
+{
+  "id": "API-ORD-021",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "group": "Orders",
+  "operation": "cancelOrder",
+  "title": "Cancel an order",
+  "method": "POST",
+  "path": "/orders/{orderNo}/cancellation",
+  "history": [
+    {
+      "date": "2026-12-09",
+      "by": "Kim",
+      "kind": "new",
+      "changes": [
+        "First version."
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "by": "Kim",
+      "kind": "change",
+      "changes": [
+        "Step 6: refuses after one hour from payment; error `CANCEL_PERIOD_OVER` added.",
+        "Step 7: when the update changes no row, the state is read again, so that two requests at once get the same answer.",
+        "Step 8: the request to the provider, the success test and the result table written out; attempts reduced from 3 to 2.",
+        "Logs: an event for every refused request."
+      ]
+    }
+  ],
+  "does": "Cancels a paid order within one hour of payment, while it is not being picked yet, and asks the payment provider to refund it in full.",
+  "called_from": [
+    {
+      "screen": "SCR-ORD-020",
+      "action": "confirm"
+    }
+  ],
+  "auth": {
+    "required": true,
+    "roles": [
+      "staff"
+    ]
+  },
+  "repeat": "An order that is already cancelled is answered with `200` and the stored values, also when two requests arrive at the same moment. The provider is called once; nothing is refunded twice.",
+  "response_time": {
+    "usual": "Under 2 seconds.",
+    "max_seconds": 30
+  },
+  "requirements": [
+    "REQ-ORD-002"
+  ],
+  "request": {
+    "path": [
+      {
+        "name": "orderNo",
+        "type": "integer",
+        "required": true,
+        "minimum": 1,
+        "maximum": 9223372036854775807,
+        "rule": "The order number: digits only, from 1 to 9223372036854775807.",
+        "example": 10042
+      }
+    ],
+    "query": [],
+    "body": {
+      "items": [
+        {
+          "name": "reason",
+          "type": "string",
+          "required": true,
+          "rule": "1 to 200 characters, counted after blanks at both ends are removed.",
+          "example": "The member asked by phone"
+        }
+      ]
+    },
+    "example": {
+      "path": "/api/v1/orders/10042/cancellation",
+      "body": {
+        "reason": "The member asked by phone"
+      }
+    }
+  },
+  "responses": {
+    "success": [
+      {
+        "status": 200,
+        "when": "Cancelled. An order already cancelled gets the same answer."
+      }
+    ],
+    "body": {
+      "items": [
+        {
+          "name": "orderNo",
+          "type": "integer",
+          "always": true,
+          "from": "`orderNo` of the path.",
+          "note": "The order number.",
+          "example": 10042
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "always": true,
+          "from": "Always the text `CANCELLED`.",
+          "note": "The state of the order.",
+          "code_set": "order_status",
+          "enum": [
+            "CANCELLED"
+          ],
+          "example": "CANCELLED"
+        },
+        {
+          "name": "cancelledAt",
+          "type": "datetime",
+          "always": true,
+          "from": "Cancelled now: the time written in step 7. Already cancelled: `orders.cancelled_at` read in step 3, or in the second select of step 7.",
+          "note": "`orders.cancelled_at`.",
+          "example": "2026-12-10T14:03:11+09:00"
+        },
+        {
+          "name": "refund.status",
+          "type": "string",
+          "always": true,
+          "from": "Cancelled now: `DONE` when step 9 wrote `DONE`, otherwise `PENDING`. Already cancelled: from `refunds.status` as the selects of step 4 and step 7 say.",
+          "note": "`DONE`: `refunds.status` is `DONE`. `PENDING`: it is `REQUESTED` or `FAILED`, the refund is not made yet and operations send it again.",
+          "code_set": "refund_status",
+          "example": "DONE"
+        },
+        {
+          "name": "refund.amount",
+          "type": "number",
+          "always": true,
+          "from": "Cancelled now: `amount` of step 5. Already cancelled: `refunds.amount`. Sent as an integer (common rules, amounts).",
+          "note": "`refunds.amount`.",
+          "example": 12800
+        }
+      ]
+    },
+    "example": {
+      "status": 200,
+      "body": {
+        "orderNo": 10042,
+        "status": "CANCELLED",
+        "cancelledAt": "2026-12-10T14:03:11+09:00",
+        "refund": {
+          "status": "DONE",
+          "amount": 12800
+        }
+      }
+    },
+    "errors": [
+      {
+        "status": 400,
+        "code": "REASON_REQUIRED",
+        "title": "The reason for cancelling is missing or too long",
+        "when": "The body is not JSON, or `reason` is missing, not a string, empty or longer than 200 characters.",
+        "message": "Screen message `need_reason`.",
+        "retry": "After correcting"
+      },
+      {
+        "status": 404,
+        "code": "ORDER_NOT_FOUND",
+        "title": "The order was not found",
+        "when": "No such order, it is hidden, or `orderNo` is not an integer of 1 or more.",
+        "message": "Screen message `not_found`.",
+        "retry": "No"
+      },
+      {
+        "status": 409,
+        "code": "ORDER_NOT_CANCELLABLE",
+        "title": "The order can no longer be cancelled",
+        "when": "Picking has started or the order is shipped.",
+        "message": "Screen message `late`.",
+        "retry": "No"
+      },
+      {
+        "status": 409,
+        "code": "CANCEL_PERIOD_OVER",
+        "title": "The hour for cancelling has passed",
+        "when": "More than one hour has passed since the payment.",
+        "message": "Screen message `period_over`.",
+        "retry": "No"
+      }
+    ],
+    "error_example": {
+      "status": 409,
+      "body": {
+        "type": "https://shop.example/problems/order-not-cancellable",
+        "title": "The order can no longer be cancelled",
+        "status": 409,
+        "code": "ORDER_NOT_CANCELLABLE",
+        "detail": "Picking has started.",
+        "instance": "/api/v1/orders/10042/cancellation"
+      }
+    }
+  },
+  "flow": [
+    {
+      "id": "1",
+      "kind": "step",
+      "title": "Authentication and permission",
+      "checks": [
+        "The token is verified as the common rules say.",
+        "`roles` of the token includes `staff`."
+      ],
+      "exits": [
+        {
+          "when": "Token fails the verification",
+          "error": "UNAUTHENTICATED",
+          "log": "request.refused"
+        },
+        {
+          "when": "Role missing",
+          "error": "FORBIDDEN",
+          "log": "request.refused"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "kind": "step",
+      "title": "Validate the input",
+      "rule": [
+        "`orderNo` is checked first: digits only, from 1 to 9223372036854775807. Otherwise `404`.",
+        "Then `Content-Type`: it starts with `application/json`. Otherwise `400 REASON_REQUIRED`.",
+        "Then the body: it is JSON and `reason` is a string. Blanks at both ends (space, tab, line break, full-width space) are removed; the rest has 1 to 200 characters, counted in code points.",
+        "Items of the body the design does not name are ignored."
+      ],
+      "exits": [
+        {
+          "when": "orderNo breaks the rule",
+          "error": "ORDER_NOT_FOUND",
+          "log": "request.refused"
+        },
+        {
+          "when": "body or reason breaks the rule",
+          "error": "REASON_REQUIRED",
+          "log": "request.refused"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "kind": "step",
+      "title": "Read the order",
+      "db": [
+        {
+          "table": "orders",
+          "op": "select",
+          "columns": [
+            "order_no",
+            "status",
+            "cancelled_at"
+          ],
+          "where": [
+            "`order_no = :orderNo`",
+            "`deleted_at IS NULL`"
+          ],
+          "lock": "None. The state is checked again in the condition of step 7.",
+          "rows": {
+            "zero": "`404 ORDER_NOT_FOUND`.",
+            "one": "Go on."
+          }
+        }
+      ],
+      "exits": [
+        {
+          "when": "0 rows",
+          "error": "ORDER_NOT_FOUND",
+          "log": "request.refused"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "kind": "ask",
+      "title": "Already cancelled?",
+      "next": "No",
+      "decide": "`status` read in step 3 is `CANCELLED`.",
+      "yes": "Read the latest refund of the order and return `200` with the stored values. Nothing is written and the provider is not called.",
+      "db": [
+        {
+          "table": "refunds",
+          "op": "select",
+          "columns": [
+            "status",
+            "amount"
+          ],
+          "where": "`order_no = :orderNo`",
+          "order": "`requested_at DESC`",
+          "limit": "1",
+          "rows": {
+            "zero": "`500 INTERNAL_ERROR` with the log `refund.missing`.",
+            "one": "`DONE` is given as `DONE`; `REQUESTED` and `FAILED` are given as `PENDING`."
+          },
+          "note": "Only when the answer is yes."
+        }
+      ],
+      "exits": [
+        {
+          "when": "Yes",
+          "status": 200,
+          "text": "the stored values",
+          "log": false
+        },
+        {
+          "when": "Yes, and no refund row",
+          "error": "INTERNAL_ERROR",
+          "log": "refund.missing"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "kind": "step",
+      "title": "Read the payment",
+      "db": [
+        {
+          "table": "payments",
+          "op": "select",
+          "columns": [
+            "payment_id",
+            "provider_payment_id",
+            "amount",
+            "paid_at"
+          ],
+          "where": "`order_no = :orderNo`",
+          "rows": {
+            "zero": "Should not happen for a paid order: `500 INTERNAL_ERROR` with the log `payment.missing`.",
+            "one": "Go on."
+          }
+        }
+      ],
+      "exits": [
+        {
+          "when": "0 rows",
+          "error": "INTERNAL_ERROR",
+          "log": "payment.missing"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "kind": "ask",
+      "title": "Can it still be cancelled?",
+      "next": "Yes",
+      "decide": [
+        "First the state: `status` is `PAID` (paid). `PICKING` (picking) and `SHIPPED` (shipped) cannot be cancelled.",
+        "Then the time: the current time is not later than `paid_at` of step 5 plus 3,600 seconds."
+      ],
+      "exits": [
+        {
+          "when": "State is K or S",
+          "error": "ORDER_NOT_CANCELLABLE",
+          "log": "order.cancel_refused"
+        },
+        {
+          "when": "Over one hour since payment",
+          "error": "CANCEL_PERIOD_OVER",
+          "log": "order.cancel_refused"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "kind": "step",
+      "tx": "A",
+      "title": "Cancel the order and record the refund request",
+      "does": [
+        "One transaction. The order is cancelled first; the refund follows outside the transaction.",
+        "`refund_id` is a new UUID (version 4) made here; it is also the key sent to the provider.",
+        "When the update changes 0 rows, roll back and read `orders.status` again: another request changed the order in between."
+      ],
+      "db": [
+        {
+          "table": "orders",
+          "op": "update",
+          "where": [
+            "`order_no = :orderNo`",
+            "`status = 'PAID'`",
+            "`deleted_at IS NULL`"
+          ],
+          "set": [
+            {
+              "column": "status",
+              "value": "`'CANCELLED'`"
+            },
+            {
+              "column": "cancelled_at",
+              "value": "the current time"
+            },
+            {
+              "column": "cancel_reason",
+              "value": "`reason` of the request, blanks removed"
+            }
+          ],
+          "rows": {
+            "zero": "Roll back, then the select below.",
+            "one": "Go on to the insert."
+          }
+        },
+        {
+          "table": "refunds",
+          "op": "insert",
+          "set": [
+            {
+              "column": "refund_id",
+              "value": "the new UUID"
+            },
+            {
+              "column": "order_no",
+              "value": "`:orderNo`"
+            },
+            {
+              "column": "payment_id",
+              "value": "`payment_id` of step 5"
+            },
+            {
+              "column": "amount",
+              "value": "`amount` of step 5"
+            },
+            {
+              "column": "status",
+              "value": "`'REQUESTED'` (requested)"
+            },
+            {
+              "column": "requested_at",
+              "value": "the current time"
+            }
+          ]
+        },
+        {
+          "table": "orders",
+          "op": "select",
+          "columns": [
+            "status",
+            "cancelled_at"
+          ],
+          "where": [
+            "`order_no = :orderNo`",
+            "`deleted_at IS NULL`"
+          ],
+          "note": "Only when the update changed 0 rows.",
+          "rows": {
+            "zero": "The order was hidden in between: `404 ORDER_NOT_FOUND`.",
+            "one": "`CANCELLED`: another request cancelled it; read the refund as step 4 does and return `200`. `PICKING` or `SHIPPED`: `409 ORDER_NOT_CANCELLABLE`. `PAID` cannot be explained: `500 INTERNAL_ERROR`."
+          }
+        },
+        {
+          "table": "refunds",
+          "op": "select",
+          "columns": [
+            "status",
+            "amount"
+          ],
+          "where": "`order_no = :orderNo`",
+          "order": "`requested_at DESC`",
+          "limit": "1",
+          "note": "Only when the state read above is `CANCELLED`.",
+          "rows": {
+            "zero": "As in step 4: `500 INTERNAL_ERROR` with the log `refund.missing`.",
+            "one": "As in step 4."
+          }
+        }
+      ],
+      "logs": "`order.cancelled` after the commit.",
+      "exits": [
+        {
+          "when": "0 rows updated, state is now C",
+          "status": 200,
+          "text": "the stored values, read as in step 4",
+          "log": false
+        },
+        {
+          "when": "0 rows updated, state is now K or S",
+          "error": "ORDER_NOT_CANCELLABLE",
+          "log": "order.cancel_refused"
+        },
+        {
+          "when": "0 rows updated, order is hidden",
+          "error": "ORDER_NOT_FOUND",
+          "log": "request.refused"
+        },
+        {
+          "when": "0 rows updated, state still P or no refund row",
+          "error": "INTERNAL_ERROR",
+          "log": "request.failed"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "kind": "external",
+      "external": "payment",
+      "title": "Ask the provider for the refund",
+      "does": "Outside any transaction. A failure here does not end the request: step 9 records it and step 10 answers `PENDING`.",
+      "call": {
+        "method": "POST",
+        "path": "/refunds",
+        "note": "Provider document 4.1. JSON body, UTF-8.",
+        "headers": [
+          {
+            "name": "X-Merchant-Key",
+            "value": "The merchant key of the environment (external dependencies)."
+          },
+          {
+            "name": "Idempotency-Key",
+            "value": "`refund_id` of step 7. The same value on every attempt."
+          },
+          {
+            "name": "Content-Type",
+            "value": "`application/json`"
+          }
+        ],
+        "body": [
+          {
+            "name": "payment_id",
+            "value": "`provider_payment_id` of step 5 (the provider's id of the payment, not ours)."
+          },
+          {
+            "name": "amount",
+            "value": "`amount` of step 5 as an integer (common rules, amounts)."
+          }
+        ]
+      },
+      "limits": {
+        "connect": 3,
+        "read": 10,
+        "attempts": 2,
+        "waits": [
+          2
+        ]
+      },
+      "success": [
+        "HTTP `200`, the body is JSON, and its `status` is `REFUNDED`.",
+        "Anything else is a failure with one of the reasons below."
+      ],
+      "reads": [
+        {
+          "name": "refund_id",
+          "use": "Written to `refunds.provider_refund_id` in step 9."
+        },
+        {
+          "name": "status",
+          "use": "The success test."
+        },
+        {
+          "name": "error_code",
+          "use": "On `4xx`: the log field `provider_error_code`. Nothing else of the body is kept."
+        }
+      ],
+      "outcomes": [
+        {
+          "when": "`200` and `status` `REFUNDED`",
+          "retry": "No",
+          "then": "Success. Go to step 9."
+        },
+        {
+          "when": "No connection or no answer within the time limits",
+          "retry": "Yes",
+          "then": "After the last attempt: failure with reason `timeout`."
+        },
+        {
+          "when": "`5xx`",
+          "retry": "Yes",
+          "then": "After the last attempt: failure with reason `http_5xx`."
+        },
+        {
+          "when": "`4xx`",
+          "retry": "No",
+          "then": "Failure with reason `rejected`."
+        },
+        {
+          "when": "`200` and `REFUNDED`, but `refund_id` is missing or empty",
+          "retry": "No",
+          "then": "Failure with reason `unconfirmed`."
+        },
+        {
+          "when": "The call cannot be made: the merchant key or the address cannot be read",
+          "retry": "No",
+          "then": "Failure with reason `not_sent`. No `refund.call` is logged."
+        },
+        {
+          "else": true,
+          "retry": "No",
+          "then": "Failure with reason `unconfirmed` (another `2xx`, a `3xx`, a `200` with another `status`, a body that is not JSON). The provider may have refunded: operations check with the provider before sending again."
+        }
+      ],
+      "logs": "`refund.call` for every attempt; `refund.failed` when it failed for good."
+    },
+    {
+      "id": "9",
+      "kind": "step",
+      "tx": "B",
+      "title": "Record the result of the refund",
+      "db": [
+        {
+          "table": "refunds",
+          "op": "update",
+          "where": "`refund_id = :refundId`",
+          "set": [
+            {
+              "column": "status",
+              "value": "`'DONE'` (done) when step 8 succeeded, `'FAILED'` (failed) otherwise"
+            },
+            {
+              "column": "provider_refund_id",
+              "value": "on success: `refund_id` of the provider's answer"
+            },
+            {
+              "column": "completed_at",
+              "value": "on success: the current time"
+            },
+            {
+              "column": "failure_reason",
+              "value": "on failure: the reason of step 8"
+            }
+          ],
+          "rows": {
+            "zero": "Log `refund.save_failed` and go on to step 10 with `PENDING`.",
+            "one": "Go on."
+          },
+          "note": "An error of the database while writing is handled like 0 rows; the row stays `REQUESTED`."
+        }
+      ],
+      "logs": "`refund.done` when step 8 succeeded and the row was written."
+    },
+    {
+      "id": "10",
+      "kind": "end",
+      "status": 200,
+      "title": "Return 200",
+      "returns": [
+        "`orderNo`, `status` `CANCELLED`, `cancelledAt` = the time written in step 7, `refund.amount` = `amount` of step 5.",
+        "`refund.status`: `DONE` when step 9 wrote `DONE`; `PENDING` in every other case."
+      ]
+    }
+  ],
+  "db_rules": [
+    {
+      "table": "orders",
+      "column": "cancelled_at",
+      "how": "Step 6: refused with `CANCEL_PERIOD_OVER` after 3,600 seconds from `payments.paid_at`."
+    },
+    {
+      "table": "payments",
+      "column": "paid_at",
+      "how": "Step 6 counts the hour from this value."
+    }
+  ],
+  "data_note": [
+    "`refunds` allows one row with status `REQUESTED` per order (partial unique index of the database design)."
+  ],
+  "logs": [
+    {
+      "event": "order.cancelled",
+      "step": "7",
+      "level": "INFO",
+      "when": "After the commit of transaction A.",
+      "fields": [
+        {
+          "name": "order_no",
+          "from": "`orderNo` of the path"
+        },
+        {
+          "name": "refund_id",
+          "from": "the UUID made in step 7"
+        },
+        {
+          "name": "amount",
+          "from": "`amount` of step 5"
+        }
+      ]
+    },
+    {
+      "event": "order.cancel_refused",
+      "step": [
+        "6",
+        "7"
+      ],
+      "level": "WARN",
+      "when": "The order could not be cancelled.",
+      "fields": [
+        {
+          "name": "order_no",
+          "from": "`orderNo` of the path"
+        },
+        {
+          "name": "code",
+          "values": [
+            "ORDER_NOT_CANCELLABLE",
+            "CANCEL_PERIOD_OVER"
+          ]
+        },
+        {
+          "name": "status",
+          "from": "`orders.status` as read in step 3, or as read again in step 7"
+        },
+        {
+          "name": "at",
+          "values": [
+            "check",
+            "update"
+          ]
+        }
+      ]
+    },
+    {
+      "event": "refund.call",
+      "step": "8",
+      "level": "INFO / WARN",
+      "when": "After every attempt; a failed attempt is `WARN`.",
+      "fields": [
+        {
+          "name": "order_no",
+          "from": "`orderNo` of the path"
+        },
+        {
+          "name": "refund_id",
+          "from": "the UUID made in step 7"
+        },
+        {
+          "name": "attempt",
+          "from": "1 or 2"
+        },
+        {
+          "name": "http_status",
+          "from": "the status of the answer; left out when there was none"
+        },
+        {
+          "name": "elapsed_ms",
+          "from": "the time this attempt took"
+        },
+        {
+          "name": "outcome",
+          "values": [
+            "ok",
+            "timeout",
+            "http_5xx",
+            "rejected",
+            "unconfirmed"
+          ]
+        }
+      ]
+    },
+    {
+      "event": "refund.failed",
+      "step": "8",
+      "level": "ERROR",
+      "when": "The call failed for good. Somebody must send the refund again.",
+      "fields": [
+        {
+          "name": "order_no",
+          "from": "`orderNo` of the path"
+        },
+        {
+          "name": "refund_id",
+          "from": "the UUID made in step 7"
+        },
+        {
+          "name": "amount",
+          "from": "`amount` of step 5"
+        },
+        {
+          "name": "reason",
+          "values": [
+            "timeout",
+            "http_5xx",
+            "rejected",
+            "unconfirmed",
+            "not_sent"
+          ]
+        },
+        {
+          "name": "attempts",
+          "from": "how many attempts were made"
+        },
+        {
+          "name": "provider_error_code",
+          "from": "`error_code` of the provider's body on `4xx`; otherwise left out"
+        }
+      ]
+    },
+    {
+      "event": "refund.done",
+      "step": "9",
+      "level": "INFO",
+      "when": "The refund was made and recorded.",
+      "fields": [
+        {
+          "name": "order_no",
+          "from": "`orderNo` of the path"
+        },
+        {
+          "name": "refund_id",
+          "from": "the UUID made in step 7"
+        },
+        {
+          "name": "provider_refund_id",
+          "from": "`refund_id` of the provider's answer"
+        },
+        {
+          "name": "elapsed_ms",
+          "from": "from receiving the request"
+        }
+      ]
+    },
+    {
+      "event": "refund.save_failed",
+      "step": "9",
+      "level": "ERROR",
+      "when": "The result could not be written.",
+      "fields": [
+        {
+          "name": "order_no",
+          "from": "`orderNo` of the path"
+        },
+        {
+          "name": "refund_id",
+          "from": "the UUID made in step 7"
+        },
+        {
+          "name": "result",
+          "values": [
+            "done",
+            "failed"
+          ]
+        },
+        {
+          "name": "provider_refund_id",
+          "from": "on `done`: `refund_id` of the provider's answer"
+        },
+        {
+          "name": "db_error",
+          "from": "the class of the error; never the SQL"
+        }
+      ]
+    },
+    {
+      "event": "payment.missing",
+      "step": "5",
+      "level": "ERROR",
+      "when": "A paid order has no payment.",
+      "fields": [
+        {
+          "name": "order_no",
+          "from": "`orderNo` of the path"
+        }
+      ]
+    },
+    {
+      "event": "refund.missing",
+      "step": "4",
+      "level": "ERROR",
+      "when": "A cancelled order has no refund.",
+      "fields": [
+        {
+          "name": "order_no",
+          "from": "`orderNo` of the path"
+        }
+      ]
+    }
+  ],
+  "log_examples": [
+    {
+      "time": "2026-12-10T14:03:21.902+09:00",
+      "level": "WARN",
+      "event": "refund.call",
+      "request_id": "6f1c2a9e-3b7d-4c55-9a10-2d8e4f6b7c01",
+      "api": "API-ORD-021",
+      "staff_id": "S-0117",
+      "order_no": 10042,
+      "refund_id": "0b9f6c1e-52a4-4d0b-8a3e-7c1d9e2f4a55",
+      "attempt": 1,
+      "elapsed_ms": 10004,
+      "outcome": "timeout"
+    },
+    {
+      "time": "2026-12-10T14:03:33.911+09:00",
+      "level": "ERROR",
+      "event": "refund.failed",
+      "request_id": "6f1c2a9e-3b7d-4c55-9a10-2d8e4f6b7c01",
+      "api": "API-ORD-021",
+      "staff_id": "S-0117",
+      "order_no": 10042,
+      "refund_id": "0b9f6c1e-52a4-4d0b-8a3e-7c1d9e2f4a55",
+      "amount": 12800,
+      "reason": "timeout",
+      "attempts": 2
+    }
+  ],
+  "searches": [
+    {
+      "want": "Refunds that somebody must send again",
+      "condition": "`event = refund.failed`; each line has `order_no`, `refund_id`, `amount` and `reason`."
+    },
+    {
+      "want": "Whether the provider is failing now",
+      "condition": "`event = refund.call` and `outcome` not `ok`, counted over the last 15 minutes."
+    },
+    {
+      "want": "Refunds left open because the server stopped between step 7 and step 9",
+      "condition": "Not in the log. In the database: `refunds.status = 'REQUESTED'` and `requested_at` more than 5 minutes ago."
+    },
+    {
+      "want": "What happened to one order",
+      "condition": "`order_no = 10042`, in order of time."
+    },
+    {
+      "want": "Everything of one request",
+      "condition": "`request_id` = the `X-Request-Id` of the response."
+    }
+  ],
+  "notes": [
+    "A failed refund is not sent again automatically. Operations find it by the log `refund.failed` and send it again by hand (agreed with Lee on 2026-12-09)."
+  ]
+}

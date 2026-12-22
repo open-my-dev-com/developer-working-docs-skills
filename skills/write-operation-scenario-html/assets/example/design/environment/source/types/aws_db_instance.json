@@ -1,0 +1,339 @@
+{
+  "type": "aws_db_instance",
+  "name": "aws_db_instance",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/db_instance.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "allocated_storage",
+      "required": false,
+      "condition": "Required unless a `snapshot_identifier` or `replicate_source_db` is provided"
+    },
+    {
+      "key": "allow_major_version_upgrade",
+      "required": false
+    },
+    {
+      "key": "apply_immediately",
+      "required": false
+    },
+    {
+      "key": "auto_minor_version_upgrade",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "availability_zone",
+      "required": false
+    },
+    {
+      "key": "backup_retention_period",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "backup_target",
+      "required": false
+    },
+    {
+      "key": "backup_window",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "blue_green_update",
+      "required": false,
+      "fields": [
+        {
+          "key": "enabled",
+          "required": false
+        }
+      ]
+    },
+    {
+      "key": "ca_cert_identifier",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "character_set_name",
+      "required": false
+    },
+    {
+      "key": "copy_tags_to_snapshot",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "custom_iam_instance_profile",
+      "required": false
+    },
+    {
+      "key": "database_insights_mode",
+      "required": false
+    },
+    {
+      "key": "db_name",
+      "required": false
+    },
+    {
+      "key": "db_subnet_group_name",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "dedicated_log_volume",
+      "required": false
+    },
+    {
+      "key": "delete_automated_backups",
+      "required": false,
+      "default": "true"
+    },
+    {
+      "key": "deletion_protection",
+      "required": false,
+      "default": "false",
+      "security": true
+    },
+    {
+      "key": "domain",
+      "required": false
+    },
+    {
+      "key": "domain_auth_secret_arn",
+      "required": false
+    },
+    {
+      "key": "domain_dns_ips",
+      "required": false
+    },
+    {
+      "key": "domain_fqdn",
+      "required": false
+    },
+    {
+      "key": "domain_iam_role_name",
+      "required": false
+    },
+    {
+      "key": "domain_ou",
+      "required": false
+    },
+    {
+      "key": "enabled_cloudwatch_logs_exports",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "engine",
+      "required": false,
+      "condition": "Required unless a `snapshot_identifier` or `replicate_source_db` is provided"
+    },
+    {
+      "key": "engine_version",
+      "required": false
+    },
+    {
+      "key": "engine_lifecycle_support",
+      "required": false,
+      "default": "open-source-rds-extended-support"
+    },
+    {
+      "key": "final_snapshot_identifier",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "iam_database_authentication_enabled",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "identifier",
+      "required": false
+    },
+    {
+      "key": "identifier_prefix",
+      "required": false
+    },
+    {
+      "key": "instance_class",
+      "required": true
+    },
+    {
+      "key": "iops",
+      "required": false
+    },
+    {
+      "key": "kms_key_id",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "license_model",
+      "required": false
+    },
+    {
+      "key": "maintenance_window",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "manage_master_user_password",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "master_user_secret_kms_key_id",
+      "required": false
+    },
+    {
+      "key": "max_allocated_storage",
+      "required": false
+    },
+    {
+      "key": "monitoring_interval",
+      "required": false
+    },
+    {
+      "key": "monitoring_role_arn",
+      "required": false
+    },
+    {
+      "key": "multi_az",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "nchar_character_set_name",
+      "required": false
+    },
+    {
+      "key": "network_type",
+      "required": false
+    },
+    {
+      "key": "option_group_name",
+      "required": false
+    },
+    {
+      "key": "parameter_group_name",
+      "required": false
+    },
+    {
+      "key": "password",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "password_wo",
+      "required": false
+    },
+    {
+      "key": "password_wo_version",
+      "required": false
+    },
+    {
+      "key": "performance_insights_enabled",
+      "required": false,
+      "default": "false"
+    },
+    {
+      "key": "performance_insights_kms_key_id",
+      "required": false
+    },
+    {
+      "key": "performance_insights_retention_period",
+      "required": false,
+      "default": "'7'"
+    },
+    {
+      "key": "port",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "publicly_accessible",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "replica_mode",
+      "required": false
+    },
+    {
+      "key": "replicate_source_db",
+      "required": false
+    },
+    {
+      "key": "upgrade_storage_config",
+      "required": false
+    },
+    {
+      "key": "restore_to_point_in_time",
+      "required": false
+    },
+    {
+      "key": "s3_import",
+      "required": false
+    },
+    {
+      "key": "skip_final_snapshot",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "snapshot_identifier",
+      "required": false
+    },
+    {
+      "key": "storage_encrypted",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "storage_type",
+      "required": false
+    },
+    {
+      "key": "storage_throughput",
+      "required": false
+    },
+    {
+      "key": "tags",
+      "required": false
+    },
+    {
+      "key": "timezone",
+      "required": false
+    },
+    {
+      "key": "username",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "vpc_security_group_ids",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "customer_owned_ip_enabled",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

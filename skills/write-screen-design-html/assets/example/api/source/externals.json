@@ -1,0 +1,43 @@
+{
+  "externals": [
+    {
+      "key": "payment",
+      "name": "Payment provider",
+      "what": "Refunds a card payment.",
+      "spec": {
+        "where": "The provider's API document, chapter 4 'Refund'",
+        "version": "edition 2.3"
+      },
+      "auth": "Merchant key in the header `X-Merchant-Key`.",
+      "kept": "Secrets Manager, `shop/<environment>/payment-merchant-key`.",
+      "timeout": "Set per call, in the step of the API.",
+      "retry": "Allowed after a time limit or HTTP `5xx`, with the same `Idempotency-Key`. Never after `4xx`.",
+      "duplicate": "The same `Idempotency-Key` returns the first result; no second refund is made (document 4.2).",
+      "contact": "The provider's merchant desk; the number is in the contract.",
+      "settings": [
+        {
+          "name": "PAYMENT_BASE_URL",
+          "holds": "The address of the provider for the environment, without a slash at the end."
+        },
+        {
+          "name": "PAYMENT_MERCHANT_KEY",
+          "holds": "The merchant key as plain text. Read from the secret at each call, so that a replaced key is used without a restart."
+        }
+      ],
+      "environments": [
+        {
+          "env": "dev",
+          "where": "`http://localhost:8089/v2` (the stub `tools/payment-stub`, which answers in the same form)"
+        },
+        {
+          "env": "stg",
+          "where": "`https://sandbox.pay.example/v2`"
+        },
+        {
+          "env": "prod",
+          "where": "`https://api.pay.example/v2`"
+        }
+      ]
+    }
+  ]
+}

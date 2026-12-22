@@ -1,0 +1,51 @@
+{
+  "title": "Online shop: API design",
+  "lang": "en",
+  "status": "draft",
+  "version": "0.1.0",
+  "summary": "The APIs the screens of the shop call: what each receives, how it processes it step by step, what it returns, and what it logs.",
+  "history": [
+    {
+      "date": "2026-12-09",
+      "by": "Kim",
+      "kind": "new",
+      "changes": [
+        "Common rules written: names, value formats, authentication, headers, error format, log rules.",
+        "External dependency `payment` added."
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "by": "Kim",
+      "kind": "change",
+      "changes": [
+        "Authentication: what is done when the keys cannot be read.",
+        "Value formats: how amounts and times are converted."
+      ]
+    }
+  ],
+  "skipped": [
+    {
+      "screen": "SCR-ORD-020",
+      "action": "cancel",
+      "reason": "Checks that a reason is given and opens the dialog. The call is made by the action of the dialog (`confirm`).",
+      "by": "Kim",
+      "on": "2026-12-10"
+    },
+    {
+      "screen": "SCR-ORD-030",
+      "action": "save",
+      "reason": "Runs the checks of the screen and opens the confirmation dialog. Nothing is sent.",
+      "by": "Kim",
+      "on": "2026-12-10"
+    },
+    {
+      "screen": "SCR-ORD-030",
+      "action": "recalc",
+      "reason": "Calculated on the screen from values it already holds. The server calculates the amounts again when the change is saved.",
+      "by": "Kim",
+      "on": "2026-12-10"
+    }
+  ],
+  "codes_root": "codes"
+}

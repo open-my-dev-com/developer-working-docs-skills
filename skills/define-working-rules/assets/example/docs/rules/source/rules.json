@@ -1,0 +1,87 @@
+[
+  {
+    "id": "WR-001",
+    "topic": "branch",
+    "rule": "Every change is made on a branch taken from `main`; nobody commits to `main` directly.",
+    "why": "`main` is what gets deployed.",
+    "agreed": {
+      "by": "Example team",
+      "on": "2026-12-12"
+    }
+  },
+  {
+    "id": "WR-002",
+    "topic": "branch",
+    "rule": "A branch belongs to one issue and is deleted after it is merged.",
+    "agreed": {
+      "by": "Example team",
+      "on": "2026-12-12"
+    }
+  },
+  {
+    "id": "WR-003",
+    "topic": "commit",
+    "rule": "The first line of a commit message says what changed, in the imperative, and ends with the issue number in brackets.",
+    "agreed": {
+      "by": "Example team",
+      "on": "2026-12-12"
+    }
+  },
+  {
+    "id": "WR-004",
+    "topic": "review",
+    "rule": "A pull request is merged only after the reviewer approved it.",
+    "agreed": {
+      "by": "Example team",
+      "on": "2026-12-12"
+    }
+  },
+  {
+    "id": "WR-005",
+    "topic": "review",
+    "rule": "A change to a file under `docs/**/source/` is reviewed together with the documents rendered from it.",
+    "why": "The source and the rendered document must not drift apart.",
+    "agreed": {
+      "by": "Example team",
+      "on": "2026-12-12"
+    }
+  },
+  {
+    "id": "WR-006",
+    "topic": "merge",
+    "undecided": "How a pull request is merged: merge commit, squash or rebase.",
+    "decisions": [
+      "DEC-029"
+    ]
+  },
+  {
+    "id": "WR-007",
+    "topic": "issue",
+    "rule": "An issue that implements or changes a requirement names the requirement id (`REQ-...`) in its Requirements field.",
+    "why": "So that a change can be traced to what was agreed.",
+    "agreed": {
+      "by": "Example team",
+      "on": "2026-12-12"
+    }
+  },
+  {
+    "id": "WR-008",
+    "topic": "agents",
+    "for": [
+      "agents"
+    ],
+    "rule": "An agent commits on a branch and never pushes, merges or opens a pull request without being told to for that change.",
+    "agreed": {
+      "by": "Example team",
+      "on": "2026-12-12"
+    }
+  },
+  {
+    "id": "WR-009",
+    "topic": "release",
+    "rule": "A release is marked with a tag on `main`, created by the maintainer.",
+    "decisions": [
+      "DEC-030"
+    ]
+  }
+]

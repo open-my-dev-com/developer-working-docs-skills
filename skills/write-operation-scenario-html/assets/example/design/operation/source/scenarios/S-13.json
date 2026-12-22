@@ -1,0 +1,38 @@
+{
+  "id": "S-13",
+  "kind": "routine",
+  "status": "confirmed",
+  "confirmed_by": "Lee",
+  "confirmed_on": "2026-12-10",
+  "title": "Check that the database can be restored to now",
+  "when": "Every Monday",
+  "without_it": "That no backup exists is found out at the moment a restore is needed.",
+  "for": [
+    "S-04"
+  ],
+  "risk": "None: it only looks.",
+  "by": "ops",
+  "steps": [
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": [
+        "`aws rds describe-db-instances --db-instance-identifier shop-prod-db --query 'DBInstances[0].LatestRestorableTime' --output text`",
+        "`date -u +%FT%TZ`"
+      ],
+      "look": "The two times",
+      "pass": "Less than 10 minutes apart",
+      "else": "S-03 if the instance is not `available`; otherwise open a case with the cloud provider's support and tell Lee."
+    },
+    {
+      "where": "Operator's shell, signed in to production",
+      "do": "`aws rds describe-db-instances --db-instance-identifier shop-prod-db --query 'DBInstances[0].BackupRetentionPeriod'`",
+      "look": "The number",
+      "pass": "`35`",
+      "else": "The setting differs from the environment design: tell its owner the same day."
+    }
+  ],
+  "requirements": [
+    "REQ-COM-007"
+  ],
+  "basis": "The requirement asks for 35 days of backup; the platform makes them, nobody is told when it stops."
+}

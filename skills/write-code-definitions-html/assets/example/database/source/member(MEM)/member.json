@@ -1,0 +1,179 @@
+{
+  "key": "member",
+  "name": "Member",
+  "kind": "master",
+  "definition": "A person who has signed up and can order.",
+  "requirements": [
+    "REQ-MEM-001",
+    "REQ-MEM-002"
+  ],
+  "attributes": [
+    {
+      "key": "member_id",
+      "name": "Member ID",
+      "type": "identifier",
+      "identifier": true,
+      "definition": "Issued at sign-up; never reused."
+    },
+    {
+      "key": "email",
+      "name": "Email address",
+      "type": "text",
+      "length": "254",
+      "required": true,
+      "definition": "Used to log in.",
+      "requirements": [
+        "REQ-MEM-001"
+      ]
+    },
+    {
+      "key": "password_hash",
+      "name": "Password hash",
+      "type": "text",
+      "length": "255",
+      "required": true,
+      "definition": "The result of a one-way hash; the password itself is never stored.",
+      "requirements": [
+        "REQ-COM-002"
+      ]
+    },
+    {
+      "key": "name",
+      "name": "Name",
+      "type": "text",
+      "length": "100",
+      "required": true,
+      "definition": "The name the member gave at sign-up, shown on orders.",
+      "requirements": [
+        "REQ-MEM-001"
+      ]
+    },
+    {
+      "key": "status",
+      "name": "Status",
+      "type": "code",
+      "required": true,
+      "definition": "Whether the member can still log in and order.",
+      "code_set": "member_status",
+      "requirements": [
+        "REQ-MEM-002"
+      ]
+    },
+    {
+      "key": "joined_at",
+      "name": "Joined at",
+      "type": "datetime",
+      "required": true,
+      "definition": "When sign-up was completed.",
+      "requirements": [
+        "REQ-MEM-001"
+      ]
+    },
+    {
+      "key": "withdrawn_at",
+      "name": "Withdrawn at",
+      "type": "datetime",
+      "definition": "Empty while the member is active.",
+      "rule": "Order records are kept after withdrawal; see REQ-MEM-002.",
+      "requirements": [
+        "REQ-MEM-002"
+      ]
+    }
+  ],
+  "alternate_keys": [
+    [
+      "email"
+    ]
+  ],
+  "normalization": {
+    "form": "BCNF",
+    "dependencies": [
+      {
+        "determinant": [
+          "member_id"
+        ],
+        "dependents": [
+          "email",
+          "password_hash",
+          "name",
+          "status",
+          "joined_at",
+          "withdrawn_at"
+        ]
+      },
+      {
+        "determinant": [
+          "email"
+        ],
+        "dependents": [
+          "member_id"
+        ],
+        "note": "email is a candidate key"
+      }
+    ]
+  },
+  "physical": {
+    "table": "members",
+    "columns": [
+      {
+        "attribute": "member_id",
+        "name": "member_id",
+        "type": "bigint",
+        "nullable": false,
+        "options": "GENERATED ALWAYS AS IDENTITY"
+      },
+      {
+        "attribute": "email",
+        "name": "email",
+        "type": "varchar(254)",
+        "nullable": false
+      },
+      {
+        "attribute": "password_hash",
+        "name": "password_hash",
+        "type": "varchar(255)",
+        "nullable": false
+      },
+      {
+        "attribute": "name",
+        "name": "name",
+        "type": "varchar(100)",
+        "nullable": false
+      },
+      {
+        "attribute": "status",
+        "name": "status",
+        "type": "varchar(10)",
+        "nullable": false,
+        "default": "'ACTIVE'"
+      },
+      {
+        "attribute": "joined_at",
+        "name": "joined_at",
+        "type": "timestamptz",
+        "nullable": false,
+        "default": "now()"
+      },
+      {
+        "attribute": "withdrawn_at",
+        "name": "withdrawn_at",
+        "type": "timestamptz",
+        "nullable": true
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_members_status",
+        "columns": [
+          "status"
+        ],
+        "reason": "The administrator list filters members by status."
+      }
+    ],
+    "volume": {
+      "rows": 3000,
+      "growth": "about 5,000 a year",
+      "basis": "Purchasing team, meeting of 2026-12-01"
+    }
+  }
+}

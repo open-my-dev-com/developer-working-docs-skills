@@ -1,0 +1,51 @@
+{
+  "id": "BP-ORD-004",
+  "title": "Ship an order",
+  "status": "draft",
+  "purpose": "A confirmed order leaves the warehouse.",
+  "trigger": "An order is confirmed.",
+  "outcome": "The parcel is with the carrier.",
+  "steps": [
+    {
+      "key": "list",
+      "lane": "warehouse",
+      "name": "See which orders to pick",
+      "kind": "start",
+      "means": "new_system",
+      "change": "changed",
+      "icon": "clipboard-list",
+      "now": "Reads the printed order sheet the shop staff bring over twice a day.",
+      "requirements": [
+        "REQ-ORD-006"
+      ]
+    },
+    {
+      "key": "pick",
+      "lane": "warehouse",
+      "name": "Pick and pack the products",
+      "kind": "task",
+      "means": "manual",
+      "change": "same",
+      "icon": "package",
+      "decisions": [
+        "DEC-002",
+        "DEC-003"
+      ]
+    },
+    {
+      "key": "ship",
+      "lane": "warehouse",
+      "name": "Hand the parcel to the carrier",
+      "kind": "end",
+      "means": "manual",
+      "change": "same",
+      "icon": "truck",
+      "decisions": [
+        "DEC-004"
+      ]
+    }
+  ],
+  "decisions": [
+    "DEC-005"
+  ]
+}

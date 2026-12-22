@@ -1,0 +1,61 @@
+{
+  "type": "aws_eip",
+  "name": "aws_eip",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/eip.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "address",
+      "required": false
+    },
+    {
+      "key": "associate_with_private_ip",
+      "required": false
+    },
+    {
+      "key": "customer_owned_ipv4_pool",
+      "required": false
+    },
+    {
+      "key": "domain",
+      "required": false
+    },
+    {
+      "key": "instance",
+      "required": false
+    },
+    {
+      "key": "ipam_pool_id",
+      "required": false
+    },
+    {
+      "key": "network_border_group",
+      "required": false
+    },
+    {
+      "key": "network_interface",
+      "required": false
+    },
+    {
+      "key": "public_ipv4_pool",
+      "required": false
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

@@ -1,0 +1,558 @@
+{
+  "id": "SCR-ORD-020",
+  "name": "Order detail",
+  "status": "draft",
+  "frame": "admin",
+  "nav": "Orders",
+  "purpose": "Staff see one order and cancel it while that is still allowed.",
+  "actors": [
+    "Staff"
+  ],
+  "entry": "Order list",
+  "requirements": [
+    "REQ-ADM-001",
+    "REQ-ORD-002",
+    "REQ-ADM-004"
+  ],
+  "items": [
+    {
+      "key": "no",
+      "label": "Order number",
+      "kind": "display",
+      "sample": "10042",
+      "source": "order.order_no",
+      "from": {
+        "api": "API-ORD-020",
+        "field": "orderNo"
+      }
+    },
+    {
+      "key": "ostate",
+      "label": "State",
+      "kind": "badge",
+      "sample": "Paid",
+      "tone": "info",
+      "source": "order.status",
+      "from": {
+        "api": "API-ORD-020",
+        "field": "status"
+      },
+      "code_set": "order_status",
+      "values": [
+        {
+          "code": "PAID",
+          "tone": "info"
+        },
+        {
+          "code": "PICKING",
+          "tone": "warning"
+        },
+        {
+          "code": "SHIPPED",
+          "tone": "success"
+        },
+        {
+          "code": "CANCELLED",
+          "tone": "danger"
+        }
+      ]
+    },
+    {
+      "key": "member",
+      "label": "Member",
+      "kind": "display",
+      "sample": "Park",
+      "source": "member.name",
+      "from": {
+        "api": "API-ORD-020",
+        "field": "memberName"
+      }
+    },
+    {
+      "key": "paid",
+      "label": "Paid at",
+      "kind": "display",
+      "sample": "2026-12-09 10:12",
+      "source": "payment.paid_at",
+      "format": "YYYY-MM-DD HH:mm",
+      "from": {
+        "api": "API-ORD-020",
+        "field": "paidAt"
+      }
+    },
+    {
+      "key": "reason",
+      "label": "Reason for cancelling",
+      "kind": "textarea",
+      "placeholder": "Why the order is cancelled",
+      "decisions": [
+        "DEC-041"
+      ],
+      "requirements": [
+        "REQ-ORD-002"
+      ],
+      "type": "text",
+      "length": 200,
+      "io": "in"
+    }
+  ],
+  "actions": [
+    {
+      "key": "cancel",
+      "label": "Cancel the order",
+      "style": "danger",
+      "does": "Asks whether the order is to be cancelled.",
+      "condition": "Picking has not started.",
+      "requirements": [
+        "REQ-ORD-002"
+      ],
+      "checks": [
+        "reason_needed"
+      ],
+      "steps": [
+        "Check that a reason is given.",
+        "Open the dialog `Cancel this order?`."
+      ]
+    },
+    {
+      "key": "confirm",
+      "label": "Cancel the order",
+      "style": "danger",
+      "does": "Cancels the order and refunds the payment in full.",
+      "requirements": [
+        "REQ-ORD-002"
+      ],
+      "api": {
+        "id": "API-ORD-021",
+        "sends": [
+          {
+            "to": "orderNo",
+            "from": "The number of the order shown."
+          },
+          {
+            "to": "reason",
+            "from": "Item `reason`, as typed."
+          }
+        ],
+        "waiting": [
+          "Dialog: open",
+          "Buttons of the dialog: disabled",
+          "`Cancel the order`: shows that it is working",
+          "Reason: cannot be changed"
+        ],
+        "results": [
+          {
+            "on": "200",
+            "when": "`refund.status` is `DONE`",
+            "message": "done",
+            "to": "SCR-ORD-010"
+          },
+          {
+            "on": "200",
+            "when": "`refund.status` is `PENDING`",
+            "message": "done_pending",
+            "to": "SCR-ORD-010"
+          },
+          {
+            "on": "REASON_REQUIRED",
+            "does": "Stays.",
+            "message": "need_reason",
+            "after": [
+              "Dialog: closed",
+              "Cursor: in the reason",
+              "Message: under the reason"
+            ]
+          },
+          {
+            "on": "ORDER_NOT_CANCELLABLE",
+            "does": "Stays; calls API-ORD-020 again.",
+            "message": "late",
+            "after": [
+              "Dialog: closed",
+              "State: the new value",
+              "Area Cancel: hidden"
+            ]
+          },
+          {
+            "on": "CANCEL_PERIOD_OVER",
+            "does": "Stays; calls API-ORD-020 again.",
+            "message": "period_over",
+            "after": [
+              "Dialog: closed",
+              "Reason: kept, can be changed",
+              "`Cancel the order`: can be pressed again"
+            ]
+          },
+          {
+            "on": "ORDER_NOT_FOUND",
+            "message": "not_found",
+            "to": "SCR-ORD-010"
+          },
+          {
+            "on": "UNAUTHENTICATED",
+            "message": "session"
+          },
+          {
+            "on": "FORBIDDEN",
+            "message": "forbidden"
+          },
+          {
+            "on": "INTERNAL_ERROR",
+            "message": "server"
+          },
+          {
+            "on": "no_response",
+            "does": "Stays; calls API-ORD-020 again to show whether the order was cancelled.",
+            "message": "no_answer",
+            "after": [
+              "Dialog: closed",
+              "Areas: as the state that was loaded"
+            ]
+          }
+        ],
+        "wait_seconds": 35
+      }
+    },
+    {
+      "key": "keep",
+      "label": "Keep the order",
+      "does": "Closes the dialog. Nothing is changed."
+    },
+    {
+      "key": "back",
+      "label": "Back to the list",
+      "does": "Returns to the list as it was.",
+      "to": "SCR-ORD-010"
+    },
+    {
+      "key": "edit",
+      "label": "Change",
+      "does": "Opens the order for changing.",
+      "condition": "The state is Paid or Picking. Once the order is shipped the button stays and cannot be pressed.",
+      "to": "SCR-ORD-030",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "key": "done",
+      "tone": "success",
+      "text": "The order was cancelled.",
+      "when": "After cancelling; shown on the order list."
+    },
+    {
+      "key": "late",
+      "tone": "danger",
+      "text": "This order can no longer be cancelled: picking has started.",
+      "when": "Cancel is refused."
+    },
+    {
+      "key": "need_reason",
+      "tone": "danger",
+      "text": "Give the reason for cancelling.",
+      "when": "Cancel without a reason."
+    },
+    {
+      "key": "done_pending",
+      "tone": "success",
+      "text": "The order was cancelled. The refund will follow.",
+      "when": "After cancelling, while the refund is not made yet; shown on the order list."
+    },
+    {
+      "key": "period_over",
+      "tone": "danger",
+      "text": "An order can be cancelled only within one hour of payment.",
+      "when": "Cancel is refused."
+    },
+    {
+      "key": "not_found",
+      "tone": "danger",
+      "text": "The order was not found.",
+      "when": "The order does not exist or is hidden; shown on the order list."
+    },
+    {
+      "key": "no_answer_load",
+      "tone": "danger",
+      "text": "There was no answer. Load the page again.",
+      "when": "The order could not be read within the waiting time."
+    },
+    {
+      "key": "no_answer",
+      "tone": "danger",
+      "text": "There was no answer. Check whether the order was cancelled.",
+      "when": "The cancellation got no answer within the waiting time."
+    }
+  ],
+  "layout": [
+    {
+      "type": "breadcrumb",
+      "path": [
+        "Orders",
+        "10042"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Order 10042",
+      "actions": [
+        "edit",
+        "back"
+      ]
+    },
+    {
+      "type": "card",
+      "title": "Order",
+      "blocks": [
+        {
+          "type": "details",
+          "items": [
+            "no",
+            "ostate",
+            "member",
+            "paid"
+          ],
+          "columns_count": 2
+        }
+      ]
+    },
+    {
+      "type": "card",
+      "title": "Cancel",
+      "blocks": [
+        {
+          "type": "form",
+          "fields": [
+            "reason"
+          ]
+        },
+        {
+          "type": "actions",
+          "align": "end",
+          "actions": [
+            "cancel"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "modal",
+      "title": "Cancel this order?",
+      "in_states": [
+        "confirm"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The payment is refunded in full. This cannot be undone."
+        },
+        {
+          "type": "actions",
+          "align": "end",
+          "actions": [
+            "keep",
+            "confirm"
+          ]
+        }
+      ]
+    }
+  ],
+  "states": [
+    {
+      "key": "confirm",
+      "name": "Asking before cancelling"
+    },
+    {
+      "key": "refused",
+      "name": "Cancel refused",
+      "show": [
+        "late"
+      ]
+    }
+  ],
+  "path": "Admin > Orders > Order",
+  "history": [
+    {
+      "date": "2026-12-09",
+      "by": "Kim",
+      "kind": "new",
+      "changes": [
+        "First version."
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "by": "Kim",
+      "kind": "change",
+      "changes": [
+        "Action `edit` added."
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "by": "Kim",
+      "kind": "change",
+      "changes": [
+        "API calls added: what is sent, and what the screen does and is like after each answer.",
+        "Cancelling asks first: dialog `Cancel this order?` with the actions `confirm` and `keep`.",
+        "What is shown in each state of the order added.",
+        "Item `ostate`: the label shown for each code added."
+      ]
+    }
+  ],
+  "access": [
+    {
+      "who": "Staff",
+      "can": "See the order and cancel it"
+    }
+  ],
+  "opening": [
+    "Calls API-ORD-020 with the order number of the address of the screen."
+  ],
+  "checks": [
+    {
+      "key": "reason_needed",
+      "items": [
+        "reason"
+      ],
+      "when": "On Cancel the order",
+      "message": "need_reason",
+      "requirements": [
+        "REQ-ORD-002"
+      ],
+      "same_as": {
+        "api": "API-ORD-021",
+        "field": "reason"
+      }
+    }
+  ],
+  "loads": [
+    {
+      "id": "API-ORD-020",
+      "sends": [
+        {
+          "to": "orderNo",
+          "from": "The order number in the address of the screen."
+        }
+      ],
+      "waiting": [
+        "Areas: as for Loading"
+      ],
+      "results": [
+        {
+          "on": "200",
+          "does": "Fills the items of the Order area.",
+          "after": [
+            "Areas: as for the `status` received"
+          ]
+        },
+        {
+          "on": "ORDER_NOT_FOUND",
+          "to": "SCR-ORD-010",
+          "message": "not_found"
+        },
+        {
+          "on": "UNAUTHENTICATED",
+          "message": "session"
+        },
+        {
+          "on": "FORBIDDEN",
+          "message": "forbidden"
+        },
+        {
+          "on": "other",
+          "message": "server",
+          "does": "Stays.",
+          "after": [
+            "Areas: as for Could not load",
+            "Loading the page again: calls the API again"
+          ]
+        },
+        {
+          "on": "no_response",
+          "does": "Stays.",
+          "message": "no_answer_load",
+          "after": [
+            "Areas: as for Could not load",
+            "Loading the page again: calls the API again"
+          ]
+        }
+      ],
+      "wait_seconds": 10
+    }
+  ],
+  "shows": {
+    "by": {
+      "api": "API-ORD-020",
+      "field": "status"
+    },
+    "cases": [
+      {
+        "key": "loading",
+        "name": "Loading",
+        "when": "Until API-ORD-020 answers."
+      },
+      {
+        "key": "failed",
+        "name": "Could not load",
+        "when": "API-ORD-020 failed or did not answer."
+      },
+      {
+        "key": "paid",
+        "name": "Paid",
+        "values": [
+          "PAID"
+        ]
+      },
+      {
+        "key": "moving",
+        "name": "Picking or shipped",
+        "values": [
+          "PICKING",
+          "SHIPPED"
+        ]
+      },
+      {
+        "key": "cancelled",
+        "name": "Cancelled",
+        "values": [
+          "CANCELLED"
+        ]
+      }
+    ],
+    "parts": [
+      {
+        "area": "Order",
+        "in": {
+          "loading": "placeholder",
+          "failed": "hidden",
+          "paid": "shown",
+          "moving": "shown",
+          "cancelled": "shown"
+        }
+      },
+      {
+        "area": "Cancel",
+        "in": {
+          "loading": "hidden",
+          "failed": "hidden",
+          "paid": "shown",
+          "moving": "hidden",
+          "cancelled": "hidden"
+        },
+        "note": "The screen does not work out the hour since payment; API-ORD-021 refuses with `CANCEL_PERIOD_OVER`."
+      },
+      {
+        "action": "edit",
+        "in": {
+          "loading": "disabled",
+          "failed": "hidden",
+          "paid": "shown",
+          "moving": "shown",
+          "cancelled": "hidden"
+        }
+      }
+    ]
+  }
+}

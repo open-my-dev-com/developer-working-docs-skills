@@ -1,0 +1,33 @@
+[
+  {
+    "key": "admin",
+    "kind": "app",
+    "name": "Admin site",
+    "brand": "Shop admin",
+    "use": "Every screen staff use.",
+    "nav": [
+      "Orders",
+      "Members",
+      "Products"
+    ]
+  },
+  {
+    "key": "entry",
+    "kind": "plain",
+    "name": "Entry",
+    "brand": "Shop",
+    "use": "Sign-up, login and other single-form screens."
+  },
+  {
+    "key": "shop_mobile",
+    "kind": "mobile",
+    "name": "Shop, mobile",
+    "brand": "Shop",
+    "use": "What members see on a phone.",
+    "nav": [
+      "Home",
+      "Orders",
+      "Me"
+    ]
+  }
+]

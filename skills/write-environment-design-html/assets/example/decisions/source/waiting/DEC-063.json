@@ -1,0 +1,16 @@
+{
+  "id": "DEC-063",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Access logs of the load balancer",
+  "question": "Are access logs of the load balancer kept, where, and for how long? They contain the addresses of members.",
+  "waiting_on": [
+    "Customer: IT team"
+  ],
+  "raised": {
+    "on": "2026-12-09",
+    "by": "Kim",
+    "doc": "environment",
+    "where": "alb.access_logs"
+  }
+}

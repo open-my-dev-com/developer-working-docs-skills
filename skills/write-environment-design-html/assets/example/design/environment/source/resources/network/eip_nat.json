@@ -1,0 +1,27 @@
+{
+  "key": "eip_nat",
+  "type": "aws_eip",
+  "area": "network",
+  "title": "Address of the NAT gateway",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/nat.tf: aws_eip.nat",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "domain": {
+      "value": "vpc",
+      "basis": "Provider documentation of the type. The value for an address used in a VPC."
+    },
+    "public_ipv4_pool": {
+      "default": true,
+      "basis": "Amazon's own pool; the customer brings no addresses."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-nat-eip"
+      }
+    }
+  }
+}

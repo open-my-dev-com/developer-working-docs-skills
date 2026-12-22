@@ -1,0 +1,57 @@
+{
+  "key": "listener",
+  "type": "aws_lb_listener",
+  "area": "compute",
+  "title": "Listener: HTTPS",
+  "node": "alb",
+  "code": "app/alb.tf: aws_lb_listener.https",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "load_balancer_arn": {
+      "ref": "alb",
+      "attr": "arn",
+      "basis": "The only listener of the load balancer; there is none on port 80."
+    },
+    "port": {
+      "value": 443,
+      "basis": "Customer's security standard, section 3.5."
+    },
+    "protocol": {
+      "value": "HTTPS",
+      "basis": "Customer's security standard, section 3.5."
+    },
+    "ssl_policy": {
+      "value": "ELBSecurityPolicy-TLS13-1-2-2021-06",
+      "basis": "Customer's security standard, section 3.5. TLS 1.2 or newer. Policy name from the AWS documentation, read 2026-12-04."
+    },
+    "certificate_arn": {
+      "decisions": [
+        "DEC-064"
+      ]
+    },
+    "default_action": {
+      "rows": [
+        {
+          "type": "forward",
+          "target_group_arn": {
+            "ref": "tg_api",
+            "attr": "arn"
+          },
+          "basis": "Everything goes to the API."
+        }
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-https",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "decisions_root": "decisions",
+  "lang": "en",
+  "title": "Online shop renewal",
+  "summary": "Data the renewed online shop keeps about members, their orders and what was ordered.",
+  "requirements_root": "docs/requirements",
+  "stages": {
+    "conceptual": {
+      "status": "confirmed",
+      "confirmed_by": "Lee",
+      "confirmed_on": "2026-12-10"
+    },
+    "logical": {
+      "status": "confirmed",
+      "confirmed_by": "Lee",
+      "confirmed_on": "2026-12-12"
+    },
+    "physical": {
+      "status": "draft"
+    }
+  },
+  "architecture_root": "architecture",
+  "dbms": {
+    "checked": [
+      {
+        "what": "Identity columns (GENERATED ... AS IDENTITY) instead of serial",
+        "ref": "https://www.postgresql.org/docs/17/ddl-identity-columns.html",
+        "on": "2026-12-05"
+      },
+      {
+        "what": "timestamptz for points in time; identifier length limit of 63 bytes",
+        "ref": "https://www.postgresql.org/docs/17/datatype-datetime.html",
+        "on": "2026-12-05"
+      }
+    ]
+  },
+  "ddl_run": {
+    "on": "2026-12-08",
+    "against": "PostgreSQL 16.15",
+    "result": "passed",
+    "note": "Run on 16.15, not on 17; to be run again on the target version."
+  },
+  "naming": {
+    "max_length": 63,
+    "rule": "Lowercase words joined by underscores; table names plural; no reserved words."
+  },
+  "areas": [
+    {
+      "code": "MEM",
+      "folder": "member",
+      "name": "Member"
+    },
+    {
+      "code": "ORD",
+      "folder": "order",
+      "name": "Order"
+    },
+    {
+      "code": "PRD",
+      "folder": "product",
+      "name": "Product"
+    }
+  ],
+  "conventions": [
+    {
+      "key": "audit",
+      "rule": "A table that records money keeps when each row was created.",
+      "requirements": [
+        "REQ-COM-004"
+      ]
+    }
+  ],
+  "no_data": [
+    {
+      "id": "REQ-COM-001",
+      "reason": "A response time target; it constrains indexes, not what is stored."
+    },
+    {
+      "id": "REQ-COM-003",
+      "reason": "Supported browsers; no data."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-10",
+      "stage": "conceptual",
+      "summary": "First conceptual model from the agreed requirements.",
+      "source": {
+        "kind": "requirement",
+        "label": "Requirements specification",
+        "ref": "docs/requirements/requirements.html"
+      },
+      "by": "Lee"
+    },
+    {
+      "date": "2026-12-12",
+      "stage": "logical",
+      "summary": "Attributes and identifiers added; the order and product relationship resolved into order items; normalized to 3NF.",
+      "source": {
+        "kind": "requirement",
+        "label": "Requirements specification",
+        "ref": "docs/requirements/requirements.html"
+      },
+      "by": "Lee"
+    },
+    {
+      "date": "2026-12-15",
+      "stage": "physical",
+      "summary": "Tables for PostgreSQL 17 as fixed by the architecture design.",
+      "source": {
+        "kind": "document",
+        "label": "System architecture design",
+        "ref": "docs/design/architecture/architecture.md"
+      },
+      "by": "Lee"
+    }
+  ],
+  "codes_root": "codes"
+}

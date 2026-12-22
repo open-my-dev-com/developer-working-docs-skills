@@ -1,0 +1,571 @@
+{
+ "id": "MOD-PAY-001",
+ "name": "Refund request",
+ "status": "confirmed",
+ "confirmed_by": "Kim",
+ "confirmed_on": "2026-12-18",
+ "history": [
+  {
+   "date": "2026-12-18",
+   "by": "Kim",
+   "change": "First version."
+  }
+ ],
+ "component": "Order service (server)",
+ "responsibility": "Asks the provider for one refund and records the result in the refund record. A refund that failed, or whose request could not be sent, is requested again at regular intervals. After it has failed the set number of times, it is left in the given-up state.",
+ "requirements": [
+  "REQ-ORD-002"
+ ],
+ "holds": [
+  {
+   "name": "in_flight",
+   "label": "Refunds being requested",
+   "type": "set<text>",
+   "what": "The numbers of the refunds now being requested from the provider. Used so that the refund request (4.1) does not request the same refund twice at the same time. A number is added before the request and removed when it ends. There is one per process."
+  }
+ ],
+ "uses": [],
+ "stores": [
+  {
+   "name": "Refund table (Refund)",
+   "for": "Reads the refund and updates it with the result of the request."
+  }
+ ],
+ "keeps": [
+  "Checking whether a refund is in the list of refunds being requested and adding it are done in one action, so that no other call can come in between.",
+  "When there are several processes, this list cannot stop duplicate requests between processes. In that case the provider's duplicate-prevention key stops the duplicate refund, and the record written later remains in Refund.",
+  "A refund in the done or given-up state is not requested again."
+ ],
+ "unexpected": [
+  "If the Refund cannot be read in the refund request (4.1), that failure is passed to the caller.",
+  "If the Refund cannot be updated after the provider answered in the refund request (4.1), a log is written and that failure is passed to the caller. Refund stays in its previous state, so the next retry run requests again with the same key and the provider returns the first result.",
+  "In either case, the refund number is removed from the list of refunds being requested."
+ ],
+ "data": [
+  {
+   "name": "Refund",
+   "label": "Refund",
+   "what": "One refund.",
+   "source": "The refund table in the database design",
+   "fields": [
+    {
+     "name": "refund_id",
+     "label": "Refund number",
+     "type": "integer",
+     "rule": "1 or more. Assigned by the storage."
+    },
+    {
+     "name": "order_no",
+     "label": "Order number",
+     "type": "integer",
+     "rule": "The order being refunded."
+    },
+    {
+     "name": "amount",
+     "label": "Refund amount",
+     "type": "integer",
+     "rule": "In won. 1 or more."
+    },
+    {
+     "name": "payment_ref",
+     "label": "Payment transaction number",
+     "type": "text",
+     "rule": "The provider transaction number of the original payment. 1 to 64 characters."
+    },
+    {
+     "name": "state",
+     "label": "Refund state",
+     "type": "RefundState",
+     "rule": "One of the values in section 5.2."
+    },
+    {
+     "name": "attempts",
+     "label": "Request count",
+     "type": "integer",
+     "rule": "The number of times the provider was asked. From 0."
+    },
+    {
+     "name": "created_at",
+     "label": "Created time",
+     "type": "time",
+     "rule": "The time the Refund was created."
+    },
+    {
+     "name": "last_tried_at",
+     "label": "Last request time",
+     "type": "time",
+     "rule": "None if no request has been made.",
+     "required": false
+    },
+    {
+     "name": "provider_ref",
+     "label": "Provider refund number",
+     "type": "text",
+     "rule": "Present only when the provider approved.",
+     "required": false
+    },
+    {
+     "name": "fail_cause",
+     "label": "Failure cause",
+     "type": "text",
+     "rule": "The cause of the last failure. The reason code given by the provider, or `timeout`, `unreachable`.",
+     "required": false
+    }
+   ]
+  }
+ ],
+ "states": [
+  {
+   "name": "Refund state",
+   "what": "The values of `state` of Refund.",
+   "start": "REQUESTED",
+   "values": [
+    {
+     "key": "REQUESTED",
+     "label": "Not yet requested",
+     "what": "Created, and no answer from the provider has been received yet. In this state the request count is 0, so one request cannot lead to giving up."
+    },
+    {
+     "key": "DONE",
+     "label": "Done",
+     "what": "The provider approved. An end state."
+    },
+    {
+     "key": "FAILED",
+     "label": "Failed",
+     "what": "The last request failed. It will be requested again."
+    },
+    {
+     "key": "GIVEN_UP",
+     "label": "Given up",
+     "what": "It failed the maximum number of requests, so it is not requested any more. An end state."
+    }
+   ],
+   "moves": [
+    {
+     "from": "REQUESTED",
+     "to": "DONE",
+     "when": "`next_state` is done.",
+     "by": "request"
+    },
+    {
+     "from": "REQUESTED",
+     "to": "FAILED",
+     "when": "`next_state` is failed.",
+     "by": "request"
+    },
+    {
+     "from": "FAILED",
+     "to": "DONE",
+     "when": "`next_state` is done.",
+     "by": "request"
+    },
+    {
+     "from": "FAILED",
+     "to": "FAILED",
+     "when": "`next_state` is failed.",
+     "by": "request"
+    },
+    {
+     "from": "FAILED",
+     "to": "GIVEN_UP",
+     "when": "`next_state` is given up.",
+     "by": "request"
+    }
+   ]
+  }
+ ],
+ "values": [
+  {
+   "key": "PROVIDER_TIMEOUT_SECONDS",
+   "label": "Provider wait time",
+   "value": 5,
+   "unit": "seconds",
+   "what": "The longest time to wait for the provider's answer."
+  },
+  {
+   "key": "MAX_ATTEMPTS",
+   "label": "Most requests",
+   "value": 5,
+   "unit": "times",
+   "what": "The most times one refund is requested from the provider. The first request is included."
+  },
+  {
+   "key": "RETRY_INTERVAL_SECONDS",
+   "label": "Retry interval",
+   "value": 600,
+   "unit": "seconds",
+   "what": "The run interval of the retry (4.2). The same value is also the standard for choosing what to retry (those for which this much time has passed since the last request or since creation). The refund request (4.1) does not check this interval."
+  },
+  {
+   "key": "RETRY_BATCH",
+   "label": "Count per run",
+   "value": 50,
+   "unit": "items",
+   "what": "The most items one retry run handles."
+  }
+ ],
+ "calculations": [
+  {
+   "key": "next_state",
+   "name": "Refund state after the request",
+   "formula": "tried = attempts + 1\noutcome == approved                           → next_state = DONE\noutcome != approved and tried <  MAX_ATTEMPTS  → next_state = FAILED\noutcome != approved and tried >= MAX_ATTEMPTS  → next_state = GIVEN_UP",
+   "terms": [
+    {
+     "name": "attempts",
+     "label": "Request count",
+     "what": "The value stored in Refund before the request."
+    },
+    {
+     "name": "tried",
+     "label": "Request count including this one",
+     "what": "The count including this request. It is stored as the request count of Refund."
+    },
+    {
+     "name": "outcome",
+     "label": "Provider result",
+     "what": "The result type in section 5.5."
+    }
+   ],
+   "examples": [
+    {
+     "given": "attempts = 0, outcome = rejected",
+     "result": "tried = 1, FAILED"
+    },
+    {
+     "given": "attempts = 3, outcome = timeout",
+     "result": "tried = 4, FAILED"
+    },
+    {
+     "given": "attempts = 4, outcome = unreachable",
+     "result": "tried = 5, GIVEN_UP"
+    },
+    {
+     "given": "attempts = 4, outcome = approved",
+     "result": "tried = 5, DONE"
+    }
+   ]
+  }
+ ],
+ "outside": [
+  {
+   "key": "provider_refund",
+   "name": "Provider refund API",
+   "what": "Asks the provider to refund one payment. If it is sent again with the same duplicate-prevention key, the provider returns the first result as it was. This module measures the time spent waiting for the response, interprets the response, and decides which of the result types below it is.",
+   "sends": [
+    {
+     "name": "idempotency_key",
+     "label": "Duplicate-prevention key",
+     "type": "text",
+     "what": "The refund number converted to a decimal string."
+    },
+    {
+     "name": "payment_ref",
+     "label": "Payment transaction number",
+     "type": "text",
+     "what": "The payment transaction number of Refund."
+    },
+    {
+     "name": "amount",
+     "label": "Refund amount",
+     "type": "integer",
+     "what": "The refund amount of Refund."
+    }
+   ],
+   "receives": [
+    {
+     "name": "result",
+     "label": "Processing result",
+     "type": "text",
+     "what": "`approved` or `rejected`."
+    },
+    {
+     "name": "provider_ref",
+     "label": "Provider refund number",
+     "type": "text",
+     "what": "Present only when approved."
+    },
+    {
+     "name": "cause",
+     "label": "Rejection reason code",
+     "type": "text",
+     "what": "Present only when rejected."
+    }
+   ],
+   "outcomes": [
+    {
+     "key": "approved",
+     "label": "Approved",
+     "when": "A response came, `result` is `approved`, and `provider_ref` is present."
+    },
+    {
+     "key": "rejected",
+     "label": "Rejected",
+     "when": "A response came and `result` is `rejected`. If `cause` is absent, it is treated as `unknown`."
+    },
+    {
+     "key": "timeout",
+     "label": "Timed out",
+     "when": "No response came within `PROVIDER_TIMEOUT_SECONDS` seconds after the request was sent. A response that comes at exactly that time is within the time."
+    },
+    {
+     "key": "unreachable",
+     "label": "Unreachable",
+     "when": "Every case that is none of the three above. The connection could not be made. The provider said it could not process the request. The response is not an object, or `result` is neither `approved` nor `rejected`. It is approved but `provider_ref` is absent. Any other failure happened."
+    }
+   ],
+   "limits": [
+    "This module does not send a failed request again on the spot. The retry (4.2) sends it again."
+   ]
+  }
+ ],
+ "operations": [
+  {
+   "key": "request",
+   "name": "Request one refund",
+   "summary": "Asks the provider for one refund and records the result",
+   "purpose": "Asks the provider for one refund once and records the result in Refund. Both right after an order cancellation and at the retry (4.2) use this function.",
+   "when": {
+    "kind": "call"
+   },
+   "takes": [
+    {
+     "name": "refund_id",
+     "label": "Refund number",
+     "type": "integer",
+     "required": true,
+     "rule": "The number of the Refund to request."
+    },
+    {
+     "name": "now",
+     "label": "Request time",
+     "type": "time",
+     "required": true,
+     "rule": "The current time read by the caller."
+    }
+   ],
+   "gives": [
+    {
+     "name": "state",
+     "label": "Refund state after the request",
+     "type": "RefundState",
+     "what": "One of `DONE`, `FAILED`, `GIVEN_UP`."
+    }
+   ],
+   "names": [
+    {
+     "name": "refund",
+     "label": "Refund read",
+     "type": "Refund",
+     "what": "The refund read by `refund_id`. May be absent."
+    },
+    {
+     "name": "outcome",
+     "label": "Provider result",
+     "type": "text",
+     "what": "One of the result types in section 5.5."
+    },
+    {
+     "name": "tried",
+     "label": "Request count including this one",
+     "type": "integer",
+     "what": "Found with the calculation in section 5.4."
+    },
+    {
+     "name": "next_state",
+     "label": "Refund state after the request",
+     "type": "RefundState",
+     "what": "Found with the calculation in section 5.4."
+    }
+   ],
+   "fails": [
+    {
+     "key": "busy",
+     "label": "Request in progress",
+     "when": "The same refund is being requested now.",
+     "then": "Does not ask the provider. Nothing changes."
+    },
+    {
+     "key": "not_requestable",
+     "label": "Not requestable",
+     "when": "There is no Refund, or the refund state is neither not yet requested nor failed.",
+     "then": "Does not ask the provider. Nothing changes."
+    }
+   ],
+   "steps": [
+    {
+     "does": "Checks whether the same refund is being requested. Stops when it is.",
+     "flow": "Is it already being requested?",
+     "only_if": "refund_id ∈ in_flight",
+     "ends": "busy"
+    },
+    {
+     "does": "Adds the refund number to the list of refunds being requested. After this, whichever way the function ends, the number is removed just before it ends.",
+     "flow": "Add it to the list",
+     "expr": "add refund_id to in_flight"
+    },
+    {
+     "does": "Reads the refund.",
+     "flow": "Read the refund",
+     "expr": "refund = the Refund read by refund_id. none if absent"
+    },
+    {
+     "does": "Checks whether the refund can be requested. If not, removes it from the list and stops.",
+     "flow": "Is the refund not requestable?",
+     "only_if": "refund == none or refund.state ∉ {REQUESTED, FAILED}",
+     "steps": [
+      {
+       "does": "Removes the refund number from the list of refunds being requested.",
+       "flow": "Remove it from the list",
+       "expr": "remove refund_id from in_flight",
+       "ends": "not_requestable"
+      }
+     ]
+    },
+    {
+     "does": "Asks the provider for the refund and gets the result type.",
+     "flow": "Ask the provider for the refund",
+     "asks": {
+      "outside": "provider_refund",
+      "sends": "idempotency_key = str(refund_id), payment_ref = refund.payment_ref, amount = refund.amount",
+      "on": [
+       {
+        "outcome": "approved",
+        "then": "outcome = approved. provider_ref = provider_ref of the response, fail_cause = none"
+       },
+       {
+        "outcome": "rejected",
+        "then": "outcome = rejected. fail_cause = cause of the response. provider_ref keeps the value read in step 3"
+       },
+       {
+        "outcome": "timeout",
+        "then": "outcome = timeout. fail_cause = \"timeout\". provider_ref keeps the value read in step 3"
+       },
+       {
+        "outcome": "unreachable",
+        "then": "outcome = unreachable. fail_cause = \"unreachable\". provider_ref keeps the value read in step 3"
+       }
+      ]
+     }
+    },
+    {
+     "does": "Calculates the refund state after the request.",
+     "flow": "Calculate the next state",
+     "expr": "tried, next_state = the calculation in section 5.4 (refund.attempts, outcome)"
+    },
+    {
+     "does": "Records the result in Refund with one write. No condition is put on the update.",
+     "flow": "Record the result",
+     "expr": "UPDATE Refund SET state = next_state, attempts = tried, last_tried_at = now, provider_ref, fail_cause WHERE refund_id = refund_id"
+    },
+    {
+     "does": "Removes the refund number from the list of refunds being requested.",
+     "flow": "Remove it from the list",
+     "expr": "remove refund_id from in_flight"
+    },
+    {
+     "does": "Returns the refund state after the request.",
+     "flow": "Return the state",
+     "expr": "state = next_state",
+     "ends": "ok"
+    }
+   ],
+   "notes": [
+    "The error in step 1 happens before the number is added, so the number is not removed from the list.",
+    "In step 7, even if no row was updated, the function goes on to the next step.",
+    "Reason for putting no condition on step 7: even if another process handled the same refund in the meantime, the provider result for the same duplicate-prevention key is the same, so overwriting is fine."
+   ]
+  },
+  {
+   "key": "retry_open",
+   "name": "Request unfinished refunds again",
+   "summary": "Finds the unfinished refunds and asks again",
+   "purpose": "Finds refunds that failed, and refunds whose request could not be sent right after creation, and requests them again. It makes refunds finish without anyone stepping in.",
+   "when": {
+    "kind": "interval",
+    "text": "Every `RETRY_INTERVAL_SECONDS` seconds, counted from the time the previous run ended. Runs never overlap.",
+    "starts": "When the program starts, this module sets the timer. The first run is `RETRY_INTERVAL_SECONDS` seconds after that.",
+    "stops": "When the program ends, the timer is stopped. If a run is in progress, it finishes the one item it is handling and does not go on to the next, and the stop waits until then. Whether to stop is checked before each item is started (including the first). After it stops, it does not start again.",
+    "if_fails": "If a failure outside the processing order occurs in steps 1 to 2, a log is written and only that run ends. The next run goes on as usual."
+   },
+   "takes": [],
+   "gives": [],
+   "names": [
+    {
+     "name": "now",
+     "label": "Current time",
+     "type": "time",
+     "what": "Read once when the run starts. Every request of this run uses this value."
+    },
+    {
+     "name": "cutoff",
+     "label": "Cutoff time",
+     "type": "time",
+     "what": "Refunds requested or created before this time are the targets."
+    },
+    {
+     "name": "targets",
+     "label": "Target refund list",
+     "type": "list<Refund>",
+     "what": "The refunds to request again."
+    },
+    {
+     "name": "target",
+     "label": "Target refund",
+     "type": "Refund",
+     "what": "One item of the list."
+    }
+   ],
+   "steps": [
+    {
+     "does": "Reads the current time and finds the cutoff time.",
+     "flow": "Read the current time",
+     "expr": "now = system clock; cutoff = now − RETRY_INTERVAL_SECONDS"
+    },
+    {
+     "does": "Reads the refunds to request again. It joins into one list those in the failed state whose last request is before the cutoff time and those in the not-yet-requested state whose creation is before the cutoff time, and reads only the most items, oldest first.",
+     "flow": "Read the target refunds",
+     "expr": "targets = SELECT Refund WHERE (state = FAILED AND last_tried_at <= cutoff) OR (state = REQUESTED AND created_at <= cutoff) ORDER BY (last_tried_at if FAILED, created_at if REQUESTED) ASC, refund_id ASC LIMIT RETRY_BATCH"
+    },
+    {
+     "does": "Requests the target refunds one at a time, in the order they were read.",
+     "flow": "Repeat for each target refund",
+     "each": "For each target in targets, in the order read. If a failure outside the processing order occurs for one item, a log is written and it goes to the next item",
+     "steps": [
+      {
+       "does": "Requests the refund. Does not use the state that is returned.",
+       "flow": "Request the refund",
+       "calls": {
+        "operation": "request",
+        "passes": [
+         {
+          "name": "refund_id",
+          "from": "target.refund_id"
+         },
+         {
+          "name": "now",
+          "from": "now"
+         }
+        ],
+        "on_fail": [
+         {
+          "key": "busy",
+          "then": "Skips this item"
+         },
+         {
+          "key": "not_requestable",
+          "then": "Skips this item"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "notes": [
+    "Reason for including refunds in the not-yet-requested state: so as not to miss a refund whose request right after the order cancellation could not be sent, for example because the process ended.",
+    "The time one run spends waiting for the provider does not exceed `RETRY_BATCH` × `PROVIDER_TIMEOUT_SECONDS` seconds."
+   ]
+  }
+ ]
+}

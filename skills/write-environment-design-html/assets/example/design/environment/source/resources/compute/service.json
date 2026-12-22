@@ -1,0 +1,123 @@
+{
+  "key": "service",
+  "type": "aws_ecs_service",
+  "area": "compute",
+  "title": "Service: API",
+  "node": "app",
+  "code": "app/ecs.tf: aws_ecs_service.api",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "depends_on": [
+    "listener",
+    "policy_exec",
+    "policy_task"
+  ],
+  "note": "Created after the listener (the target group must be attached to a load balancer before a service can use it) and after the permissions of its roles.",
+  "args": {
+    "name": {
+      "value": "shop-${env}-api",
+      "basis": "Naming rule."
+    },
+    "cluster": {
+      "ref": "cluster",
+      "attr": "arn",
+      "basis": "The only cluster."
+    },
+    "task_definition": {
+      "ref": "taskdef",
+      "attr": "arn",
+      "basis": "Its task definition, with its revision."
+    },
+    "launch_type": {
+      "value": "FARGATE",
+      "basis": "Architecture: ECS on Fargate."
+    },
+    "desired_count": {
+      "values": {
+        "dev": 1,
+        "stg": 2,
+        "prod": 2
+      },
+      "basis": "At least one per zone in staging and production.",
+      "requirements": [
+        "REQ-COM-001"
+      ]
+    },
+    "enable_execute_command": {
+      "value": false,
+      "basis": "Customer's security standard, section 4.2. Nobody opens a shell in a running task."
+    },
+    "iam_role": {
+      "na": "Not used with the `awsvpc` network mode (provider documentation of the type)."
+    },
+    "health_check_grace_period_seconds": {
+      "value": 60,
+      "basis": "Agreed with Lee on 2026-12-05."
+    },
+    "deployment_minimum_healthy_percent": {
+      "value": 100,
+      "basis": "No fewer tasks than wanted during a release.",
+      "requirements": [
+        "REQ-COM-001"
+      ]
+    },
+    "deployment_maximum_percent": {
+      "value": 200,
+      "basis": "New tasks start before old ones stop (release procedure)."
+    },
+    "wait_for_steady_state": {
+      "value": true,
+      "basis": "A run of the code ends only when the new tasks are healthy, and fails when the release was taken back (release procedure)."
+    },
+    "deployment_circuit_breaker": {
+      "rows": [
+        {
+          "enable": true,
+          "rollback": true,
+          "basis": "A release whose tasks do not become healthy is stopped and the previous revision put back by the platform, instead of being retried without end. Agreed with Lee on 2026-12-05."
+        }
+      ]
+    },
+    "network_configuration": {
+      "rows": [
+        {
+          "subnets": {
+            "refs": [
+              "sn_app_a",
+              "sn_app_c"
+            ],
+            "attr": "id"
+          },
+          "security_groups": {
+            "refs": [
+              "sg_app"
+            ],
+            "attr": "id"
+          },
+          "assign_public_ip": false,
+          "basis": "Customer's security standard, section 3.1. Tasks have no public address."
+        }
+      ]
+    },
+    "load_balancer": {
+      "rows": [
+        {
+          "target_group_arn": {
+            "ref": "tg_api",
+            "attr": "arn"
+          },
+          "container_name": "api",
+          "container_port": 8080,
+          "basis": "The load balancer forwards to the API container."
+        }
+      ]
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-api"
+      }
+    }
+  }
+}

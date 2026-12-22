@@ -1,0 +1,294 @@
+{
+ "id": "MOD-CRT-002",
+ "name": "Cart amount calculation",
+ "status": "confirmed",
+ "confirmed_by": "Kim",
+ "confirmed_on": "2026-12-18",
+ "history": [
+  {
+   "date": "2026-12-18",
+   "by": "Kim",
+   "change": "First version."
+  }
+ ],
+ "component": "Buyer app (device)",
+ "responsibility": "Calculates the item subtotal, the discount, the amount to pay, and the tax included, from the cart lines and the coupon. It is a calculation that remembers nothing, so the same input always gives the same result.",
+ "requirements": [
+  "REQ-CRT-001"
+ ],
+ "holds": [],
+ "keeps": [
+  "All amounts are calculated as integers in won. Decimal calculation (floating point) is not used.",
+  "Multiplication is done first and division last. Division keeps only the quotient (rounds down)."
+ ],
+ "unexpected": [
+  "It reads and writes nothing, so there is no failure outside the processing order."
+ ],
+ "data": [
+  {
+   "name": "Totals",
+   "label": "Amounts",
+   "what": "The four calculated results.",
+   "fields": [
+    {
+     "name": "subtotal",
+     "label": "Item subtotal",
+     "type": "integer",
+     "rule": "In won. 0 or more."
+    },
+    {
+     "name": "discount",
+     "label": "Discount",
+     "type": "integer",
+     "rule": "In won. 0 or more and at most the item subtotal."
+    },
+    {
+     "name": "total",
+     "label": "Amount to pay",
+     "type": "integer",
+     "rule": "In won. The item subtotal minus the discount."
+    },
+    {
+     "name": "tax",
+     "label": "Tax included",
+     "type": "integer",
+     "rule": "In won. The tax contained in the amount to pay."
+    }
+   ]
+  },
+  {
+   "name": "CartLine",
+   "label": "Cart line",
+   "what": "One line of the cart.",
+   "source": "Section 5.1 of the design of the cart (MOD-CRT-001)",
+   "fields": []
+  },
+  {
+   "name": "Coupon",
+   "label": "Coupon",
+   "what": "One coupon.",
+   "source": "Section 5.1 of the design of the cart (MOD-CRT-001)",
+   "fields": []
+  }
+ ],
+ "values": [
+  {
+   "key": "TAX_RATE_PERCENT",
+   "label": "Tax rate",
+   "value": 10,
+   "unit": "%",
+   "what": "Prices include tax.",
+   "requirement": "REQ-CRT-001"
+  }
+ ],
+ "calculations": [
+  {
+   "key": "subtotal",
+   "name": "Item subtotal",
+   "formula": "subtotal = Σ (line.unit_price × line.quantity)   (every line of lines)",
+   "terms": [
+    {
+     "name": "unit_price",
+     "label": "Unit price",
+     "what": "The unit price of the line, in won."
+    },
+    {
+     "name": "quantity",
+     "label": "Quantity",
+     "what": "The quantity of the line."
+    }
+   ],
+   "examples": [
+    {
+     "given": "no lines",
+     "result": "0"
+    },
+    {
+     "given": "(3,330 won × 3), (1,000 won × 1)",
+     "result": "10,990"
+    }
+   ]
+  },
+  {
+   "key": "discount",
+   "name": "Discount",
+   "formula": "Use the first row that matches, from the top.\ncoupon == none                    → discount = 0\nsubtotal < coupon.min_subtotal    → discount = 0\ncoupon.kind == \"percent\"          → discount = floor(subtotal × coupon.value / 100)\ncoupon.kind == \"amount\"           → discount = min(coupon.value, subtotal)",
+   "terms": [
+    {
+     "name": "value",
+     "label": "Discount value",
+     "what": "1 to 100 (%) for a percentage, 1 or more (won) for a fixed amount."
+    },
+    {
+     "name": "min_subtotal",
+     "label": "Minimum order amount",
+     "what": "The smallest item subtotal at which the coupon can be used, in won."
+    }
+   ],
+   "rounding": "A percentage discount drops the part below one won.",
+   "examples": [
+    {
+     "given": "subtotal = 9,990, percent 15, min_subtotal 0",
+     "result": "floor(149,850 / 100) = 1,498"
+    },
+    {
+     "given": "subtotal = 3,000, amount 5,000, min_subtotal 0",
+     "result": "min(5,000, 3,000) = 3,000"
+    },
+    {
+     "given": "subtotal = 9,999, amount 1,000, min_subtotal 10,000",
+     "result": "0 (it does not reach the minimum order amount)"
+    },
+    {
+     "given": "subtotal = 10,000, amount 1,000, min_subtotal 10,000",
+     "result": "1,000 (the coupon can be used when it equals the minimum order amount)"
+    }
+   ]
+  },
+  {
+   "key": "total",
+   "name": "Amount to pay",
+   "formula": "total = subtotal − discount",
+   "terms": [
+    {
+     "name": "total",
+     "label": "Amount to pay",
+     "what": "The discount does not exceed the item subtotal, so it never becomes negative."
+    }
+   ],
+   "examples": [
+    {
+     "given": "subtotal = 9,990, discount = 1,498",
+     "result": "8,492"
+    }
+   ]
+  },
+  {
+   "key": "tax",
+   "name": "Tax included",
+   "formula": "net = floor(total × 100 / (100 + TAX_RATE_PERCENT))\ntax = total − net",
+   "terms": [
+    {
+     "name": "net",
+     "label": "Amount before tax",
+     "what": "The amount with the tax removed, in won."
+    },
+    {
+     "name": "tax",
+     "label": "Tax included",
+     "what": "The tax contained in the amount to pay, in won."
+    }
+   ],
+   "rounding": "The amount before tax drops the part below one won. As a result, the tax is the rounded-up value.",
+   "examples": [
+    {
+     "given": "total = 10,000",
+     "result": "net = floor(1,000,000 / 110) = 9,090, tax = 910"
+    },
+    {
+     "given": "total = 8,492",
+     "result": "net = floor(849,200 / 110) = 7,720, tax = 772"
+    },
+    {
+     "given": "total = 0",
+     "result": "net = 0, tax = 0"
+    }
+   ]
+  }
+ ],
+ "operations": [
+  {
+   "key": "totals",
+   "name": "Calculate the amounts",
+   "summary": "Calculates the subtotal, discount, total and tax",
+   "purpose": "The cart module calls it every time the cart changes, to get the four amounts to show on the screen.",
+   "when": {
+    "kind": "call"
+   },
+   "requirements": [
+    "REQ-CRT-001"
+   ],
+   "takes": [
+    {
+     "name": "lines",
+     "label": "Line list",
+     "type": "list<CartLine>",
+     "required": true,
+     "rule": "0 or more lines. The caller guarantees that each line follows the rules of CartLine."
+    },
+    {
+     "name": "coupon",
+     "label": "Coupon",
+     "type": "Coupon",
+     "required": false,
+     "rule": "May be absent. The caller guarantees that it follows the rules of Coupon."
+    }
+   ],
+   "gives": [
+    {
+     "name": "totals",
+     "label": "Amounts",
+     "type": "Totals",
+     "what": "The four calculated amounts."
+    }
+   ],
+   "names": [
+    {
+     "name": "subtotal",
+     "label": "Item subtotal",
+     "type": "integer",
+     "what": "The calculation in section 5.3."
+    },
+    {
+     "name": "discount",
+     "label": "Discount",
+     "type": "integer",
+     "what": "The calculation in section 5.3."
+    },
+    {
+     "name": "total",
+     "label": "Amount to pay",
+     "type": "integer",
+     "what": "The calculation in section 5.3."
+    },
+    {
+     "name": "tax",
+     "label": "Tax included",
+     "type": "integer",
+     "what": "The calculation in section 5.3."
+    }
+   ],
+   "steps": [
+    {
+     "does": "Calculates the item subtotal.",
+     "flow": "Calculate the item subtotal",
+     "expr": "subtotal = item subtotal in section 5.3 (lines)"
+    },
+    {
+     "does": "Calculates the discount.",
+     "flow": "Calculate the discount",
+     "expr": "discount = discount in section 5.3 (subtotal, coupon)"
+    },
+    {
+     "does": "Calculates the amount to pay.",
+     "flow": "Calculate the amount to pay",
+     "expr": "total = subtotal − discount"
+    },
+    {
+     "does": "Calculates the tax included.",
+     "flow": "Calculate the tax included",
+     "expr": "tax = tax included in section 5.3 (total)"
+    },
+    {
+     "does": "Returns the four amounts.",
+     "flow": "Return the amounts",
+     "expr": "totals = Totals(subtotal, discount, total, tax)",
+     "ends": "ok"
+    }
+   ],
+   "notes": [
+    "The largest amount (most lines × most quantity per line × the largest unit price of 9,999,999 won) is beyond the range of a 32-bit integer. It is calculated with 64-bit integers."
+   ]
+  }
+ ]
+}

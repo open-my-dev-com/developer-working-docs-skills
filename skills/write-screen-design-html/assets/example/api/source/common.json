@@ -1,0 +1,276 @@
+{
+  "base": {
+    "path": "/api/v1",
+    "request_type": "application/json",
+    "response_type": "application/json",
+    "error_type": "application/problem+json",
+    "note": "Every body is UTF-8."
+  },
+  "security_scheme": {
+    "type": "http",
+    "scheme": "bearer",
+    "bearerFormat": "JWT"
+  },
+  "auth": {
+    "token": "A JWT signed with RS256, issued by the login API. It is valid for 30 minutes.",
+    "verify": [
+      "The header is `Authorization: Bearer <token>`; another scheme is a failure.",
+      "The signature is checked with the public key read from the address in the setting `AUTH_JWKS_URL`.",
+      "`exp` is later than now, and `iss` equals the setting `AUTH_ISSUER`.",
+      "The staff account is not looked up again per request: a token stays valid until it expires."
+    ],
+    "unavailable": [
+      "The public keys are cached for 10 minutes. A token whose `kid` is not among them causes one new read.",
+      "When the keys cannot be read and none is cached: `500 INTERNAL_ERROR` with the log `request.failed`.",
+      "A token without `sub` or without `roles` is `401 UNAUTHENTICATED`."
+    ],
+    "claims": [
+      {
+        "name": "sub",
+        "means": "The staff id, such as `S-0117`. It is the `staff_id` of the logs."
+      },
+      {
+        "name": "roles",
+        "means": "An array of role names, such as `[\"staff\"]`."
+      },
+      {
+        "name": "exp",
+        "means": "When the token expires, in seconds since 1970."
+      },
+      {
+        "name": "iss",
+        "means": "Who issued it."
+      }
+    ],
+    "failures": [
+      {
+        "when": "No header, another scheme, not a JWT, bad signature, expired, wrong issuer",
+        "code": "UNAUTHENTICATED"
+      },
+      {
+        "when": "The token is valid and `roles` has none of the roles of the API",
+        "code": "FORBIDDEN"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "title": "Names",
+      "text": [
+        "Paths use plural nouns in lower case with hyphens: `/orders/{orderNo}/cancellation`.",
+        "Items of a body are in camelCase: `cancelledAt`.",
+        "Error codes are in upper case with underscores: `ORDER_NOT_FOUND`."
+      ]
+    },
+    {
+      "title": "Values",
+      "text": [
+        "A date and time is ISO 8601 with the offset `+09:00`.",
+        "An amount is an integer of yen. The database keeps `numeric(12,2)` whose fraction is always `00`; a value with another fraction is `500 INTERNAL_ERROR`, never rounded.",
+        "A time is sent in whole seconds; fractions of the stored value are cut off. 'The current time' is the clock of the application server, read once per step that uses it.",
+        "An item without a value is left out; `null` is not sent."
+      ]
+    },
+    {
+      "title": "Authentication",
+      "text": [
+        "The access token issued at login is sent in `Authorization`. It carries the staff id and the roles.",
+        "A missing or expired token is `401 UNAUTHENTICATED`; a role that may not call the API is `403 FORBIDDEN`."
+      ]
+    }
+  ],
+  "headers": {
+    "request": [
+      {
+        "name": "Authorization",
+        "required": true,
+        "auth_only": true,
+        "value": "`Bearer <access token>`",
+        "example": "Bearer eyJhbGciOi...(shortened)",
+        "note": "Not sent to APIs that need no authentication."
+      },
+      {
+        "name": "X-Request-Id",
+        "required": false,
+        "value": "UUID",
+        "example": "6f1c2a9e-3b7d-4c55-9a10-2d8e4f6b7c01",
+        "note": "Made by the server when absent. The same value is in the response and in every log line."
+      }
+    ],
+    "response": [
+      {
+        "name": "X-Request-Id",
+        "required": true,
+        "value": "UUID",
+        "example": "6f1c2a9e-3b7d-4c55-9a10-2d8e4f6b7c01",
+        "note": "The id of this request."
+      }
+    ]
+  },
+  "errors": {
+    "format": [
+      "An error body follows RFC 9457 (problem details) with one more member, `code`.",
+      "`type` is `https://shop.example/problems/` followed by the code in lower case with hyphens. `title` is the title given with the code.",
+      "The caller branches on `code`, never on `title` or `detail`."
+    ],
+    "items": [
+      {
+        "name": "type",
+        "type": "string",
+        "always": true,
+        "note": "An address that names the kind of problem."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "always": true,
+        "note": "A short sentence, the same for every occurrence."
+      },
+      {
+        "name": "status",
+        "type": "integer",
+        "always": true,
+        "note": "The HTTP status."
+      },
+      {
+        "name": "code",
+        "type": "string",
+        "always": true,
+        "note": "The error code of the tables of each API."
+      },
+      {
+        "name": "detail",
+        "type": "string",
+        "always": false,
+        "note": "What is particular to this occurrence."
+      },
+      {
+        "name": "instance",
+        "type": "string",
+        "always": true,
+        "note": "The path that was called."
+      }
+    ],
+    "codes": [
+      {
+        "status": 401,
+        "code": "UNAUTHENTICATED",
+        "title": "Login is required",
+        "when": "No token, or it has expired.",
+        "message": "Common screen message `session`.",
+        "retry": "After login"
+      },
+      {
+        "status": 403,
+        "code": "FORBIDDEN",
+        "title": "You do not have permission",
+        "when": "The role may not call this API.",
+        "message": "Common screen message `forbidden`.",
+        "retry": "No"
+      },
+      {
+        "status": 500,
+        "code": "INTERNAL_ERROR",
+        "title": "Something went wrong",
+        "when": "Something the design does not expect.",
+        "message": "Common screen message `server`.",
+        "retry": "Yes"
+      }
+    ]
+  },
+  "logs": {
+    "format": [
+      "One JSON object per line, to standard output.",
+      "`event` is a fixed name; a search starts from it. Free text goes nowhere but `message`."
+    ],
+    "fields": [
+      {
+        "name": "time",
+        "type": "datetime",
+        "from": "always",
+        "note": "With milliseconds and `+09:00`."
+      },
+      {
+        "name": "level",
+        "type": "string",
+        "from": "always",
+        "note": "`INFO`, `WARN`, `ERROR`"
+      },
+      {
+        "name": "event",
+        "type": "string",
+        "from": "always",
+        "note": "The name given in the log table of the API."
+      },
+      {
+        "name": "request_id",
+        "type": "string",
+        "from": "always",
+        "note": "The value of `X-Request-Id`."
+      },
+      {
+        "name": "api",
+        "type": "string",
+        "from": "always",
+        "note": "The id of the API, such as `API-ORD-021`."
+      },
+      {
+        "name": "staff_id",
+        "type": "string",
+        "from": "after authentication",
+        "note": "The id in the token; never the name."
+      }
+    ],
+    "levels": [
+      {
+        "level": "INFO",
+        "when": "Something was done as designed."
+      },
+      {
+        "level": "WARN",
+        "when": "A request was refused, or one attempt failed and another follows."
+      },
+      {
+        "level": "ERROR",
+        "when": "Something failed for good and a person must look at it."
+      }
+    ],
+    "events": [
+      {
+        "event": "request.refused",
+        "level": "WARN",
+        "when": "A request ends with `400`, `401`, `403` or `404`.",
+        "fields": [
+          {
+            "name": "status",
+            "from": "the HTTP status returned"
+          },
+          {
+            "name": "code",
+            "from": "the error code returned"
+          },
+          {
+            "name": "path",
+            "from": "the path that was called"
+          }
+        ]
+      },
+      {
+        "event": "request.failed",
+        "level": "ERROR",
+        "when": "A request ends with `500` and no event of the API was written for it.",
+        "fields": [
+          {
+            "name": "error",
+            "from": "the class of the error"
+          },
+          {
+            "name": "path",
+            "from": "the path that was called"
+          }
+        ]
+      }
+    ],
+    "never": "Names, phone numbers, addresses, tokens, keys, and bodies of external answers."
+  }
+}

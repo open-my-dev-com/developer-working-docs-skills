@@ -1,0 +1,62 @@
+{
+  "lang": "en",
+  "code": "UT-RESP",
+  "title": "Response generation by input value",
+  "date": "2026-12-07",
+  "author": "Example Author",
+  "updated": "",
+  "updated_by": "",
+  "history": [
+    { "date": "2026-12-07", "author": "Example Author", "changes": ["Initial version"] }
+  ],
+  "summary": "Verifies the response body format and field values, the response header, and whether the log `response.sent` is output when the input x is 2 or 3.",
+  "cases": ["UT-RESP-01", "UT-RESP-02"],
+  "conditions": [
+    {
+      "title": "Value of x",
+      "children": [
+        { "text": "2", "cases": ["UT-RESP-01"] },
+        { "text": "3", "cases": ["UT-RESP-02"] }
+      ]
+    }
+  ],
+  "expectations": [
+    {
+      "title": "Response body",
+      "children": [
+        { "text": "The format is JSON", "cases": ["UT-RESP-01", "UT-RESP-02"] },
+        {
+          "title": "JSON",
+          "children": [
+            {
+              "title": "a",
+              "children": [
+                { "text": "2", "cases": ["UT-RESP-01"] },
+                { "text": "3", "cases": ["UT-RESP-02"] }
+              ]
+            },
+            {
+              "title": "b",
+              "children": [
+                { "text": "\"A\"", "cases": ["UT-RESP-01"] },
+                { "text": "\"B\"", "cases": ["UT-RESP-02"] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Response header",
+      "children": [
+        { "text": "`Content-Type` is `application/json`", "cases": ["UT-RESP-01", "UT-RESP-02"] }
+      ]
+    },
+    {
+      "title": "Log",
+      "children": [
+        { "text": "The log `response.sent` is output", "cases": ["UT-RESP-01"] }
+      ]
+    }
+  ]
+}

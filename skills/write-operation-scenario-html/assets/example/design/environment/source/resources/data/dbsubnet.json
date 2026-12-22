@@ -1,0 +1,39 @@
+{
+  "key": "dbsubnet",
+  "type": "aws_db_subnet_group",
+  "area": "data",
+  "title": "Database subnet group",
+  "node": "db",
+  "code": "db/main.tf: aws_db_subnet_group.main",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "name": {
+      "value": "shop-${env}-db",
+      "basis": "Naming rule."
+    },
+    "subnet_ids": {
+      "refs": [
+        "sn_db_a",
+        "sn_db_c"
+      ],
+      "attr": "id",
+      "basis": "The database lives in the database subnets only."
+    },
+    "description": {
+      "value": "Database subnets of the shop",
+      "basis": "Naming rule."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-db-subnets",
+        "System": "shop",
+        "Environment": "${env}",
+        "Owner": "shop-team"
+      },
+      "basis": "Customer's cloud naming standard, section 3 (tags)."
+    }
+  }
+}

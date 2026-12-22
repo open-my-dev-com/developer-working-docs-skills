@@ -1,0 +1,78 @@
+[
+  {
+    "kind": "button",
+    "use": "One primary button per screen, for the action the screen exists for. Delete is always the danger button."
+  },
+  {
+    "kind": "field",
+    "use": "Every input has a label above it. Required fields carry the mark; the error text replaces the help text."
+  },
+  {
+    "kind": "input",
+    "use": "Single-line text."
+  },
+  {
+    "kind": "select",
+    "use": "A choice among more than four fixed values."
+  },
+  {
+    "kind": "checkbox",
+    "use": "Agreeing, or choosing several."
+  },
+  {
+    "kind": "table",
+    "use": "Lists in the admin site. Amounts are right-aligned."
+  },
+  {
+    "kind": "card",
+    "use": "One order or one product as a block, in the shop."
+  },
+  {
+    "kind": "alert",
+    "use": "An error that stops the action, or a state the user must know while on the screen, at the top of the content."
+  },
+  {
+    "kind": "toast",
+    "use": "The success of an action when the screen stays; it disappears by itself. Never for an error."
+  },
+  {
+    "kind": "tabs",
+    "use": "Parts of one record that are not needed at the same time."
+  },
+  {
+    "kind": "radio",
+    "use": "A choice among up to four fixed values."
+  },
+  {
+    "kind": "badge",
+    "use": "The state of an order."
+  },
+  {
+    "kind": "modal",
+    "use": "To confirm something that cannot be undone, to pick a value from a search, and for an error the user must acknowledge."
+  },
+  {
+    "kind": "pagination",
+    "use": "Under every table with more than 20 rows."
+  },
+  {
+    "kind": "toolbar",
+    "use": "Search conditions above a table."
+  },
+  {
+    "kind": "empty",
+    "use": "A list with nothing in it."
+  },
+  {
+    "kind": "textarea",
+    "use": "Free text longer than a line, such as a reason."
+  },
+  {
+    "kind": "breadcrumb",
+    "use": "On every screen below a list, to show where it is."
+  },
+  {
+    "kind": "link",
+    "use": "A value in a table that opens its detail."
+  }
+]

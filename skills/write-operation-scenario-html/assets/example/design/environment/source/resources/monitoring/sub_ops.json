@@ -1,0 +1,54 @@
+{
+  "key": "sub_ops",
+  "type": "aws_sns_topic_subscription",
+  "area": "monitoring",
+  "title": "Alert subscription: operators",
+  "outside": "Settings of the monitoring service.",
+  "code": "monitoring/main.tf: aws_sns_topic_subscription.ops[0]",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "environments": [
+    "stg",
+    "prod"
+  ],
+  "args": {
+    "topic_arn": {
+      "ref": "topic",
+      "attr": "arn",
+      "basis": "The only topic."
+    },
+    "protocol": {
+      "value": "email",
+      "basis": "Alerts go to the operators' shared mailbox, which their on-call tool reads. Agreed with Lee on 2026-12-05."
+    },
+    "endpoint": {
+      "value": "shop-ops@example.co.jp",
+      "basis": "The shared mailbox of the operators: a mailbox of a team, not of a person. Agreed with Lee on 2026-12-05."
+    },
+    "endpoint_auto_confirms": {
+      "default": true,
+      "basis": "A mailbox is confirmed by hand: build step B-120."
+    },
+    "subscription_role_arn": {
+      "na": "Only for the firehose protocol."
+    },
+    "delivery_policy": {
+      "na": "Only for HTTP and HTTPS endpoints."
+    },
+    "filter_policy": {
+      "na": "Every alarm goes to the operators; nothing is filtered."
+    },
+    "filter_policy_scope": {
+      "na": "Every alarm goes to the operators; nothing is filtered."
+    },
+    "redrive_policy": {
+      "default": true,
+      "basis": "No dead-letter queue: a lost alert is seen on the alarm itself."
+    },
+    "replay_policy": {
+      "na": "Only for FIFO topics."
+    }
+  }
+}

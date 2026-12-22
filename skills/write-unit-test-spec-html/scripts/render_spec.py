@@ -1,0 +1,750 @@
+#!/usr/bin/env python3
+"""Render a unit test specification (JSON) into HTML, with a Markdown companion.
+
+Usage:
+    python render_spec.py spec.json --out-dir docs/test/unit
+        writes  docs/test/unit/<CODE>/<CODE>.html
+                docs/test/unit/<CODE>/<CODE>.md            (index: case list and history)
+                docs/test/unit/<CODE>/md-case/<CASE>.md    (one file per case)
+    python render_spec.py spec.json --out-dir docs/test/unit --no-md     # HTML only
+    python render_spec.py spec.json -o spec.html                         # one HTML file, nothing else
+    python render_spec.py --extract docs/test/unit/<CODE>/<CODE>.html -o spec.json
+
+Only the Python standard library is used.
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+SPEC_CODE = re.compile(r"^UT-[A-Z0-9]{1,4}$")
+CASE_CODE = re.compile(r"^UT-[A-Z0-9]{1,4}-\d{2,3}$")
+SOURCE_ID = "spec-source"
+
+LABELS_DIR = Path(__file__).resolve().parent.parent / "labels"
+
+
+def load_labels(lang: str) -> dict | None:
+    """Return the label set for a language code, or None when labels/ has no file for it."""
+    if not re.fullmatch(r"[A-Za-z0-9-]+", lang or ""):
+        return None
+    for name in (lang, lang.split("-")[0]):  # pt-BR falls back to pt
+        path = LABELS_DIR / f"{name}.json"
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf-8"))
+    return None
+
+
+JS = """
+(function () {
+  window.addEventListener("beforeprint", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("details:not([open])"), function (el) {
+      el.open = true; el.dataset.printOpened = "1";
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("details[data-print-opened]"), function (el) {
+      el.open = false; delete el.dataset.printOpened;
+    });
+  });
+})();
+"""
+
+CSS = """
+:root{
+  --ink:#18222d; --muted:#5d6b78; --line:#cdd6dc; --head:#e8eef0;
+  --group:#f3f6f7; --paper:#ffffff; --bg:#f5f7f8; --accent:#0b6b5d;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:14px/1.6 "Pretendard","Noto Sans KR","Noto Sans JP",-apple-system,BlinkMacSystemFont,
+       "Segoe UI","Hiragino Sans","Yu Gothic UI","Malgun Gothic",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.sheet{
+  max-width:1200px; margin:40px auto; padding:40px 44px 48px;
+  background:var(--paper); border:1px solid var(--line); border-radius:10px;
+}
+.kind{
+  display:flex; align-items:center; margin:0 0 8px; color:var(--accent); font-size:12px; font-weight:600; letter-spacing:.08em;
+}
+.kind .code{
+  margin-left:10px; padding:2px 9px; border:1px solid var(--line); border-radius:999px;
+  color:var(--ink); background:var(--group); letter-spacing:.02em;
+  font:600 12px/18px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+}
+.meta .empty{color:var(--muted)}
+.history{margin:0 0 32px}
+.history summary{
+  display:inline-flex; align-items:center; gap:10px; padding:4px 0;
+  cursor:pointer; list-style:none; font-size:16px; font-weight:700; user-select:none;
+}
+.history summary::-webkit-details-marker{display:none}
+.history summary::before{
+  content:""; width:7px; height:7px; margin:0 3px 2px 2px;
+  border-right:2px solid var(--muted); border-bottom:2px solid var(--muted);
+  transform:rotate(-45deg); transition:transform .15s ease;
+}
+.history[open] summary::before{transform:rotate(45deg)}
+.history .count{
+  padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line);
+  color:var(--muted); font-size:12px; font-weight:600; line-height:18px;
+}
+.history .table-wrap{margin-top:12px}
+.history col.c-date{width:104px}
+.history col.c-author{width:128px}
+.history td.h-key{background:var(--group); text-align:center; white-space:nowrap}
+h1{margin:0 0 24px; font-size:26px; line-height:1.3; font-weight:700; letter-spacing:-.01em}
+.meta{
+  display:grid; grid-template-columns:max-content 1fr max-content 1fr; gap:10px 20px;
+  margin:0 0 20px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.meta dt{color:var(--muted); font-size:12px; font-weight:600; line-height:22px}
+.meta dd{margin:0; line-height:22px}
+.meta .wide{grid-column:2 / -1}
+.bar{display:flex; align-items:baseline; justify-content:space-between; gap:16px; margin:0 0 12px}
+h2{margin:0; font-size:16px; font-weight:700}
+.legend{margin:0; color:var(--muted); font-size:12px}
+.legend b{color:var(--ink)}
+.legend .o{color:var(--accent)}
+.table-wrap{overflow-x:auto}
+table{
+  border-collapse:collapse; width:100%; border:1px solid var(--line);
+  font-size:13px; line-height:20px;
+}
+th,td{
+  border:1px solid var(--line); padding:5px 10px; height:32px;
+  vertical-align:middle; text-align:left; font-weight:400;
+}
+thead th{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+col.c-section{width:88px}
+col.c-gutter{width:24px}
+col.c-case{width:44px}
+th.case{padding:8px 0; vertical-align:top}
+th.case span{
+  display:inline-block; writing-mode:vertical-rl; text-orientation:upright; white-space:nowrap;
+  font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  letter-spacing:-.04em;
+}
+th.case .hy{font-style:normal; text-orientation:sideways; margin-inline:3px}
+td.mark{padding-left:0; padding-right:0}
+td.section{background:var(--head); font-weight:600; text-align:center; white-space:nowrap}
+td.gutter{padding:0; background:var(--group); border-top-style:hidden}
+td.gutter::before{content:""; display:block; width:23px}
+td.item{min-width:260px}
+td.group{background:var(--group); font-weight:600}
+td.cases-empty{background:var(--group)}
+td.mark{text-align:center; font-weight:700; color:var(--accent)}
+code{
+  font:12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  padding:1px 5px; border-radius:4px; background:var(--group); border:1px solid var(--line);
+}
+td.group code{background:var(--paper)}
+@media (max-width:720px){
+  .sheet{margin:0; padding:24px 16px 32px; border:0; border-radius:0}
+  .meta{grid-template-columns:max-content 1fr}
+  .meta .wide{grid-column:2}
+  .bar{flex-direction:column; gap:4px}
+}
+@page{size:A4; margin:12mm}
+@media print{
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{background:#fff}
+  .sheet{max-width:none; margin:0; padding:0; border:0}
+  .table-wrap{overflow:visible}
+  tr{break-inside:avoid}
+}
+"""
+
+
+def fail(errors: list[str]) -> None:
+    for message in errors:
+        print(f"ERROR: {message}", file=sys.stderr)
+    sys.exit(1)
+
+
+def inline(text: str) -> str:
+    """Escape text and turn `backticks` into <code>."""
+    parts = str(text).split("`")
+    out = []
+    for index, part in enumerate(parts):
+        escaped = html.escape(part)
+        if index % 2 == 0:
+            out.append(escaped)
+        elif index < len(parts) - 1:
+            out.append(f"<code>{escaped}</code>")
+        else:
+            out.append("`" + escaped)  # unmatched backtick stays literal
+    return "".join(out)
+
+
+def is_group(node: dict) -> bool:
+    return "children" in node
+
+
+def row_count(node: dict) -> int:
+    if is_group(node):
+        return 1 + sum(row_count(child) for child in node["children"])
+    return 1
+
+
+def max_depth(nodes: list[dict], depth: int = 0) -> int:
+    deepest = depth
+    for node in nodes:
+        if is_group(node):
+            deepest = max(deepest, max_depth(node["children"], depth + 1))
+    return deepest
+
+
+def group_history(history: list) -> list[dict]:
+    """Merge entries that share a date and an author, oldest first."""
+    groups: dict[tuple[str, str], dict] = {}
+    for entry in history:
+        if not isinstance(entry, dict) or not entry.get("date"):
+            continue
+        key = (str(entry["date"]), str(entry.get("author") or ""))
+        group = groups.setdefault(key, {"date": key[0], "author": key[1], "changes": []})
+        changes = entry.get("changes")
+        group["changes"] += [str(c) for c in changes] if isinstance(changes, list) else []
+    return sorted(groups.values(), key=lambda group: group["date"])
+
+
+def render_history(history: list, labels: dict) -> str:
+    groups = group_history(history)
+    rows = []
+    for group in groups:
+        span = len(group["changes"])
+        attr = f' rowspan="{span}"' if span > 1 else ""
+        for index, change in enumerate(group["changes"]):
+            cells = ""
+            if index == 0:
+                cells = (f'<td class="h-key"{attr}>{html.escape(group["date"])}</td>'
+                         f'<td class="h-key"{attr}>{html.escape(group["author"] or labels["unknown"])}</td>')
+            rows.append(f"<tr>{cells}<td>{inline(change)}</td></tr>")
+    newline = "\n"
+    return (
+        '<details class="history">'
+        f'<summary>{html.escape(labels["history"])}<span class="count">{len(groups)}</span></summary>'
+        '<div class="table-wrap"><table>'
+        '<colgroup><col class="c-date"><col class="c-author"><col></colgroup>'
+        "<thead><tr>"
+        f'<th>{html.escape(labels["history_date"])}</th>'
+        f'<th>{html.escape(labels["history_author"])}</th>'
+        f'<th>{html.escape(labels["history_changes"])}</th>'
+        "</tr></thead>"
+        f"<tbody>{newline}{newline.join(rows)}{newline}</tbody></table></div></details>"
+    )
+
+
+def validate(spec: dict) -> tuple[list[str], list[str]]:
+    errors: list[str] = []
+    warnings: list[str] = []
+    lang = spec.get("lang")
+    custom = spec.get("labels") or {}
+    if not isinstance(lang, str) or not lang:
+        errors.append("'lang' must be the language code of the document (ko, ja, en, fr, ...)")
+    elif not isinstance(custom, dict):
+        errors.append("'labels' must be an object")
+    else:
+        base = load_labels(lang) or {}
+        missing = [key for key in load_labels("en") if not (custom.get(key) or base.get(key))]
+        if missing:
+            where = f"labels/{lang}.json is incomplete" if base else f"there is no labels/{lang}.json"
+            errors.append(f"{where}; translate these keys in the spec's 'labels': " + ", ".join(missing))
+    spec_code = spec.get("code")
+    if not isinstance(spec_code, str) or not SPEC_CODE.match(spec_code):
+        errors.append(f"'code' {spec_code!r} must look like UT-XXXX "
+                      "(UT, then 1 to 4 uppercase letters or digits)")
+        spec_code = None
+    cases = spec.get("cases")
+    if not isinstance(cases, list) or not cases:
+        return ["'cases' must be a non-empty list of case codes"], warnings
+    for code in cases:
+        if not isinstance(code, str) or not CASE_CODE.match(code):
+            errors.append(f"case code {code!r} must look like UT-XXXX-01 "
+                          "(UT, 1 to 4 uppercase letters or digits, 2 or 3 digit number)")
+        elif spec_code and not code.startswith(spec_code + "-"):
+            errors.append(f"case code {code!r} must start with the spec code {spec_code!r}")
+    if len(set(cases)) != len(cases):
+        errors.append("case codes must be unique")
+    known = set(cases)
+
+    history = spec.get("history")
+    if not isinstance(history, list) or not history:
+        errors.append("'history' must list at least the entry for the first version")
+    else:
+        for number, entry in enumerate(history, 1):
+            if not isinstance(entry, dict) or not entry.get("date"):
+                errors.append(f"history entry {number}: needs 'date'")
+                continue
+            changes = entry.get("changes")
+            if not isinstance(changes, list) or not changes or not all(
+                    isinstance(c, str) and c.strip() for c in changes):
+                errors.append(f"history entry {number}: 'changes' must be a non-empty list of text")
+        groups = group_history(history)
+        if groups and not errors:
+            first, last = groups[0], groups[-1]
+            if spec.get("date") and (first["date"], first["author"]) != (
+                    str(spec["date"]), str(spec.get("author") or "")):
+                warnings.append("the oldest history entry does not match 'date' and 'author'")
+            if spec.get("updated") and (last["date"], last["author"]) != (
+                    str(spec["updated"]), str(spec.get("updated_by") or "")):
+                warnings.append("the newest history entry does not match 'updated' and 'updated_by'")
+            if not spec.get("updated") and len(groups) > 1:
+                warnings.append("history has later entries but 'updated' is empty")
+
+    def walk(nodes, path, section):
+        if not isinstance(nodes, list) or not nodes:
+            errors.append(f"{' > '.join(path) or section}: needs at least one row")
+            return
+        for node in nodes:
+            if not isinstance(node, dict):
+                errors.append(f"{' > '.join(path) or section}: every row must be an object")
+                continue
+            if is_group(node):
+                title = node.get("title")
+                if not title:
+                    errors.append(f"{' > '.join(path) or section}: a group needs 'title'")
+                if "cases" in node:
+                    errors.append(f"{' > '.join(path + [str(title)])}: a group is a heading and "
+                                  "cannot carry 'cases'; add a separate row for anything to verify")
+                walk(node["children"], path + [str(title)], section)
+            else:
+                text = node.get("text")
+                here = " > ".join(path + [str(text)])
+                if not text:
+                    errors.append(f"{' > '.join(path) or section}: a row needs 'text'")
+                if not isinstance(node.get("cases"), list):
+                    errors.append(f"{here}: 'cases' must be a list (use [] when true for no case)")
+                    continue
+                for code in node["cases"]:
+                    if code not in known:
+                        errors.append(f"{here}: unknown case code {code!r}")
+                if not node["cases"]:
+                    warnings.append(f"{here}: true for no case; confirm this is intended")
+
+    for key in ("conditions", "expectations"):
+        walk(spec.get(key), [], key)
+
+    def leaves(nodes):
+        for node in nodes or []:
+            if isinstance(node, dict):
+                if is_group(node):
+                    yield from leaves(node.get("children"))
+                elif isinstance(node.get("cases"), list):
+                    yield node
+
+    for key in ("conditions", "expectations"):
+        marked = {code for leaf in leaves(spec.get(key)) for code in leaf["cases"]}
+        for code in cases:
+            if code not in marked:
+                warnings.append(f"{code}: no O in {key}")
+
+    def exclusive(nodes, path):
+        for node in nodes or []:
+            if isinstance(node, dict) and is_group(node):
+                children = node["children"] if isinstance(node["children"], list) else []
+                if children and all(isinstance(c, dict) and not is_group(c)
+                                    and isinstance(c.get("cases"), list) for c in children):
+                    for code in cases:
+                        hits = sum(code in c["cases"] for c in children)
+                        if hits != 1:
+                            warnings.append(f"{' > '.join(path + [str(node.get('title'))])}: "
+                                            f"{code} has {hits} values marked (usually exactly 1)")
+                exclusive(children, path + [str(node.get("title"))])
+
+    exclusive(spec.get("conditions"), [])
+    return errors, warnings
+
+
+def vertical_code(code: str) -> str:
+    """Stack the code upright, but turn each hyphen so it runs along the column."""
+    return html.escape(code).replace("-", '<i class="hy">-</i>')
+
+
+def render_section(label: str, nodes: list[dict], depth_total: int, cases: list[str]) -> list[str]:
+    rows: list[str] = []
+    total = sum(row_count(node) for node in nodes)
+
+    def span_attr(count: int) -> str:
+        return f' colspan="{count}"' if count > 1 else ""
+
+    def emit(node: dict, depth: int, lead: list[str]) -> None:
+        span = depth_total - depth + 1
+        if is_group(node):
+            cells = lead + [
+                f'<td class="item group"{span_attr(span)}>{inline(node["title"])}</td>',
+                f'<td class="cases-empty"{span_attr(len(cases))}></td>',
+            ]
+            rows.append("<tr>" + "".join(cells) + "</tr>")
+            inner = sum(row_count(child) for child in node["children"])
+            for index, child in enumerate(node["children"]):
+                gutter = [f'<td class="gutter" rowspan="{inner}"></td>'] if index == 0 else []
+                emit(child, depth + 1, gutter)
+        else:
+            marked = set(node["cases"])
+            cells = lead + [f'<td class="item"{span_attr(span)}>{inline(node["text"])}</td>']
+            cells += [f'<td class="mark">{"O" if code in marked else ""}</td>' for code in cases]
+            rows.append("<tr>" + "".join(cells) + "</tr>")
+
+    for index, node in enumerate(nodes):
+        lead = [f'<td class="section" rowspan="{total}">{html.escape(label)}</td>'] if index == 0 else []
+        emit(node, 0, lead)
+    return rows
+
+
+def render(spec: dict) -> str:
+    lang = spec["lang"]
+    labels = dict(load_labels(lang) or {})
+    labels.update(spec.get("labels") or {})
+    cases = spec["cases"]
+    depth_total = max(max_depth(spec["conditions"]), max_depth(spec["expectations"]))
+
+    cols = ['<col class="c-section">'] + ['<col class="c-gutter">'] * depth_total
+    cols += ['<col class="c-item">'] + ['<col class="c-case">'] * len(cases)
+    head = (
+        "<tr>"
+        f'<th rowspan="2">{html.escape(labels["section"])}</th>'
+        f'<th rowspan="2" colspan="{depth_total + 1}">{html.escape(labels["item"])}</th>'
+        f'<th colspan="{len(cases)}">{html.escape(labels["case_code"])}</th>'
+        "</tr><tr>"
+        + "".join(f'<th class="case"><span>{vertical_code(code)}</span></th>' for code in cases)
+        + "</tr>"
+    )
+    body = render_section(labels["conditions"], spec["conditions"], depth_total, cases)
+    body += render_section(labels["expectations"], spec["expectations"], depth_total, cases)
+
+    source = json.dumps(spec, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    title = html.escape(str(spec.get("title", "")))
+    author = html.escape(str(spec.get("author") or labels["unknown"]))
+    spec_code = html.escape(spec["code"])
+    empty = f'<span class="empty">{html.escape(labels["none"])}</span>'
+    updated = html.escape(str(spec["updated"])) if spec.get("updated") else empty
+    if spec.get("updated_by"):
+        updated_by = html.escape(str(spec["updated_by"]))
+    else:
+        updated_by = html.escape(labels["unknown"]) if spec.get("updated") else empty
+    date = html.escape(str(spec.get("date", "")))
+    summary = inline(spec.get("summary", ""))
+    newline = "\n"
+
+    return f"""<!DOCTYPE html>
+<html lang="{html.escape(lang)}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{spec_code} {title}</title>
+<style>{CSS}</style>
+</head>
+<body>
+<main class="sheet">
+<p class="kind">{html.escape(labels["kind"])}<span class="code">{spec_code}</span></p>
+<h1>{title}</h1>
+<dl class="meta">
+<dt>{html.escape(labels["date"])}</dt><dd>{date}</dd>
+<dt>{html.escape(labels["author"])}</dt><dd>{author}</dd>
+<dt>{html.escape(labels["updated"])}</dt><dd>{updated}</dd>
+<dt>{html.escape(labels["updated_by"])}</dt><dd>{updated_by}</dd>
+<dt>{html.escape(labels["summary"])}</dt><dd class="wide">{summary}</dd>
+</dl>
+{render_history(spec["history"], labels)}
+<div class="bar">
+<h2>{html.escape(labels["cases"])}</h2>
+<p class="legend"><b class="o">O</b> = {html.escape(labels["legend_true"])} · <b>{html.escape(labels["legend_blank"])}</b> = {html.escape(labels["legend_false"])}</p>
+</div>
+<div class="table-wrap">
+<table>
+<colgroup>{"".join(cols)}</colgroup>
+<thead>{head}</thead>
+<tbody>
+{newline.join(body)}
+</tbody>
+</table>
+</div>
+</main>
+<script type="application/json" id="{SOURCE_ID}">
+{source}
+</script>
+<script>{JS}</script>
+</body>
+</html>
+"""
+
+
+def case_summary(spec: dict) -> str:
+    def collect(nodes, path, code, out):
+        for node in nodes:
+            if is_group(node):
+                collect(node["children"], path + [str(node["title"])], code, out)
+            elif code in node["cases"]:
+                out.append(" > ".join(path + [str(node["text"])]))
+
+    lines = []
+    for code in spec["cases"]:
+        given: list[str] = []
+        then: list[str] = []
+        collect(spec["conditions"], [], code, given)
+        collect(spec["expectations"], [], code, then)
+        lines.append(code)
+        lines += [f"  given  {item}" for item in given] or ["  given  (nothing marked)"]
+        lines += [f"  expect {item}" for item in then] or ["  expect (nothing marked)"]
+    return "\n".join(lines)
+
+
+def extract(path: Path) -> str:
+    text = path.read_text(encoding="utf-8")
+    match = re.search(
+        rf'<script type="application/json" id="{SOURCE_ID}">\s*(.*?)\s*</script>', text, re.S)
+    if not match:
+        fail([f"{path}: no embedded spec source found; rebuild the JSON by reading the table"])
+    data = json.loads(match.group(1).replace("<\\/", "</"))
+    return json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+
+
+def md_cell(text: str) -> str:
+    """Make text safe inside a Markdown table cell."""
+    return str(text).replace("|", "\\|").replace("\n", " ")
+
+
+def single_choice(node: dict, code: str, all_cases: list[str]) -> str | None:
+    """Return the chosen value when a group is a list of alternative values.
+
+    A group counts as alternatives when it has two or more plain rows and every case
+    marks exactly one of them. Anything else is a set of independent checks and is
+    listed row by row, so that a row that must be false stays visible.
+    """
+    children = node["children"]
+    if len(children) < 2 or any(is_group(child) for child in children):
+        return None
+    if any(sum(case in child["cases"] for child in children) != 1 for case in all_cases):
+        return None
+    return next(str(child["text"]) for child in children if code in child["cases"])
+
+
+def md_tree(nodes: list[dict], code: str, all_cases: list[str], depth: int = 0) -> list[str]:
+    lines: list[str] = []
+    pad = "  " * depth
+    for node in nodes:
+        if is_group(node):
+            choice = single_choice(node, code, all_cases)
+            if choice is not None:
+                lines.append(f"{pad}- {node['title']}: {choice}")
+            else:
+                lines.append(f"{pad}- {node['title']}")
+                lines += md_tree(node["children"], code, all_cases, depth + 1)
+        else:
+            mark = "x" if code in node["cases"] else " "
+            lines.append(f"{pad}- [{mark}] {node['text']}")
+    return lines
+
+
+def condition_summary(nodes: list[dict], code: str, all_cases: list[str]) -> list[str]:
+    parts: list[str] = []
+    for node in nodes:
+        if is_group(node):
+            choice = single_choice(node, code, all_cases)
+            if choice is not None:
+                parts.append(f"{node['title']} = {choice}")
+            else:
+                parts += condition_summary(node["children"], code, all_cases)
+        elif code in node["cases"]:
+            parts.append(str(node["text"]))
+    return parts
+
+
+def spec_labels(spec: dict) -> dict:
+    labels = dict(load_labels(spec["lang"]) or {})
+    labels.update(spec.get("labels") or {})
+    return labels
+
+
+def render_md_index(spec: dict) -> str:
+    labels = spec_labels(spec)
+    code = spec["code"]
+    updated = spec.get("updated") or labels["none"]
+    if spec.get("updated_by"):
+        updated_by = spec["updated_by"]
+    else:
+        updated_by = labels["unknown"] if spec.get("updated") else labels["none"]
+    lines = [
+        f"# {spec.get('title', '')}",
+        "",
+        f"{labels['kind']} `{code}` · [{labels['html_version']}]({code}.html)",
+        "",
+        f"| {labels['date']} | {labels['author']} | {labels['updated']} | {labels['updated_by']} |",
+        "|---|---|---|---|",
+        f"| {md_cell(spec.get('date', ''))} | {md_cell(spec.get('author') or labels['unknown'])} "
+        f"| {md_cell(updated)} | {md_cell(updated_by)} |",
+        "",
+        f"**{labels['summary']}**: {spec.get('summary', '')}",
+        "",
+        f"## {labels['cases']}",
+        "",
+        f"| {labels['case_code']} | {labels['condition_summary']} |",
+        "|---|---|",
+    ]
+    for case in spec["cases"]:
+        summary = ", ".join(condition_summary(spec["conditions"], case, spec["cases"]))
+        lines.append(f"| [{case}](md-case/{case}.md) | {md_cell(summary)} |")
+    lines += [
+        "",
+        f"## {labels['history']}",
+        "",
+        f"| {labels['history_date']} | {labels['history_author']} | {labels['history_changes']} |",
+        "|---|---|---|",
+    ]
+    for group in group_history(spec["history"]):
+        changes = "<br>".join(md_cell(change) for change in group["changes"])
+        lines.append(f"| {group['date']} | {md_cell(group['author'] or labels['unknown'])} | {changes} |")
+    return "\n".join(lines) + "\n"
+
+
+def render_md_case(spec: dict, case: str) -> str:
+    labels = spec_labels(spec)
+    code = spec["code"]
+    lines = [
+        f"# {case}",
+        "",
+        f"[{code} {spec.get('title', '')}](../{code}.md)",
+        "",
+        f"`[x]` = {labels['legend_true']} · `[ ]` = {labels['legend_false']}",
+        "",
+        f"## {labels['conditions']}",
+        "",
+        *md_tree(spec["conditions"], case, spec["cases"]),
+        "",
+        f"## {labels['expectations']}",
+        "",
+        *md_tree(spec["expectations"], case, spec["cases"]),
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def write_folder(spec: dict, out_dir: Path, with_md: bool) -> list[Path]:
+    code = spec["code"]
+    folder = out_dir / code
+    folder.mkdir(parents=True, exist_ok=True)
+    written = [folder / f"{code}.html"]
+    written[0].write_text(render(spec), encoding="utf-8")
+    if not with_md:
+        return written
+    index = folder / f"{code}.md"
+    index.write_text(render_md_index(spec), encoding="utf-8")
+    written.append(index)
+    case_dir = folder / "md-case"
+    case_dir.mkdir(exist_ok=True)
+    for case in spec["cases"]:
+        path = case_dir / f"{case}.md"
+        path.write_text(render_md_case(spec, case), encoding="utf-8")
+        written.append(path)
+    # A retired case leaves a file behind; remove only files this script could have written.
+    stale = re.compile(rf"^{re.escape(code)}-\d{{2,3}}\.md$")
+    for path in case_dir.iterdir():
+        if stale.match(path.name) and path.stem not in spec["cases"]:
+            path.unlink()
+            print(f"removed {path} (case no longer in the spec)")
+    return written
+
+
+def set_up_or_stop(args: argparse.Namespace) -> None:
+    """Write nothing into a project that was not set up.
+
+    The setup (init-dev-docs) is where files the project already keeps in the folders of the working documents
+    are found and moved aside, so writing before it could overwrite them. A path outside any docs/ folder, such
+    as an example, is not a project and is left alone.
+    """
+    if getattr(args, "check", False):
+        return
+    for value in vars(args).values():
+        if not isinstance(value, (str, Path)) or not str(value):
+            continue
+        try:
+            path = Path(value).resolve()
+        except OSError:
+            continue
+        for folder in (path, *path.parents):
+            if folder.name == "docs":
+                try:
+                    done = json.loads((folder / "devdocs.json").read_text(encoding="utf-8")).get("initialized")
+                except (OSError, ValueError, AttributeError):
+                    done = None
+                if not done:
+                    sys.exit(f"ERROR: this project is not set up for the working documents ({folder / 'devdocs.json'} does "
+                             "not say so). Set it up first with the init-dev-docs skill: it looks for files the project "
+                             "already has in the folders this skill writes into. Nothing was written.")
+                return
+
+
+
+_INDEX_SCRIPT = Path(__file__).resolve().parents[2] / "find-dev-docs" / "scripts" / "devdocs.py"
+
+
+def _index_again() -> None:
+    """A document was written: write the index of all documents again, so that a new document is listed at once and not
+    only when the next session starts. The index is the work of the find-dev-docs skill, which stands beside this one."""
+    import os
+    import subprocess
+    if {"--check", "--kit", "-h", "--help"} & set(sys.argv[1:]) or os.environ.get("DEVDOCS_NO_INDEX"):
+        return
+    script = _INDEX_SCRIPT
+    folder = next((Path(arg) for arg in sys.argv[1:] if not arg.startswith("-") and Path(arg).is_dir()), None)
+    root = next((up for up in [folder.resolve(), *folder.resolve().parents] if (up / "docs" / "devdocs.json").is_file()), None) if folder else None
+    if not script.is_file() or root is None:
+        return
+    try:
+        wrote = folder.resolve().relative_to(root).as_posix()
+        subprocess.run([sys.executable, "-B", str(script), "index", "--root", str(root), "--wrote", wrote], capture_output=True, timeout=60, check=False)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def main() -> None:
+    import atexit
+    atexit.register(_index_again)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("input", type=Path, help="spec JSON, or a rendered HTML file with --extract")
+    parser.add_argument("--out-dir", type=Path,
+                        help="base folder; output goes to <out-dir>/<CODE>/ (HTML, plus Markdown)")
+    parser.add_argument("--no-md", action="store_true", help="with --out-dir, write the HTML only")
+    parser.add_argument("-o", "--output", type=Path,
+                        help="write a single HTML file here (or the JSON, with --extract)")
+    parser.add_argument("--extract", action="store_true", help="recover the spec JSON from rendered HTML")
+    args = parser.parse_args()
+    set_up_or_stop(args)
+
+    if args.extract:
+        if not args.output:
+            parser.error("--extract needs -o")
+        args.output.write_text(extract(args.input), encoding="utf-8")
+        print(f"wrote {args.output}")
+        return
+    if bool(args.out_dir) == bool(args.output):
+        parser.error("give exactly one of --out-dir or -o")
+
+    spec = json.loads(args.input.read_text(encoding="utf-8"))
+    errors, warnings = validate(spec)
+    if errors:
+        fail(errors)
+    if args.out_dir:
+        written = write_folder(spec, args.out_dir, with_md=not args.no_md)
+    else:
+        args.output.write_text(render(spec), encoding="utf-8")
+        written = [args.output]
+    for path in written:
+        print(f"wrote {path}")
+    print("\nRead each case top to bottom and confirm it matches the source material:\n")
+    print(case_summary(spec))
+    for message in warnings:
+        print(f"\nWARNING: {message}", end="")
+    if warnings:
+        print()
+
+
+if __name__ == "__main__":
+    main()

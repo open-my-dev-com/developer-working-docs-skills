@@ -1,0 +1,723 @@
+{
+  "id": "SCR-ORD-030",
+  "name": "Change an order",
+  "status": "draft",
+  "frame": "admin",
+  "nav": "Orders",
+  "purpose": "Staff change the products, quantities and delivery of an order that has not shipped.",
+  "actors": [
+    "Staff"
+  ],
+  "path": "Admin > Orders > Order detail > Change",
+  "requirements": [
+    "REQ-ADM-004"
+  ],
+  "access": [
+    {
+      "who": "Staff",
+      "can": "Change products, quantities, delivery"
+    }
+  ],
+  "opening": [
+    "Read the order of the number passed from the detail screen.",
+    "If the order has shipped, go back to the detail screen with its message.",
+    "If another member of staff is changing it, show `locked` and disable Save.",
+    "The first tab is shown."
+  ],
+  "items": [
+    {
+      "key": "no",
+      "label": "Order number",
+      "kind": "display",
+      "sample": "10042",
+      "source": "order.order_no"
+    },
+    {
+      "key": "ostate",
+      "label": "State",
+      "kind": "badge",
+      "tone": "info",
+      "sample": "Paid",
+      "source": "order.status"
+    },
+    {
+      "key": "member",
+      "label": "Member",
+      "kind": "display",
+      "sample": "Park",
+      "source": "member.name"
+    },
+    {
+      "key": "mphone",
+      "label": "Phone",
+      "kind": "display",
+      "sample": "010-0000-0000",
+      "source": "member.phone",
+      "format": "000-0000-0000"
+    },
+    {
+      "key": "pname",
+      "label": "Product",
+      "kind": "display",
+      "samples": [
+        "Canvas tote bag",
+        "Enamel mug",
+        "Linen apron"
+      ],
+      "source": "product.name"
+    },
+    {
+      "key": "opt",
+      "label": "Option",
+      "kind": "select",
+      "options_from": "The options of the product",
+      "samples": [
+        "Navy",
+        "White",
+        "Beige"
+      ],
+      "io": "both",
+      "source": "order_line.option_id",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "qty",
+      "label": "Quantity",
+      "kind": "number",
+      "samples": [
+        "1",
+        "2",
+        "1"
+      ],
+      "required": true,
+      "type": "integer",
+      "length": 2,
+      "io": "both",
+      "rules": [
+        "1 to 99."
+      ],
+      "source": "order_item.quantity",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "price",
+      "label": "Unit price",
+      "kind": "display",
+      "align": "right",
+      "samples": [
+        "18,000",
+        "12,000",
+        "24,000"
+      ],
+      "source": "order_item.unit_price"
+    },
+    {
+      "key": "line",
+      "label": "Amount",
+      "kind": "display",
+      "align": "right",
+      "samples": [
+        "18,000",
+        "24,000",
+        "24,000"
+      ],
+      "note": "Unit price x quantity."
+    },
+    {
+      "key": "sum",
+      "label": "Products",
+      "kind": "display",
+      "sample": "66,000"
+    },
+    {
+      "key": "fee",
+      "label": "Delivery fee",
+      "kind": "display",
+      "sample": "3,000",
+      "decisions": [
+        "DEC-042"
+      ]
+    },
+    {
+      "key": "total",
+      "label": "Total",
+      "kind": "display",
+      "sample": "69,000"
+    },
+    {
+      "key": "diff",
+      "label": "Difference from what was paid",
+      "kind": "display",
+      "sample": "+6,000",
+      "note": "Plus: to be paid in addition. Minus: to be refunded."
+    },
+    {
+      "key": "receiver",
+      "label": "Recipient",
+      "kind": "input",
+      "required": true,
+      "type": "text",
+      "length": 40,
+      "io": "both",
+      "sample": "Park",
+      "source": "delivery_address.recipient",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "rphone",
+      "label": "Recipient's phone",
+      "kind": "input",
+      "required": true,
+      "type": "text",
+      "length": 13,
+      "io": "both",
+      "format": "Digits and hyphens",
+      "sample": "010-0000-0000",
+      "source": "delivery.phone",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "zip",
+      "label": "Postcode",
+      "kind": "input",
+      "required": true,
+      "readonly": true,
+      "io": "both",
+      "sample": "04524",
+      "editable": "Only through the address search",
+      "source": "delivery_address.postal_code"
+    },
+    {
+      "key": "addr",
+      "label": "Address",
+      "kind": "input",
+      "readonly": true,
+      "io": "both",
+      "sample": "110 Sejong-daero, Jung-gu, Seoul",
+      "editable": "Only through the address search",
+      "source": "delivery_address.address_line"
+    },
+    {
+      "key": "addr2",
+      "label": "Address, second line",
+      "kind": "input",
+      "type": "text",
+      "length": 100,
+      "io": "both",
+      "sample": "3rd floor",
+      "source": "delivery.address2"
+    },
+    {
+      "key": "memo",
+      "label": "Note for the courier",
+      "kind": "textarea",
+      "type": "text",
+      "length": 200,
+      "io": "both",
+      "placeholder": "For example: leave at the door",
+      "source": "delivery.memo"
+    },
+    {
+      "key": "method",
+      "label": "Delivery method",
+      "kind": "radio",
+      "options": [
+        "Courier",
+        "Same-day",
+        "Pick up"
+      ],
+      "sample": "Courier",
+      "io": "both",
+      "default": "The method of the order",
+      "source": "delivery.method",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "wish",
+      "label": "Wished delivery date",
+      "kind": "date",
+      "format": "YYYY-MM-DD",
+      "io": "both",
+      "sample": "2026-12-14",
+      "rules": [
+        "Not before tomorrow."
+      ],
+      "source": "delivery.wish_date"
+    },
+    {
+      "key": "why",
+      "label": "Reason for the change",
+      "kind": "textarea",
+      "required": true,
+      "type": "text",
+      "length": 200,
+      "io": "in",
+      "placeholder": "Why the order is changed",
+      "source": "order_change.reason",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "key": "add",
+      "label": "Add a product",
+      "does": "Opens the product search; the chosen product is added as a line with quantity 1.",
+      "to": "SCR-PRD-010",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "remove",
+      "label": "Remove",
+      "style": "quiet",
+      "does": "Removes the line. Not saved until Save.",
+      "condition": "At least two lines.",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "recalc",
+      "label": "Recalculate",
+      "trigger": "A quantity or an option changes; a line is added or removed",
+      "does": "Recalculates the line amount, the totals and the difference.",
+      "steps": [
+        "Line amount = unit price x quantity.",
+        "Delivery fee by the rule of DEC-042.",
+        "Difference = new total - amount paid."
+      ]
+    },
+    {
+      "key": "zipfind",
+      "label": "Find address",
+      "does": "Opens the address search and fills postcode and address.",
+      "calls": [
+        "Address search service"
+      ]
+    },
+    {
+      "key": "save",
+      "label": "Save",
+      "style": "primary",
+      "does": "Checks the input and asks for confirmation.",
+      "checks": [
+        "qty_range",
+        "receiver_needed",
+        "phone_form",
+        "wish_future"
+      ],
+      "messages": [
+        "has_errors"
+      ],
+      "steps": [
+        "Run the checks of both tabs.",
+        "On failure: show `has_errors`, open the first tab with an error, mark each item.",
+        "On success: open the confirmation dialog."
+      ],
+      "otherwise": [
+        {
+          "when": "A check fails",
+          "stays": "Stays here"
+        }
+      ],
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "leave",
+      "label": "Cancel",
+      "does": "Goes back without saving; asks first when something was changed.",
+      "to": "SCR-ORD-020"
+    },
+    {
+      "key": "confirm",
+      "label": "Save the change",
+      "style": "primary",
+      "does": "Saves the change and settles the difference.",
+      "checks": [
+        "why_needed"
+      ],
+      "calls": [
+        "Payment provider: additional payment request or partial refund"
+      ],
+      "to": "SCR-ORD-020",
+      "messages": [
+        "saved",
+        "stock_short"
+      ],
+      "steps": [
+        "Check the stock of every line again.",
+        "Save the lines, the delivery and the reason.",
+        "Settle the difference with the payment provider.",
+        "Go to the detail screen with `saved`."
+      ],
+      "otherwise": [
+        {
+          "when": "Stock is short",
+          "stays": "Closes the dialog, shows `stock_short`, nothing is saved"
+        }
+      ],
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "back",
+      "label": "Back to editing",
+      "does": "Closes the dialog; the input stays."
+    }
+  ],
+  "checks": [
+    {
+      "key": "qty_range",
+      "items": [
+        "qty"
+      ],
+      "rule": "A whole number from 1 to 99.",
+      "when": "On leaving the field, and on Save",
+      "message": "bad_qty",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    },
+    {
+      "key": "receiver_needed",
+      "items": [
+        "receiver"
+      ],
+      "rule": "Not empty.",
+      "when": "On Save",
+      "message": "need_receiver"
+    },
+    {
+      "key": "phone_form",
+      "items": [
+        "rphone"
+      ],
+      "rule": "Digits and hyphens, 9 to 13 characters.",
+      "when": "On leaving the field, and on Save",
+      "message": "bad_phone"
+    },
+    {
+      "key": "wish_future",
+      "items": [
+        "wish"
+      ],
+      "rule": "Empty, or not before tomorrow.",
+      "when": "On Save",
+      "message": "bad_wish"
+    },
+    {
+      "key": "why_needed",
+      "items": [
+        "why"
+      ],
+      "rule": "Not empty.",
+      "when": "On Save the change",
+      "message": "need_why",
+      "requirements": [
+        "REQ-ADM-004"
+      ]
+    }
+  ],
+  "messages": [
+    {
+      "key": "has_errors",
+      "tone": "danger",
+      "where": "top",
+      "text": "Please check the marked items.",
+      "when": "Save with a failed check."
+    },
+    {
+      "key": "bad_qty",
+      "tone": "danger",
+      "where": "field",
+      "text": "Enter a quantity from 1 to 99.",
+      "when": "The quantity is out of range."
+    },
+    {
+      "key": "need_receiver",
+      "tone": "danger",
+      "where": "field",
+      "text": "Enter the recipient.",
+      "when": "The recipient is empty."
+    },
+    {
+      "key": "bad_phone",
+      "tone": "danger",
+      "where": "field",
+      "text": "Enter a phone number with digits and hyphens.",
+      "when": "The phone number has another form."
+    },
+    {
+      "key": "bad_wish",
+      "tone": "danger",
+      "where": "field",
+      "text": "Choose tomorrow or later.",
+      "when": "The date is today or earlier."
+    },
+    {
+      "key": "need_why",
+      "tone": "danger",
+      "where": "field",
+      "text": "Enter the reason for the change.",
+      "when": "The reason is empty."
+    },
+    {
+      "key": "stock_short",
+      "tone": "danger",
+      "where": "dialog",
+      "text": "Not enough stock for some products. Check the quantities.",
+      "when": "Stock ran short between opening and saving."
+    },
+    {
+      "key": "locked",
+      "tone": "warning",
+      "where": "top",
+      "text": "Another member of staff is changing this order.",
+      "when": "On opening, when the order is being changed."
+    },
+    {
+      "key": "saved",
+      "tone": "success",
+      "where": "toast",
+      "text": "The order was changed.",
+      "when": "After saving, on the detail screen."
+    }
+  ],
+  "layout": [
+    {
+      "type": "breadcrumb",
+      "path": [
+        "Orders",
+        "10042",
+        "Change"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "Change order 10042"
+    },
+    {
+      "type": "details",
+      "items": [
+        "no",
+        "ostate",
+        "member",
+        "mphone"
+      ],
+      "columns_count": 4
+    },
+    {
+      "type": "tabs",
+      "tabs": [
+        "Order",
+        "Delivery"
+      ],
+      "current": "Order",
+      "panels": {
+        "Order": [
+          {
+            "type": "card",
+            "title": "Products",
+            "blocks": [
+              {
+                "type": "table",
+                "columns": [
+                  "pname",
+                  "opt",
+                  "qty",
+                  "price",
+                  "line"
+                ],
+                "actions": [
+                  "remove"
+                ],
+                "rows": 3
+              },
+              {
+                "type": "actions",
+                "actions": [
+                  "add"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "title": "Amount",
+            "blocks": [
+              {
+                "type": "details",
+                "items": [
+                  "sum",
+                  "fee",
+                  "total",
+                  "diff"
+                ],
+                "columns_count": 4
+              }
+            ]
+          }
+        ],
+        "Delivery": [
+          {
+            "type": "card",
+            "title": "Address",
+            "blocks": [
+              {
+                "type": "form",
+                "fields": [
+                  "receiver",
+                  "rphone"
+                ],
+                "columns_count": 2
+              },
+              {
+                "type": "form",
+                "fields": [
+                  "zip",
+                  "addr"
+                ],
+                "columns_count": 2
+              },
+              {
+                "type": "actions",
+                "actions": [
+                  "zipfind"
+                ]
+              },
+              {
+                "type": "form",
+                "fields": [
+                  "addr2",
+                  "memo"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "card",
+            "title": "Method",
+            "blocks": [
+              {
+                "type": "form",
+                "fields": [
+                  "method",
+                  "wish"
+                ],
+                "columns_count": 2
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "actions",
+      "align": "end",
+      "actions": [
+        "leave",
+        "save"
+      ]
+    },
+    {
+      "type": "modal",
+      "title": "Confirm the change",
+      "in_states": [
+        "confirm",
+        "why_error"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "text": "The total changes from 63,000 to 69,000. 6,000 will be requested in addition."
+        },
+        {
+          "type": "form",
+          "fields": [
+            "why"
+          ]
+        },
+        {
+          "type": "actions",
+          "align": "end",
+          "actions": [
+            "back",
+            "confirm"
+          ]
+        }
+      ]
+    }
+  ],
+  "states": [
+    {
+      "key": "delivery",
+      "name": "Delivery tab",
+      "tab": "Delivery"
+    },
+    {
+      "key": "errors",
+      "name": "Input errors",
+      "tab": "Delivery",
+      "show": [
+        "has_errors"
+      ],
+      "errors": {
+        "receiver": "need_receiver",
+        "rphone": "bad_phone"
+      },
+      "note": "After Save with failed checks"
+    },
+    {
+      "key": "confirm",
+      "name": "Confirmation"
+    },
+    {
+      "key": "why_error",
+      "name": "Confirmation: error",
+      "errors": {
+        "why": "need_why"
+      }
+    },
+    {
+      "key": "stock",
+      "name": "Stock short",
+      "show": [
+        "stock_short"
+      ]
+    },
+    {
+      "key": "locked",
+      "name": "Being changed by someone else",
+      "show": [
+        "locked"
+      ]
+    }
+  ],
+  "notes": [
+    "Nothing is saved until Save the change: lines, delivery and reason are saved together or not at all.",
+    "Moving between the tabs keeps what was typed."
+  ],
+  "history": [
+    {
+      "date": "2026-12-09",
+      "summary": "First version.",
+      "by": "Kim"
+    }
+  ]
+}

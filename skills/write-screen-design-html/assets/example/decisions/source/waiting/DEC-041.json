@@ -1,0 +1,16 @@
+{
+  "id": "DEC-041",
+  "kind": "question",
+  "status": "waiting",
+  "title": "Reason for cancelling",
+  "question": "Must staff give a reason when they cancel an order, and from which list?",
+  "waiting_on": [
+    "Customer: purchasing team"
+  ],
+  "raised": {
+    "on": "2026-12-09",
+    "by": "Kim",
+    "doc": "screen",
+    "where": "SCR-ORD-020 reason"
+  }
+}

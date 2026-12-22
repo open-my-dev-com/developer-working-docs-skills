@@ -1,0 +1,83 @@
+{
+  "type": "aws_ecr_repository",
+  "name": "aws_ecr_repository",
+  "tool": "Terraform",
+  "source": {
+    "ref": "https://github.com/hashicorp/terraform-provider-aws/blob/v6.9.0/website/docs/r/ecr_repository.html.markdown",
+    "version": "6.9.0",
+    "on": "2026-12-09"
+  },
+  "arguments": [
+    {
+      "key": "region",
+      "required": false,
+      "default": "the Region set in the provider configuration"
+    },
+    {
+      "key": "name",
+      "required": true
+    },
+    {
+      "key": "encryption_configuration",
+      "required": false,
+      "fields": [
+        {
+          "key": "encryption_type",
+          "required": false,
+          "default": "AES256",
+          "security": true
+        },
+        {
+          "key": "kms_key",
+          "required": false,
+          "security": true
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "force_delete",
+      "required": false,
+      "security": true
+    },
+    {
+      "key": "image_tag_mutability",
+      "required": false,
+      "default": "MUTABLE",
+      "security": true
+    },
+    {
+      "key": "image_tag_mutability_exclusion_filter",
+      "required": false,
+      "fields": [
+        {
+          "key": "filter",
+          "required": true
+        },
+        {
+          "key": "filter_type",
+          "required": true
+        }
+      ]
+    },
+    {
+      "key": "image_scanning_configuration",
+      "required": false,
+      "fields": [
+        {
+          "key": "scan_on_push",
+          "required": true
+        }
+      ],
+      "security": true
+    },
+    {
+      "key": "tags",
+      "required": false
+    }
+  ],
+  "reviewed": {
+    "by": "Kim, Lee",
+    "on": "2026-12-09"
+  }
+}

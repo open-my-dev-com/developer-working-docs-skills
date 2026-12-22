@@ -1,0 +1,32 @@
+{
+  "id": "REQ-MEM-004",
+  "title": "Log in with a phone number",
+  "actor": "Member",
+  "statement": "Member must be able to log in with a phone number as well as with an email address.",
+  "category": "functional",
+  "priority": "could",
+  "status": "reviewing",
+  "acceptance": [],
+  "related": [
+    {
+      "id": "REQ-MEM-001",
+      "relation": "related"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-08",
+      "change": "New, undecided: email login is confirmed (REQ-MEM-001); whether phone number login is also wanted will be decided after the customer's internal meeting.",
+      "source": {
+        "kind": "meeting",
+        "label": "Weekly meeting, 2026-12-08",
+        "ref": "docs/meetings/2026-12-08-weekly.md"
+      },
+      "by": "Kim"
+    }
+  ],
+  "decisions": [
+    "DEC-001",
+    "DEC-002"
+  ]
+}

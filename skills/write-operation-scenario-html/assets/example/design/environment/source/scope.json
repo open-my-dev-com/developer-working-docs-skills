@@ -1,0 +1,47 @@
+{
+  "accounts": {
+    "state": "elsewhere",
+    "where": "The customer's cloud team creates one account per environment, with single sign-on and its permission sets, and hands it over (customer's cloud standard, section 1)."
+  },
+  "people": {
+    "state": "elsewhere",
+    "where": "The customer's account management rule; who gets in is in the access rules of this design."
+  },
+  "service_auth": {
+    "state": "designed"
+  },
+  "network": {
+    "state": "designed"
+  },
+  "domain": {
+    "state": "elsewhere",
+    "where": "The customer's IT team manages the domain, its DNS records and the certificate; we receive the ARN of the certificate (DEC-064) and give them the DNS name of the load balancer."
+  },
+  "compute": {
+    "state": "designed"
+  },
+  "data": {
+    "state": "designed"
+  },
+  "external": {
+    "state": "elsewhere",
+    "where": "The interface design covers the payment provider; here only the outbound rule and the place of its key."
+  },
+  "delivery": {
+    "state": "designed",
+    "decisions": [
+      "DEC-069"
+    ]
+  },
+  "monitoring": {
+    "state": "designed"
+  },
+  "workstation": {
+    "state": "not_applicable",
+    "reason": "Developers work on their company laptops under the company's own rules."
+  },
+  "licence": {
+    "state": "not_applicable",
+    "reason": "No paid product is used; everything is pay-as-you-go cloud service."
+  }
+}

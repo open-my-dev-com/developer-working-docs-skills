@@ -1,0 +1,31 @@
+{
+  "id": "DEC-006",
+  "kind": "question",
+  "status": "answered",
+  "title": "How long are orders of members who left kept",
+  "raised": {
+    "on": "2026-12-01",
+    "by": "Kim",
+    "doc": "requirements",
+    "where": "REQ-MEM-004",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-01"
+    }
+  },
+  "question": "For how many years must the orders of a member who left be kept, and may the member's name be removed from them?",
+  "outcome": {
+    "decided": "Five years, as the tax rules require. The name stays on the order; the login and contact details are deleted.",
+    "by": "Lee (customer, accounting)",
+    "on": "2026-12-04",
+    "source": {
+      "kind": "email",
+      "label": "Reply from accounting",
+      "ref": "docs/inbox/2026-12-04-accounting.eml"
+    }
+  },
+  "reflected_in": [
+    "REQ-MEM-004",
+    "REQ-ORD-008"
+  ]
+}

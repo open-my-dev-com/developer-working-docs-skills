@@ -1,0 +1,44 @@
+{
+  "key": "sn_app_c",
+  "type": "aws_subnet",
+  "area": "network",
+  "title": "Application subnet c",
+  "outside": "Part of the network of the VPC; not drawn in the diagram.",
+  "code": "network/subnets.tf: aws_subnet.app[\"c\"]",
+  "defaults_agreed": {
+    "by": "Lee",
+    "on": "2026-12-09"
+  },
+  "args": {
+    "vpc_id": {
+      "ref": "vpc",
+      "attr": "id",
+      "basis": "Belongs to the VPC of its environment."
+    },
+    "cidr_block": {
+      "values": {
+        "dev": "10.10.11.0/24",
+        "stg": "10.20.11.0/24",
+        "prod": "10.30.11.0/24"
+      },
+      "basis": "Ranges given by the customer's network team (mail of 2026-12-02)."
+    },
+    "availability_zone": {
+      "value": "ap-northeast-1c",
+      "basis": "Two zones of the Tokyo region in every environment.",
+      "requirements": [
+        "REQ-COM-001",
+        "REQ-COM-006"
+      ]
+    },
+    "map_public_ip_on_launch": {
+      "value": false,
+      "basis": "Customer's security standard, section 3.1. Nothing gets a public address by itself; the load balancer and the NAT gateway have their own."
+    },
+    "tags": {
+      "value": {
+        "Name": "shop-${env}-app-c"
+      }
+    }
+  }
+}

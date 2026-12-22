@@ -1,0 +1,65 @@
+{
+  "key": "order_status",
+  "name": "Order status",
+  "nature": "state",
+  "areas": [
+    "ORD"
+  ],
+  "definition": "How far an order has progressed, from payment to shipment or cancellation.",
+  "status": "draft",
+  "origin": {
+    "name": "Example data",
+    "ref": "written for this example; a real set names its requirements or decisions"
+  },
+  "values": [
+    {
+      "code": "PAID",
+      "name": "Paid",
+      "meaning": "The payment was received and nothing has been picked yet."
+    },
+    {
+      "code": "PICKING",
+      "name": "Picking",
+      "meaning": "The warehouse has started collecting the goods."
+    },
+    {
+      "code": "SHIPPED",
+      "name": "Shipped",
+      "meaning": "The goods were handed to the carrier."
+    },
+    {
+      "code": "CANCELLED",
+      "name": "Cancelled",
+      "meaning": "The order was cancelled and will not be shipped."
+    }
+  ],
+  "transitions": [
+    {
+      "from": "",
+      "to": "PAID",
+      "when": "The order is placed and the payment succeeds."
+    },
+    {
+      "from": "PAID",
+      "to": "PICKING",
+      "when": "A warehouse worker starts picking."
+    },
+    {
+      "from": "PICKING",
+      "to": "SHIPPED",
+      "when": "The shipment is registered."
+    },
+    {
+      "from": "PAID",
+      "to": "CANCELLED",
+      "when": "The member or staff cancels before picking starts."
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-11",
+      "change": "New.",
+      "by": "Kim"
+    }
+  ]
+}

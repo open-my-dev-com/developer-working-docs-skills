@@ -1,0 +1,57 @@
+{
+  "id": "DEC-002",
+  "kind": "proposal",
+  "status": "waiting",
+  "title": "Server language: Java 8 named by the customer",
+  "summary": "The customer's standard says Java 8. That version is old enough that current frameworks no longer run on it, so we ask whether Java 21 may be used instead.",
+  "context": "REQ-COM-005 says server applications are written in Java 8, the customer's in-house standard since 2016.",
+  "options": [
+    {
+      "name": "Java 8",
+      "description": "As the requirement says.",
+      "pros": [
+        "Matches the customer's other systems and what their staff know."
+      ],
+      "cons": [
+        "Frameworks that still run on it get no free security updates.",
+        "Harder to hire for as the years pass."
+      ],
+      "cost": "A paid support contract for the framework",
+      "operations": "Same as today"
+    },
+    {
+      "name": "Java 21",
+      "description": "A current long-term-support version.",
+      "pros": [
+        "Runs current frameworks, with free security updates."
+      ],
+      "cons": [
+        "Differs from the in-house standard; the information systems team must accept an exception or change the standard."
+      ],
+      "cost": "None extra",
+      "operations": "The customer's operator learns one new runtime"
+    }
+  ],
+  "recommended": "Java 21",
+  "reason": "The system is new and will run for years; starting on a version that is already out of free support adds cost every year.",
+  "checked": [
+    {
+      "what": "Java version Spring Boot 3 needs",
+      "ref": "https://docs.spring.io/spring-boot/system-requirements.html",
+      "on": "2026-12-01"
+    }
+  ],
+  "raised": {
+    "on": "2026-12-02",
+    "by": "Kim",
+    "doc": "architecture",
+    "where": "components",
+    "source": {
+      "kind": "interview",
+      "label": "Conversation with Kim, 2026-12-02"
+    }
+  },
+  "waiting_on": [
+    "Customer: information systems team"
+  ]
+}

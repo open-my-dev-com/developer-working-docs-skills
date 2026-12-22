@@ -1,0 +1,146 @@
+{
+  "key": "delivery_address",
+  "name": "Delivery address",
+  "kind": "master",
+  "definition": "A place a member has registered to receive orders.",
+  "requirements": [
+    "REQ-MEM-003"
+  ],
+  "attributes": [
+    {
+      "key": "address_id",
+      "name": "Address ID",
+      "type": "identifier",
+      "identifier": true
+    },
+    {
+      "key": "member_id",
+      "name": "Member ID",
+      "type": "identifier",
+      "required": true,
+      "references": {
+        "entity": "member",
+        "attribute": "member_id"
+      }
+    },
+    {
+      "key": "recipient",
+      "name": "Recipient",
+      "type": "text",
+      "length": "100",
+      "required": true,
+      "definition": "Who receives the parcel; may differ from the member.",
+      "requirements": [
+        "REQ-MEM-006"
+      ]
+    },
+    {
+      "key": "postal_code",
+      "name": "Postal code",
+      "type": "text",
+      "length": "10",
+      "required": true,
+      "definition": "Postal code of the address.",
+      "requirements": [
+        "REQ-MEM-006"
+      ]
+    },
+    {
+      "key": "address_line",
+      "name": "Address",
+      "type": "text",
+      "length": "200",
+      "required": true,
+      "definition": "Street address down to the room number.",
+      "requirements": [
+        "REQ-MEM-006"
+      ]
+    },
+    {
+      "key": "is_default",
+      "name": "Default address",
+      "type": "boolean",
+      "required": true,
+      "definition": "The address offered first when ordering.",
+      "requirements": [
+        "REQ-MEM-006"
+      ],
+      "rule": "At most one default per member."
+    }
+  ],
+  "normalization": {
+    "form": "3NF",
+    "dependencies": [
+      {
+        "determinant": [
+          "address_id"
+        ],
+        "dependents": [
+          "member_id",
+          "recipient",
+          "postal_code",
+          "address_line",
+          "is_default"
+        ]
+      }
+    ],
+    "steps": []
+  },
+  "physical": {
+    "table": "delivery_addresses",
+    "columns": [
+      {
+        "attribute": "address_id",
+        "name": "address_id",
+        "type": "bigint",
+        "nullable": false,
+        "options": "GENERATED ALWAYS AS IDENTITY"
+      },
+      {
+        "attribute": "member_id",
+        "name": "member_id",
+        "type": "bigint",
+        "nullable": false
+      },
+      {
+        "attribute": "recipient",
+        "name": "recipient",
+        "type": "varchar(100)",
+        "nullable": false
+      },
+      {
+        "attribute": "postal_code",
+        "name": "postal_code",
+        "type": "varchar(10)",
+        "nullable": false
+      },
+      {
+        "attribute": "address_line",
+        "name": "address_line",
+        "type": "varchar(200)",
+        "nullable": false
+      },
+      {
+        "attribute": "is_default",
+        "name": "is_default",
+        "type": "boolean",
+        "nullable": false,
+        "default": "false"
+      }
+    ],
+    "indexes": [
+      {
+        "name": "ix_delivery_addresses_member",
+        "columns": [
+          "member_id"
+        ],
+        "reason": "Addresses are always listed per member."
+      }
+    ],
+    "volume": {
+      "magnitude": 3,
+      "growth": "one or two a member",
+      "basis": "Worked out from the number of members."
+    }
+  }
+}

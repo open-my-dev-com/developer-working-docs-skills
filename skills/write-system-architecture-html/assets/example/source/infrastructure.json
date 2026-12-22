@@ -1,0 +1,822 @@
+{
+  "environments": [
+    {
+      "key": "prod",
+      "name": "Production",
+      "purpose": "What members and staff use.",
+      "nodes": [
+        {
+          "key": "users",
+          "kind": "internet",
+          "name": "Members and staff",
+          "service": "Internet"
+        },
+        {
+          "key": "aws",
+          "kind": "cloud",
+          "name": "AWS",
+          "children": [
+            {
+              "key": "region",
+              "kind": "region",
+              "name": "ap-northeast-1",
+              "detail": "Tokyo",
+              "requirements": [
+                "REQ-COM-006"
+              ],
+              "layout": "column",
+              "children": [
+                {
+                  "key": "main",
+                  "kind": "row",
+                  "children": [
+                    {
+                      "key": "edge",
+                      "kind": "group",
+                      "name": "Edge",
+                      "children": [
+                        {
+                          "key": "cdn",
+                          "kind": "cdn",
+                          "name": "Shop web delivery",
+                          "service": "Amazon CloudFront",
+                          "runs": [
+                            "web"
+                          ],
+                          "decisions": [
+                            "DEC-001"
+                          ],
+                          "requirements": [
+                            "REQ-COM-008"
+                          ]
+                        },
+                        {
+                          "key": "bucket",
+                          "kind": "storage",
+                          "name": "Web files and images",
+                          "service": "Amazon S3",
+                          "runs": [
+                            "files"
+                          ],
+                          "decisions": [
+                            "DEC-001"
+                          ],
+                          "requirements": [
+                            "REQ-COM-008"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "key": "vpc",
+                      "kind": "network",
+                      "name": "VPC",
+                      "detail": "10.0.0.0/16",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "children": [
+                        {
+                          "key": "public",
+                          "kind": "subnet",
+                          "name": "Public subnets",
+                          "detail": "10.0.0.0/24, 10.0.1.0/24",
+                          "children": [
+                            {
+                              "key": "alb",
+                              "kind": "load_balancer",
+                              "name": "Load balancer",
+                              "service": "Application Load Balancer",
+                              "detail": "Only 443 from the internet.",
+                              "requirements": [
+                                "REQ-COM-001",
+                                "REQ-COM-008"
+                              ],
+                              "decisions": [
+                                "DEC-001"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "key": "app",
+                          "kind": "subnet",
+                          "name": "Private subnets: application",
+                          "detail": "10.0.10.0/24, 10.0.11.0/24",
+                          "children": [
+                            {
+                              "key": "api_task",
+                              "kind": "service",
+                              "name": "Shop API",
+                              "service": "Amazon ECS on Fargate",
+                              "spec": "0.5 vCPU, 1 GB",
+                              "count": 2,
+                              "runs": [
+                                "api"
+                              ],
+                              "decisions": [
+                                "DEC-001"
+                              ],
+                              "requirements": [
+                                "REQ-COM-008"
+                              ]
+                            },
+                            {
+                              "key": "batch_task",
+                              "kind": "service",
+                              "name": "Nightly jobs",
+                              "service": "Amazon ECS on Fargate",
+                              "spec": "0.25 vCPU, 0.5 GB",
+                              "runs": [
+                                "batch"
+                              ],
+                              "decisions": [
+                                "DEC-006"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "key": "data",
+                          "kind": "subnet",
+                          "name": "Private subnets: data",
+                          "detail": "10.0.20.0/24, 10.0.21.0/24",
+                          "children": [
+                            {
+                              "key": "rds",
+                              "kind": "database",
+                              "name": "Shop database",
+                              "service": "Amazon RDS for PostgreSQL",
+                              "spec": "db.t4g.medium, Multi-AZ",
+                              "runs": [
+                                "db"
+                              ],
+                              "decisions": [
+                                "DEC-003"
+                              ],
+                              "requirements": [
+                                "REQ-COM-004",
+                                "REQ-COM-009"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "key": "managed",
+                  "kind": "group",
+                  "name": "Managed services",
+                  "layout": "row",
+                  "children": [
+                    {
+                      "key": "secrets",
+                      "kind": "secrets",
+                      "name": "Secrets",
+                      "service": "AWS Secrets Manager",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    },
+                    {
+                      "key": "logs",
+                      "kind": "monitoring",
+                      "name": "Logs and alarms",
+                      "service": "Amazon CloudWatch",
+                      "decisions": [
+                        "DEC-004"
+                      ]
+                    },
+                    {
+                      "key": "registry",
+                      "kind": "registry",
+                      "name": "Container images",
+                      "service": "Amazon ECR",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "free": true,
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "outside",
+          "kind": "group",
+          "name": "Outside",
+          "children": [
+            {
+              "key": "pg",
+              "kind": "service",
+              "name": "Payment provider",
+              "requirements": [
+                "REQ-ORD-005"
+              ],
+              "free": true
+            },
+            {
+              "key": "carrier_api",
+              "kind": "service",
+              "name": "Carrier",
+              "requirements": [
+                "REQ-ORD-006"
+              ],
+              "free": true
+            }
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "users",
+          "to": "cdn",
+          "label": "HTTPS 443"
+        },
+        {
+          "from": "users",
+          "to": "alb",
+          "label": "HTTPS 443"
+        },
+        {
+          "from": "cdn",
+          "to": "bucket",
+          "label": "origin"
+        },
+        {
+          "from": "alb",
+          "to": "api_task",
+          "label": "HTTP 8080"
+        },
+        {
+          "from": "api_task",
+          "to": "rds",
+          "label": "TCP 5432"
+        },
+        {
+          "from": "batch_task",
+          "to": "rds",
+          "label": "TCP 5432"
+        },
+        {
+          "from": "api_task",
+          "to": "pg",
+          "label": "HTTPS 443",
+          "description": "Outbound to the API of the provider."
+        },
+        {
+          "from": "api_task",
+          "to": "carrier_api",
+          "label": "HTTPS 443",
+          "async": true
+        }
+      ]
+    },
+    {
+      "key": "stg",
+      "name": "Staging",
+      "purpose": "Same layout, one of each. For checking a release before it goes to production.",
+      "nodes": [
+        {
+          "key": "users",
+          "kind": "internet",
+          "name": "Members and staff",
+          "service": "Internet"
+        },
+        {
+          "key": "aws",
+          "kind": "cloud",
+          "name": "AWS",
+          "children": [
+            {
+              "key": "region",
+              "kind": "region",
+              "name": "ap-northeast-1",
+              "detail": "Tokyo",
+              "requirements": [
+                "REQ-COM-006"
+              ],
+              "layout": "column",
+              "children": [
+                {
+                  "key": "main",
+                  "kind": "row",
+                  "children": [
+                    {
+                      "key": "edge",
+                      "kind": "group",
+                      "name": "Edge",
+                      "children": [
+                        {
+                          "key": "cdn",
+                          "kind": "cdn",
+                          "name": "Shop web delivery",
+                          "service": "Amazon CloudFront",
+                          "runs": [
+                            "web"
+                          ],
+                          "decisions": [
+                            "DEC-001"
+                          ],
+                          "requirements": [
+                            "REQ-COM-008"
+                          ]
+                        },
+                        {
+                          "key": "bucket",
+                          "kind": "storage",
+                          "name": "Web files and images",
+                          "service": "Amazon S3",
+                          "runs": [
+                            "files"
+                          ],
+                          "decisions": [
+                            "DEC-001"
+                          ],
+                          "requirements": [
+                            "REQ-COM-008"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "key": "vpc",
+                      "kind": "network",
+                      "name": "VPC",
+                      "detail": "10.0.0.0/16",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "children": [
+                        {
+                          "key": "public",
+                          "kind": "subnet",
+                          "name": "Public subnets",
+                          "detail": "10.0.0.0/24, 10.0.1.0/24",
+                          "children": [
+                            {
+                              "key": "alb",
+                              "kind": "load_balancer",
+                              "name": "Load balancer",
+                              "service": "Application Load Balancer",
+                              "detail": "Only 443 from the internet.",
+                              "requirements": [
+                                "REQ-COM-001",
+                                "REQ-COM-008"
+                              ],
+                              "decisions": [
+                                "DEC-001"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "key": "app",
+                          "kind": "subnet",
+                          "name": "Private subnets: application",
+                          "detail": "10.0.10.0/24, 10.0.11.0/24",
+                          "children": [
+                            {
+                              "key": "api_task",
+                              "kind": "service",
+                              "name": "Shop API",
+                              "service": "Amazon ECS on Fargate",
+                              "spec": "0.5 vCPU, 1 GB",
+                              "count": 1,
+                              "runs": [
+                                "api"
+                              ],
+                              "decisions": [
+                                "DEC-001"
+                              ],
+                              "requirements": [
+                                "REQ-COM-008"
+                              ]
+                            },
+                            {
+                              "key": "batch_task",
+                              "kind": "service",
+                              "name": "Nightly jobs",
+                              "service": "Amazon ECS on Fargate",
+                              "spec": "0.25 vCPU, 0.5 GB",
+                              "runs": [
+                                "batch"
+                              ],
+                              "decisions": [
+                                "DEC-006"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "key": "data",
+                          "kind": "subnet",
+                          "name": "Private subnets: data",
+                          "detail": "10.0.20.0/24, 10.0.21.0/24",
+                          "children": [
+                            {
+                              "key": "rds",
+                              "kind": "database",
+                              "name": "Shop database",
+                              "service": "Amazon RDS for PostgreSQL",
+                              "spec": "db.t4g.small",
+                              "runs": [
+                                "db"
+                              ],
+                              "decisions": [
+                                "DEC-003"
+                              ],
+                              "requirements": [
+                                "REQ-COM-004",
+                                "REQ-COM-009"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "key": "managed",
+                  "kind": "group",
+                  "name": "Managed services",
+                  "layout": "row",
+                  "children": [
+                    {
+                      "key": "secrets",
+                      "kind": "secrets",
+                      "name": "Secrets",
+                      "service": "AWS Secrets Manager",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    },
+                    {
+                      "key": "logs",
+                      "kind": "monitoring",
+                      "name": "Logs and alarms",
+                      "service": "Amazon CloudWatch",
+                      "decisions": [
+                        "DEC-004"
+                      ]
+                    },
+                    {
+                      "key": "registry",
+                      "kind": "registry",
+                      "name": "Container images",
+                      "service": "Amazon ECR",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "free": true,
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "outside",
+          "kind": "group",
+          "name": "Outside",
+          "children": [
+            {
+              "key": "pg",
+              "kind": "service",
+              "name": "Payment provider",
+              "requirements": [
+                "REQ-ORD-005"
+              ],
+              "free": true
+            },
+            {
+              "key": "carrier_api",
+              "kind": "service",
+              "name": "Carrier",
+              "requirements": [
+                "REQ-ORD-006"
+              ],
+              "free": true
+            }
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "users",
+          "to": "cdn",
+          "label": "HTTPS 443"
+        },
+        {
+          "from": "users",
+          "to": "alb",
+          "label": "HTTPS 443"
+        },
+        {
+          "from": "cdn",
+          "to": "bucket",
+          "label": "origin"
+        },
+        {
+          "from": "alb",
+          "to": "api_task",
+          "label": "HTTP 8080"
+        },
+        {
+          "from": "api_task",
+          "to": "rds",
+          "label": "TCP 5432"
+        },
+        {
+          "from": "batch_task",
+          "to": "rds",
+          "label": "TCP 5432"
+        },
+        {
+          "from": "api_task",
+          "to": "pg",
+          "label": "HTTPS 443",
+          "description": "Outbound to the API of the provider."
+        },
+        {
+          "from": "api_task",
+          "to": "carrier_api",
+          "label": "HTTPS 443",
+          "async": true
+        }
+      ]
+    },
+    {
+      "key": "dev",
+      "name": "Development",
+      "purpose": "For the developers. No web delivery service and no nightly jobs; the web files are read straight from storage.",
+      "nodes": [
+        {
+          "key": "users",
+          "kind": "internet",
+          "name": "Members and staff",
+          "service": "Internet"
+        },
+        {
+          "key": "aws",
+          "kind": "cloud",
+          "name": "AWS",
+          "children": [
+            {
+              "key": "region",
+              "kind": "region",
+              "name": "ap-northeast-1",
+              "detail": "Tokyo",
+              "requirements": [
+                "REQ-COM-006"
+              ],
+              "layout": "column",
+              "children": [
+                {
+                  "key": "main",
+                  "kind": "row",
+                  "children": [
+                    {
+                      "key": "edge",
+                      "kind": "group",
+                      "name": "Edge",
+                      "children": [
+                        {
+                          "key": "bucket",
+                          "kind": "storage",
+                          "name": "Web files and images",
+                          "service": "Amazon S3",
+                          "runs": [
+                            "files",
+                            "web"
+                          ],
+                          "decisions": [
+                            "DEC-001"
+                          ],
+                          "requirements": [
+                            "REQ-COM-008"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "key": "vpc",
+                      "kind": "network",
+                      "name": "VPC",
+                      "detail": "10.0.0.0/16",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "children": [
+                        {
+                          "key": "public",
+                          "kind": "subnet",
+                          "name": "Public subnets",
+                          "detail": "10.0.0.0/24, 10.0.1.0/24",
+                          "children": [
+                            {
+                              "key": "alb",
+                              "kind": "load_balancer",
+                              "name": "Load balancer",
+                              "service": "Application Load Balancer",
+                              "detail": "Only 443 from the internet.",
+                              "requirements": [
+                                "REQ-COM-001",
+                                "REQ-COM-008"
+                              ],
+                              "decisions": [
+                                "DEC-001"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "key": "app",
+                          "kind": "subnet",
+                          "name": "Private subnets: application",
+                          "detail": "10.0.10.0/24, 10.0.11.0/24",
+                          "children": [
+                            {
+                              "key": "api_task",
+                              "kind": "service",
+                              "name": "Shop API",
+                              "service": "Amazon ECS on Fargate",
+                              "spec": "0.5 vCPU, 1 GB",
+                              "count": 1,
+                              "runs": [
+                                "api"
+                              ],
+                              "decisions": [
+                                "DEC-001"
+                              ],
+                              "requirements": [
+                                "REQ-COM-008"
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "key": "data",
+                          "kind": "subnet",
+                          "name": "Private subnets: data",
+                          "detail": "10.0.20.0/24, 10.0.21.0/24",
+                          "children": [
+                            {
+                              "key": "rds",
+                              "kind": "database",
+                              "name": "Shop database",
+                              "service": "Amazon RDS for PostgreSQL",
+                              "spec": "db.t4g.micro",
+                              "runs": [
+                                "db"
+                              ],
+                              "decisions": [
+                                "DEC-003"
+                              ],
+                              "requirements": [
+                                "REQ-COM-004",
+                                "REQ-COM-009"
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "key": "managed",
+                  "kind": "group",
+                  "name": "Managed services",
+                  "layout": "row",
+                  "children": [
+                    {
+                      "key": "secrets",
+                      "kind": "secrets",
+                      "name": "Secrets",
+                      "service": "AWS Secrets Manager",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    },
+                    {
+                      "key": "logs",
+                      "kind": "monitoring",
+                      "name": "Logs and alarms",
+                      "service": "Amazon CloudWatch",
+                      "decisions": [
+                        "DEC-004"
+                      ]
+                    },
+                    {
+                      "key": "registry",
+                      "kind": "registry",
+                      "name": "Container images",
+                      "service": "Amazon ECR",
+                      "decisions": [
+                        "DEC-001"
+                      ],
+                      "free": true,
+                      "requirements": [
+                        "REQ-COM-008"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "outside",
+          "kind": "group",
+          "name": "Outside",
+          "children": [
+            {
+              "key": "pg",
+              "kind": "service",
+              "name": "Payment provider",
+              "requirements": [
+                "REQ-ORD-005"
+              ],
+              "free": true
+            },
+            {
+              "key": "carrier_api",
+              "kind": "service",
+              "name": "Carrier",
+              "requirements": [
+                "REQ-ORD-006"
+              ],
+              "free": true
+            }
+          ]
+        }
+      ],
+      "connections": [
+        {
+          "from": "users",
+          "to": "bucket",
+          "label": "HTTPS 443"
+        },
+        {
+          "from": "users",
+          "to": "alb",
+          "label": "HTTPS 443"
+        },
+        {
+          "from": "alb",
+          "to": "api_task",
+          "label": "HTTP 8080"
+        },
+        {
+          "from": "api_task",
+          "to": "rds",
+          "label": "TCP 5432"
+        },
+        {
+          "from": "api_task",
+          "to": "pg",
+          "label": "HTTPS 443",
+          "description": "Outbound to the API of the provider."
+        },
+        {
+          "from": "api_task",
+          "to": "carrier_api",
+          "label": "HTTPS 443",
+          "async": true
+        }
+      ]
+    }
+  ]
+}

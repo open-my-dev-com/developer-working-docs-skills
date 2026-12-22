@@ -1,0 +1,97 @@
+[
+  {
+    "key": "member_has_address",
+    "a": "member",
+    "b": "delivery_address",
+    "a_card": "1",
+    "b_card": "0..N",
+    "verb": "keeps",
+    "requirements": [
+      "REQ-MEM-003"
+    ]
+  },
+  {
+    "key": "member_places_order",
+    "a": "member",
+    "b": "order",
+    "a_card": "1",
+    "b_card": "0..N",
+    "verb": "places",
+    "requirements": [
+      "REQ-ORD-001"
+    ]
+  },
+  {
+    "key": "address_receives_order",
+    "a": "delivery_address",
+    "b": "order",
+    "a_card": "1",
+    "b_card": "0..N",
+    "verb": "receives",
+    "requirements": [
+      "REQ-ORD-002"
+    ]
+  },
+  {
+    "key": "order_contains_product",
+    "a": "order",
+    "b": "product",
+    "a_card": "0..N",
+    "b_card": "1..N",
+    "verb": "contains",
+    "resolved_by": "order_item",
+    "requirements": [
+      "REQ-ORD-004"
+    ]
+  },
+  {
+    "key": "order_has_item",
+    "a": "order",
+    "b": "order_item",
+    "a_card": "1",
+    "b_card": "1..N",
+    "verb": "consists of",
+    "identifying": true
+  },
+  {
+    "key": "product_in_item",
+    "a": "product",
+    "b": "order_item",
+    "a_card": "1",
+    "b_card": "0..N",
+    "verb": "is ordered as"
+  },
+  {
+    "key": "category_groups_product",
+    "a": "category",
+    "b": "product",
+    "a_card": "1",
+    "b_card": "0..N",
+    "verb": "groups",
+    "requirements": [
+      "REQ-PRD-002"
+    ]
+  },
+  {
+    "key": "category_parent",
+    "a": "category",
+    "b": "category",
+    "a_card": "0..1",
+    "b_card": "0..N",
+    "verb": "is the parent of",
+    "requirements": [
+      "REQ-PRD-002"
+    ]
+  },
+  {
+    "key": "order_paid_by",
+    "a": "order",
+    "b": "payment",
+    "a_card": "1",
+    "b_card": "0..1",
+    "verb": "is paid by",
+    "requirements": [
+      "REQ-ORD-005"
+    ]
+  }
+]
