@@ -22,6 +22,7 @@ tickets keep the old form for good; `devdocs.py impact` takes an id in either wi
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import shutil
 import sys
@@ -34,7 +35,6 @@ RECORDS = ("docs/local", "docs/meetings")           # what was said at the time 
 AGENT_FILES = ("AGENTS.md", "CLAUDE.md", "GEMINI.md")
 # A kind whose prefix is one letter is only looked for under the document it belongs to.
 NARROW = {"B": "docs/design/environment", "S": "docs/design/operation"}
-LEAST = {"API": 2, "S": 2, "UT": 2, "IT": 2, "ST": 2, "AT": 2}
 SKIP = {".git", ".svn", "node_modules", ".venv", "venv", "__pycache__", "dist", "build", "target", ".next", ".idea", ".gradle", "vendor", "docs", ".ai"}
 KINDS = ("REQ", "DEC", "SCR", "API", "BP", "MOD", "WR", "CR", "B", "S", "UT", "IT", "ST", "AT")
 
@@ -143,15 +143,15 @@ def cmd_widen(args: argparse.Namespace) -> int:
     if clash:
         sys.exit("not changed: these names are taken already, so two ids would become one: " + ", ".join(path.relative_to(root).as_posix() for path in clash[:10]))
     outside = []
-    for path in sorted(root.rglob("*")):
-        relative = path.relative_to(root)
-        if any(part in SKIP for part in relative.parts) or not path.is_file() or path.name in AGENT_FILES or kind in NARROW:
-            continue
-        if path.stat().st_size > 2_000_000:
-            continue
-        hits = sum(1 for match in pattern.finditer(read(path)) if len(match.group(2)) < new)
-        if hits:
-            outside.append((relative.as_posix(), hits))
+    for folder, names, files_here in os.walk(root) if kind not in NARROW else []:
+        names[:] = sorted(name for name in names if name not in SKIP)          # a folder that is skipped is not walked into
+        for name in sorted(files_here):
+            path = Path(folder) / name
+            if name in AGENT_FILES or not path.is_file() or path.stat().st_size > 2_000_000:
+                continue
+            hits = sum(1 for match in pattern.finditer(read(path)) if len(match.group(2)) < new)
+            if hits:
+                outside.append((path.relative_to(root).as_posix(), hits))
     print(f"{kind}: {len(found)} id(s), {now} digits now, {new} digits after ({kind}-...-{'1'.zfill(now)} becomes {kind}-...-{'1'.zfill(new)})")
     print(f"{total} place(s) in {len(files)} file(s) are rewritten, {len(renames)} file(s) and {len(folders)} folder(s) are renamed")
     for path, _, hits in files[:40]:

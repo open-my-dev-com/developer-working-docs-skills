@@ -2132,12 +2132,15 @@ def link_ids(root: Path) -> int:
     page is linked too (one module naming another), except inside the item that carries that id: an item does not link
     to itself. Links made at an earlier run are taken out first, so a place that moved or went away leaves nothing
     behind."""
-    docs = root / "docs"
     places = id_places(root)
     written = 0
-    for path in sorted(docs.rglob("*.html")) if docs.is_dir() else []:
-        parts = path.relative_to(docs).parts
-        if len(parts) < 2 or parts[0] in ("archive", "local") or "mock" in parts or "assets" in parts or "source" in parts:
+    # Only the pages of the documents these skills write. A page the user keeps elsewhere under docs/ is theirs and is
+    # left alone, and so are the meetings, which record what was said.
+    homes = [REQUIREMENTS, DATABASE, CODES, RULES, PROCESSES, ARCHITECTURE, REGISTER, PLAN, UI, SCREENS, ENVIRONMENT, OPERATION, API, MODULES, *SPECS.values()]
+    pages = {path for home in homes if (root / home).is_dir() for path in (root / home).rglob("*.html")}
+    for path in sorted(pages):
+        parts = path.relative_to(root).parts
+        if "mock" in parts or "assets" in parts or "source" in parts or "archive" in parts:
             continue
         old = read(path)
         if not old:
@@ -2149,6 +2152,9 @@ def link_ids(root: Path) -> int:
             if piece.startswith("<"):
                 name = re.match(r"</?\s*([A-Za-z0-9]+)", piece)
                 tag = name.group(1).lower() if name else ""
+                if closed and closed[-1] in ("script", "style") and not (piece.startswith("</") and tag == closed[-1]):
+                    out.append(piece)          # what looks like a tag inside a script is text of the script
+                    continue
                 if inside and tag == inside[-1][0] and not piece.endswith("/>"):
                     if piece.startswith("</"):
                         if inside[-1][2] == 0:
