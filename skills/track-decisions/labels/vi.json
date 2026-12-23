@@ -81,5 +81,9 @@
   "answer_off": "Để trả lời trên trang này, hãy khởi động máy chủ trả lời và mở trang qua địa chỉ của nó.",
   "answer_own": "Tự nhập câu trả lời",
   "answered_pill": "Đã trả lời, chưa áp dụng",
-  "answered_count": "Đã trả lời trên trang này: {done} trong {all}. Mục đã trả lời vẫn ở phần chờ cho đến khi tác nhân áp dụng."
+  "answered_count": "Đã trả lời trên trang này: {done} trong {all}. Mục đã trả lời vẫn ở phần chờ cho đến khi tác nhân áp dụng.",
+  "sort": "Thứ tự",
+  "sort_newest": "Mới nhất trước",
+  "sort_oldest": "Cũ nhất trước",
+  "sort_needed": "Hạn trả lời gần nhất trước"
 }

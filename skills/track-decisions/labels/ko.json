@@ -81,5 +81,9 @@
   "answer_off": "이 화면에서 답하려면 답변 서버를 켜고 그 주소로 이 화면을 여세요.",
   "answer_own": "직접 입력",
   "answered_pill": "답함, 반영 전",
-  "answered_count": "이 화면에서 답한 항목: {all}개 중 {done}개. 답한 항목은 에이전트가 반영할 때까지 대기 중에 남습니다."
+  "answered_count": "이 화면에서 답한 항목: {all}개 중 {done}개. 답한 항목은 에이전트가 반영할 때까지 대기 중에 남습니다.",
+  "sort": "정렬",
+  "sort_newest": "최신순",
+  "sort_oldest": "오래된 순",
+  "sort_needed": "답변 기한이 가까운 순"
 }

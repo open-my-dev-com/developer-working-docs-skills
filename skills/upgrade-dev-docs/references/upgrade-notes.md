@@ -23,6 +23,8 @@ project that stops in between still is.
   `CLAUDE.md` in a project without `AGENTS.md` comes up in `upgrade.py look` as a piece of work of its own, once:
   ask the user whether another agent works on the project too, move the block on a yes, skip with the answer on a
   no.
+- **The decision register is newest first.** Changed: the order of every list of the register, and a control for
+  the order on the page. Do: nothing to ask. The page takes the new order when it is rendered again.
 
 ## 1.0.0
 

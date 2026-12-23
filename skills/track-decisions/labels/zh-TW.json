@@ -81,5 +81,9 @@
   "answer_off": "若要在此頁面回答，請啟動回答伺服器，並透過其位址開啟此頁面。",
   "answer_own": "自行輸入",
   "answered_pill": "已回答，尚未套用",
-  "answered_count": "本頁已回答：{all} 項中的 {done} 項。已回答的項目在代理套用之前仍留在等待中。"
+  "answered_count": "本頁已回答：{all} 項中的 {done} 項。已回答的項目在代理套用之前仍留在等待中。",
+  "sort": "排序",
+  "sort_newest": "最新在前",
+  "sort_oldest": "最早在前",
+  "sort_needed": "答覆期限最近在前"
 }
