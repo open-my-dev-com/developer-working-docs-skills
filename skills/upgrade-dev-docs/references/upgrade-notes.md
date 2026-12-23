@@ -14,7 +14,7 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
-## Next
+## 1.1.1
 
 - **Void numbers in the decision register.** New: `--void` of `track-decisions`. Do: look through the withdrawn
   items of the register with the user for ones that were never a question for the project (a title such as

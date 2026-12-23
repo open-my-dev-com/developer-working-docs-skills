@@ -3,7 +3,7 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
-## Next
+## 1.1.1
 
 - A number of the decision register can be void (`--void`). An item that should not have been one (a list of
   values to approve in one go, a matter of one person) was withdrawn or deleted: withdrawn left the wrong
