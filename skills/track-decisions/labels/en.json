@@ -81,5 +81,9 @@
   "answer_off": "To answer on this page, start the answer server and open the page through its address.",
   "answer_own": "My own answer",
   "answered_pill": "Answered, not applied yet",
-  "answered_count": "Answered on this page: {done} of {all}. An answered item stays under Waiting until the agent applies it."
+  "answered_count": "Answered on this page: {done} of {all}. An answered item stays under Waiting until the agent applies it.",
+  "sort": "Order",
+  "sort_newest": "Newest first",
+  "sort_oldest": "Oldest first",
+  "sort_needed": "Answer needed soonest"
 }

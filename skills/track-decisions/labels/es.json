@@ -81,5 +81,9 @@
   "answer_off": "Para responder en esta página, inicie el servidor de respuestas y abra la página desde su dirección.",
   "answer_own": "Respuesta propia",
   "answered_pill": "Respondido, aún sin aplicar",
-  "answered_count": "Respondidos en esta página: {done} de {all}. Un punto respondido sigue en espera hasta que el agente lo aplique."
+  "answered_count": "Respondidos en esta página: {done} de {all}. Un punto respondido sigue en espera hasta que el agente lo aplique.",
+  "sort": "Orden",
+  "sort_newest": "Más recientes primero",
+  "sort_oldest": "Más antiguos primero",
+  "sort_needed": "Plazo de respuesta más cercano"
 }

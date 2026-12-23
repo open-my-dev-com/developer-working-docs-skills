@@ -146,6 +146,8 @@ h2 .shown{margin-left:8px; color:var(--muted); font-size:12px; font-weight:400}
   color:var(--ink); font:inherit; font-size:13px;
 }
 .tools input{flex:1 1 260px; min-width:200px}
+.sortbar{justify-content:flex-end; margin:0 0 4px}
+@media print{.sortbar,select.order{display:none}}
 .tools input:focus,.tools select:focus{outline:2px solid var(--accent); outline-offset:-1px}
 td.code{white-space:nowrap; font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
 td.code a,a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--line)}
@@ -441,6 +443,25 @@ JS = r"""
       a.addEventListener('click',function(event){
         event.preventDefault(); pick(document.getElementById(a.getAttribute('href').slice(1)));
         history.replaceState(null,'',a.getAttribute('href'));
+      });
+    });
+  });
+  [].forEach.call(document.querySelectorAll('select.order'),function(select){
+    var scope=select.closest('.tab')||document;
+    function key(node,name){return node.dataset[name]||'';}
+    function by(how){
+      return function(a,b){
+        var on=key(a,'on').localeCompare(key(b,'on')), id=key(a,'id').localeCompare(key(b,'id'),undefined,{numeric:true});
+        if(how==='oldest'){return on||id;}
+        if(how==='needed'){var need=(key(a,'need')||'9999').localeCompare(key(b,'need')||'9999'); if(need){return need;}}
+        return -(on||id);
+      };
+    }
+    select.addEventListener('change',function(){
+      [].forEach.call(scope.querySelectorAll('table.wait tbody, ul.picks'),function(holder){
+        var rows=[].filter.call(holder.children,function(node){return node.dataset&&node.dataset.id;});
+        rows.sort(by(select.value)).forEach(function(node){holder.appendChild(node);});
+        var last=holder.querySelector('.nothing'); if(last){holder.appendChild(last);}
       });
     });
   });
@@ -845,9 +866,28 @@ def needed_html(item: dict, labels: dict) -> str:
             + (f' ({html.escape(labels["overdue"])})' if late else "") + f'. {inline(because)}</span>')
 
 
+def newest(items) -> list[dict]:
+    """The items as they are listed: the one raised last comes first, so what was just asked is at the top."""
+    def number(item: dict) -> int:
+        found = DEC_ID.match(str(item.get("id")))
+        return int(found.group(1)) if found else 0
+    return sorted(items, key=lambda item: (str((item.get("raised") or {}).get("on", "")), number(item)), reverse=True)
+
+
+def order_select(labels: dict, needed: bool) -> str:
+    """The control that changes the order on the page. The page is written newest first, which is also what a reader without scripts gets."""
+    names = ["newest", "oldest"] + (["needed"] if needed else [])
+    return (f'<select class="order" aria-label="{html.escape(labels["sort"], quote=True)}">'
+            + "".join(f'<option value="{name}">{html.escape(labels["sort"])}: {html.escape(labels["sort_" + name])}</option>' for name in names) + "</select>")
+
+
+def order_data(item: dict) -> str:
+    return (f'data-on="{html.escape(str((item.get("raised") or {}).get("on", "")), quote=True)}" data-id="{html.escape(item["id"], quote=True)}" '
+            f'data-need="{html.escape(needed_by(item)[0] or "", quote=True)}"')
+
+
 def render_waiting(data: dict, labels: dict) -> str:
-    waiting = sorted((item for item in data["items"] if item.get("status") == "waiting"),
-                     key=lambda item: (needed_by(item)[0] or "9999", item["id"]))
+    waiting = newest(item for item in data["items"] if item.get("status") == "waiting")
     if not waiting:
         return f'<p class="note">{html.escape(labels["nothing_waiting"])}</p>'
     parties: list[str] = []
@@ -856,7 +896,8 @@ def render_waiting(data: dict, labels: dict) -> str:
     out = [f'<p class="note">{html.escape(labels["waiting_note"])}</p>',
            f'<p class="note answer-off">{html.escape(labels["answer_off"])}</p>',
            f'<p class="note answer-count" data-text="{html.escape(labels["answered_count"], quote=True)}" '
-           f'data-pill="{html.escape(labels["answered_pill"], quote=True)}" hidden></p>']
+           f'data-pill="{html.escape(labels["answered_pill"], quote=True)}" hidden></p>',
+           f'<div class="tools sortbar">{order_select(labels, any(needed_by(item)[0] for item in waiting))}</div>']
     for party in parties:
         mine = [item for item in waiting if party in waiting_on(item)]
         rows = []
@@ -866,7 +907,7 @@ def render_waiting(data: dict, labels: dict) -> str:
             last = (item.get("progress") or [{}])[-1]
             note = (f'<span class="follow">{html.escape(str(last.get("date", "")))} {inline(last.get("note", ""))}</span>'
                     if last else "")
-            rows.append(f'<tr><td class="code nowrap">{ref(item["id"])}</td>'
+            rows.append(f'<tr {order_data(item)}><td class="code nowrap">{ref(item["id"])}</td>'
                         f'<td class="center"><span class="kindpill kind-{item["kind"]}">'
                         f'{html.escape(labels["kind_" + item["kind"]])}</span></td>'
                         f'<td class="q"><b>{inline(item.get("title", ""))}</b><span class="sub">{inline(asks(item))}</span>'
@@ -965,7 +1006,7 @@ def render_item(data: dict, item: dict, labels: dict) -> str:
 
 def render_all(data: dict, labels: dict) -> str:
     items, cards = [], []
-    for item in data["items"]:
+    for item in newest(data["items"]):
         status, kind = item.get("status", "waiting"), item["kind"]
         parts = "|".join(str(option.get("name")) for option in item.get("options") or [] if isinstance(option, dict))
         own = f'{item["id"]} {item.get("title", "")}'.lower()
@@ -973,7 +1014,7 @@ def render_all(data: dict, labels: dict) -> str:
                                str((item.get("outcome") or {}).get("decided", "")),
                                " ".join(item.get("reflected_in") or [])]).lower()
         items.append(
-            f'<li><a class="pick" href="#{item["id"]}" data-area="{status}" data-own="{html.escape(own)}" '
+            f'<li {order_data(item)}><a class="pick" href="#{item["id"]}" data-area="{status}" data-own="{html.escape(own)}" '
             f'data-search="{html.escape(everything)}" data-parts="{html.escape(parts)}"><b>{inline(item.get("title", ""))}</b>'
             f'<span class="pmeta"><span class="mono">{item["id"]}</span><span class="kindpill kind-{kind}">'
             f'{html.escape(labels["kind_" + kind])}</span><span class="pill status-{shown(item)}">'
@@ -987,6 +1028,7 @@ def render_all(data: dict, labels: dict) -> str:
               f'placeholder="{html.escape(labels["filter"])}">'
               + (f'<select class="area"><option value="">{html.escape(labels["status"])}: {html.escape(labels["all"])}'
                  f'</option>{options}</select>' if len(states) > 1 else "")
+              + (order_select(labels, False) if total > 1 else "")
               + f'</div><div class="shown"><b>{total}</b> / {total}</div>'
               f'<ul class="picks">{"".join(items)}<li class="nothing">{html.escape(labels["no_match"])}</li></ul></aside>')
     return f'<div class="browse">{picker}<div class="detail">{"".join(cards)}</div></div>'
@@ -1059,7 +1101,7 @@ def render(data: dict, labels: dict) -> str:
 def render_md(data: dict, labels: dict) -> str:
     project = data["project"]
     out = [f"# {project['title']}", "", f"<!-- {labels['generated']} -->"]
-    waiting = [item for item in data["items"] if item.get("status") == "waiting"]
+    waiting = newest(item for item in data["items"] if item.get("status") == "waiting")
     out += ["", f"## {labels['waiting']} ({len(waiting)})"]
     parties: list[str] = []
     for item in waiting:
@@ -1082,7 +1124,7 @@ def render_md(data: dict, labels: dict) -> str:
                 " ".join(part for part in (entry["by"], source_text(entry["source"])) if part),
                 " ".join(f"`{ident}`" for ident in item.get("reflected_in") or []) or item.get("no_requirement", ""))) + " |")
     # What was compared, what was looked up and what happened since: the part of an item a table row does not hold
-    for item in data["items"]:
+    for item in newest(data["items"]):
         outcome = item.get("outcome") if isinstance(item.get("outcome"), dict) else {}
         options = [option for option in item.get("options") or [] if isinstance(option, dict)]
         looked = [entry for entry in item.get("checked") or [] if isinstance(entry, dict)]
@@ -1187,7 +1229,7 @@ def main() -> None:
             print(f"moved {line}")
         data = load(root)
     if args.waiting:
-        for item in data["items"]:
+        for item in newest(data["items"]):
             if item.get("status") == "waiting":
                 on, _, late = needed_by(item)
                 due = f"needed by {on}{' OVERDUE' if late else ''}" if on else ""

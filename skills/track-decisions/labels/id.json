@@ -81,5 +81,9 @@
   "answer_off": "Untuk menjawab di halaman ini, jalankan server jawaban dan buka halaman ini melalui alamatnya.",
   "answer_own": "Jawaban sendiri",
   "answered_pill": "Sudah dijawab, belum diterapkan",
-  "answered_count": "Dijawab di halaman ini: {done} dari {all}. Butir yang sudah dijawab tetap di daftar menunggu sampai agen menerapkannya."
+  "answered_count": "Dijawab di halaman ini: {done} dari {all}. Butir yang sudah dijawab tetap di daftar menunggu sampai agen menerapkannya.",
+  "sort": "Urutan",
+  "sort_newest": "Terbaru dahulu",
+  "sort_oldest": "Terlama dahulu",
+  "sort_needed": "Batas jawaban terdekat dahulu"
 }

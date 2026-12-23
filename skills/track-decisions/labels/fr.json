@@ -81,5 +81,9 @@
   "answer_off": "Pour répondre sur cette page, démarrez le serveur de réponses et ouvrez la page à son adresse.",
   "answer_own": "Réponse libre",
   "answered_pill": "Répondu, pas encore appliqué",
-  "answered_count": "Réponses données sur cette page : {done} sur {all}. Un point auquel on a répondu reste en attente jusqu'à ce que l'agent l'applique."
+  "answered_count": "Réponses données sur cette page : {done} sur {all}. Un point auquel on a répondu reste en attente jusqu'à ce que l'agent l'applique.",
+  "sort": "Ordre",
+  "sort_newest": "Plus récents d'abord",
+  "sort_oldest": "Plus anciens d'abord",
+  "sort_needed": "Échéance de réponse la plus proche"
 }
