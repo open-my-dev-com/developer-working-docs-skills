@@ -367,9 +367,10 @@ python3 <skill-dir>/scripts/render_spec.py docs/decisions --void DEC-031 \
   title, the question, the options, the recommendation, the progress and any answer are
   taken out, and the pages lose them with the render.
 - The number stays taken. A void number is not counted as waiting or settled, is listed
-  with the dashed mark "void", and is never a basis: every document that cites it gets a
-  warning when it is rendered, and `devdocs.py impact DEC-031` lists them. Go through that
-  list with the user, because something may have been written to follow the wrong answer.
+  with the dashed mark "void", and is never a basis: a document that cites it does not
+  render until the citation is taken out or replaced, the same as for a rejected decision,
+  and `devdocs.py impact DEC-031` lists the documents. Go through that list with the user
+  right after, because something may have been written to follow the wrong answer.
 - When the command says the file was committed before, tell the user: the old text is
   still in the history of the repository, and taking it out of there is their decision.
 
