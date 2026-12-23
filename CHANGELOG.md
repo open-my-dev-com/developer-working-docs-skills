@@ -12,6 +12,11 @@ receive a change when the version changes.
   not counted, and every document that cites it is warned.
 - What may be an item is said: one matter to an item, not what a requirement answers, not what differs from
   person to person, no name of a person in it. In the skill and in the standing rules.
+- In the requirements page, a link from one requirement to another now shows it. The page followed an address
+  only when it was opened, so a link inside the page (new in 1.1.0) changed the address and nothing else.
+- In the page that lists the documents, the name and the "open in a new tab" button follow a link that leads from
+  one document to another. They changed only when a document was picked in the menu, so after such a link they
+  still named the document before.
 
 ## 1.1.0
 

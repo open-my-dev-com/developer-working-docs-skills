@@ -1799,6 +1799,25 @@ __LINKS__
     active = 0;
     paint();
   });
+  // A link inside a document leads to another document without this page being asked. The document says where it
+  // goes (a page opened as a file may not be read from here), and the name and the button of its side follow.
+  window.addEventListener("message", function (event) {
+    var data = event.data, i = -1, target;
+    if (!data || typeof data.devdocsGo !== "string") { return; }
+    panes.forEach(function (pane, n) { if (pane.querySelector("iframe").contentWindow === event.source) { i = n; } });
+    if (i < 0) { return; }
+    try { target = new URL(data.devdocsGo); } catch (error) { return; }
+    var base = new URL(".", location.href).href, whole = target.href.split("#")[0];
+    if (whole.indexOf(base) !== 0) { return; }
+    var path = decodeURI(whole.slice(base.length));
+    var link = links.filter(function (a) { return decodeURI(a.getAttribute("href")) === path; })[0];
+    if (!link) { return; }
+    shown[i] = link.getAttribute("href");
+    panes[i].querySelector("iframe").title = link.textContent;
+    panes[i].querySelector("b").textContent = link.textContent;
+    panes[i].querySelector("header a").href = link.getAttribute("href") + target.hash;
+    paint();
+  });
   var start = decodeURI(location.hash.slice(1)).split("|");
   if (links.length) {
     show(0, known(start[0]) ? start[0] : links[0].getAttribute("href"));
@@ -2111,6 +2130,10 @@ ID_IN_TEXT = re.compile(rf"(?<![A-Za-z0-9_/#-])({ID_SHAPE})(?![A-Za-z0-9_/-]|\.[
 ID_PLACE = re.compile(rf'\bid="((?:[a-z]{{1,3}}-)?({ID_SHAPE}))"')
 ID_LINK = re.compile(r'<a class="idlink"[^>]*>(.*?)</a>', re.S)
 TAG = re.compile(r"(<[^>]+>)")
+# Told to the page that shows the documents side by side, which cannot look into a document opened as a file.
+ID_FRAME = ('<script class="idlink-frame">document.addEventListener("click",function(e){var a=e.target&&e.target.closest?e.target.closest("a[href]"):null;'
+            'if(a&&window.parent!==window&&a.target!=="_blank"&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey){window.parent.postMessage({devdocsGo:a.href},"*");}});</script>')
+ID_FRAME_OLD = re.compile(r'<script class="idlink-frame">.*?</script>', re.S)
 NO_LINK_IN = ("a", "script", "style", "pre", "title", "option", "select", "textarea", "button", "svg", "h1")
 
 
@@ -2152,7 +2175,7 @@ def link_ids(root: Path) -> int:
         old = read(path)
         if not old:
             continue
-        plain = ID_LINK.sub(lambda match: match.group(1), old)
+        plain = ID_FRAME_OLD.sub("", ID_LINK.sub(lambda match: match.group(1), old))
         out, closed = [], []          # closed: the elements we are inside in which nothing is linked
         inside: list[list] = []       # the items we are inside, innermost last: [tag, id, how many of that tag are open in it]
         for piece in TAG.split(plain):
@@ -2193,6 +2216,8 @@ def link_ids(root: Path) -> int:
                 return f'<a class="idlink" href="{href}" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px">{match.group(1)}</a>'
             out.append(ID_IN_TEXT.sub(link, piece))
         new = "".join(out)
+        if "</body>" in new:
+            new = new.replace("</body>", ID_FRAME + "</body>", 1)
         if new != old:
             path.write_text(new, encoding="utf-8")
             written += 1

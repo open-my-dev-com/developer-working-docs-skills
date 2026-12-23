@@ -20,6 +20,9 @@ project that stops in between still is.
   items of the register with the user for ones that were never a question for the project (a title such as
   "void" or "cancelled number", a bundle of values to approve, a matter of one person). Ask which of them are to
   be made void, and make those void with the command; the texts are written anew, with the user.
+- **Links inside the requirements page, and the page that lists the documents.** Fixed: a link from one requirement
+  to another shows it; the name and the button of the page that lists the documents follow a link. Do: nothing to
+  ask. The pages take it when the upgrade is applied.
 
 ## 1.1.0
 
