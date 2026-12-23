@@ -5,11 +5,16 @@ The block goes into AGENTS.md. A folder that also has a CLAUDE.md is named unles
 line `@AGENTS.md`; a folder set up for Gemini CLI is named unless GEMINI.md takes it in or the settings name it; a
 block that is in CLAUDE.md only, next to an AGENTS.md, is named. A folder with AGENTS.md alone is not named.
 
+A project whose rules are in CLAUDE.md and that has no AGENTS.md is asked about once, at an upgrade: the answer to
+leave it is kept, and the next upgrade does not ask again.
+
     python3 tools/agent_files.py
 """
 from __future__ import annotations
 
 import importlib.util
+import json
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -53,10 +58,33 @@ def main() -> int:
                 problems.append(f"{what}, {name}: nothing is missing, and a note was given: {notes[0][:90]}")
             if expected is not None and not any(expected in note for note in notes):
                 problems.append(f"{what}, {name}: no note names '{expected}'")
+    upgrade = ROOT / "skills" / "upgrade-dev-docs" / "scripts" / "upgrade.py"
+    version = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "docs").mkdir()
+        (root / "docs" / "devdocs.json").write_text(json.dumps({"initialized": {"on": "2026-01-05"}, "skills": {"version": version}}), encoding="utf-8")
+        (root / "CLAUDE.md").write_text("# Shop\n\n<!-- working-rules:start (generated) -->\nrules\n<!-- working-rules:end -->\n", encoding="utf-8")
+
+        def run(*args: str) -> str:
+            done = subprocess.run([sys.executable, "-B", str(upgrade), *args, "--root", str(root)], capture_output=True, text=True, check=False)
+            return done.stdout + done.stderr
+        said = run("look")
+        if "agent files" not in said or "U-01" not in said:
+            problems.append(f"an upgrade does not ask about rules that are in CLAUDE.md only: {said[:200]}")
+        run("skip", "U-01", "--reason", "Kim: only one agent works here")
+        applied = run("apply")
+        if "recorded" not in applied:
+            problems.append(f"the upgrade was not applied after the answer: {applied[:200]}")
+        if "agent files" in run("look"):
+            problems.append("the answer to leave the rules where they are was asked again at the next upgrade")
+        (root / "AGENTS.md").write_text("x", encoding="utf-8")
+        if "agent files" in run("look"):
+            problems.append("a project that has AGENTS.md was asked about it at an upgrade")
     for problem in problems:
         print(f"FAIL: {problem}")
     if not problems:
-        print("the block of the rules reaches each agent of the folder, or the note says which one it misses")
+        print("the block of the rules reaches each agent of the folder, or the note says which one it misses; an upgrade asks once")
     return 1 if problems else 0
 
 

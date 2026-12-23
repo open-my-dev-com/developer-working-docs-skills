@@ -20,8 +20,9 @@ project that stops in between still is.
   render says when an agent of the folder does not get them. Do: render the working rules and the coding rules
   where the project has them, and read the warnings. Where one says that a `CLAUDE.md` or a `GEMINI.md` does not
   take `AGENTS.md` in, show the user the line `@AGENTS.md` and add it when they agree. A block that is in
-  `CLAUDE.md` in a project without `AGENTS.md` works as before; move it only when the user wants other agents to
-  read the rules, and ask before.
+  `CLAUDE.md` in a project without `AGENTS.md` comes up in `upgrade.py look` as a piece of work of its own, once:
+  ask the user whether another agent works on the project too, move the block on a yes, skip with the answer on a
+  no.
 
 ## 1.0.0
 

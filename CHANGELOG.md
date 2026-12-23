@@ -13,6 +13,9 @@ receive a change when the version changes.
   a folder with a `CLAUDE.md` that does not take `AGENTS.md` in with a line `@AGENTS.md`, a folder set up for
   Gemini CLI whose `GEMINI.md` or settings do not name it, a block that is in `CLAUDE.md` only next to an
   `AGENTS.md`.
+- An upgrade asks once about a project whose rules are in `CLAUDE.md` (or `GEMINI.md`) and that has no
+  `AGENTS.md`: whether another agent works there too. A render cannot know that, so it stays silent. The answer to
+  leave it is recorded and not asked again.
 
 ## 1.0.0
 
