@@ -2128,8 +2128,10 @@ def id_places(root: Path) -> dict[str, tuple[Path, str]]:
 def link_ids(root: Path) -> int:
     """In every page under docs/, an id of another document is a link to the place of that id: a reader who wonders
     where a requirement named as a basis came from follows it. Run after each render, with the index. A link is only
-    made to a place that exists, and never inside another link, a script or a heading of the page. Links made at an
-    earlier run are taken out first, so a place that moved or went away leaves nothing behind."""
+    made to a place that exists, and never inside another link, a script or a heading of the page. An id of the same
+    page is linked too (one module naming another), except inside the item that carries that id: an item does not link
+    to itself. Links made at an earlier run are taken out first, so a place that moved or went away leaves nothing
+    behind."""
     docs = root / "docs"
     places = id_places(root)
     written = 0
@@ -2142,10 +2144,22 @@ def link_ids(root: Path) -> int:
             continue
         plain = ID_LINK.sub(lambda match: match.group(1), old)
         out, closed = [], []          # closed: the elements we are inside in which nothing is linked
+        inside: list[list] = []       # the items we are inside, innermost last: [tag, id, how many of that tag are open in it]
         for piece in TAG.split(plain):
             if piece.startswith("<"):
                 name = re.match(r"</?\s*([A-Za-z0-9]+)", piece)
                 tag = name.group(1).lower() if name else ""
+                if inside and tag == inside[-1][0] and not piece.endswith("/>"):
+                    if piece.startswith("</"):
+                        if inside[-1][2] == 0:
+                            inside.pop()
+                        else:
+                            inside[-1][2] -= 1
+                    else:
+                        inside[-1][2] += 1
+                own = ID_PLACE.search(piece) if not piece.startswith("</") else None
+                if own and places.get(own.group(2)) == (path, own.group(1)) and not piece.endswith("/>"):
+                    inside.append([tag, own.group(2), 0])
                 if tag in NO_LINK_IN and not piece.endswith("/>"):
                     if piece.startswith("</"):
                         if tag in closed:
@@ -2160,9 +2174,9 @@ def link_ids(root: Path) -> int:
 
             def link(match: re.Match) -> str:
                 place = places.get(match.group(1))
-                if place is None or place[0] == path:
+                if place is None or (place[0] == path and (not place[1] or any(item[1] == match.group(1) for item in inside))):
                     return match.group(0)
-                href = quote(os.path.relpath(place[0], path.parent).replace(os.sep, "/")) + (f"#{place[1]}" if place[1] else "")
+                href = ("" if place[0] == path else quote(os.path.relpath(place[0], path.parent).replace(os.sep, "/"))) + (f"#{place[1]}" if place[1] else "")
                 return f'<a class="idlink" href="{href}" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px">{match.group(1)}</a>'
             out.append(ID_IN_TEXT.sub(link, piece))
         new = "".join(out)

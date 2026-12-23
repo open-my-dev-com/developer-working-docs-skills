@@ -29,7 +29,8 @@ receive a change when the version changes.
 - An id of another document is a link in every page under `docs/`: a requirement, a decision, a process, a
   screen, an API, a module or a scenario named in a page leads to the place of that item. The index adds the
   links after each render, so no renderer and no source changes. Only an id whose place exists is linked, and
-  never inside another link, a script or the heading of a page; a page does not link its own ids.
+  never inside another link, a script or the heading of a page. An item of the same page is linked too (one
+  module naming another), except inside the item itself.
 
 ## 1.0.0
 

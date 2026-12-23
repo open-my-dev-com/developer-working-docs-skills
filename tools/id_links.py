@@ -57,7 +57,19 @@ def main() -> int:
             problems.append("an id inside a heading, a link, a script or the title was changed")
         own = (root / "docs" / "requirements" / "requirements.html").read_text(encoding="utf-8")
         if re.search(r'<a class="idlink" href="[^"]*requirements\.html', own):
-            problems.append("a page links its own ids to itself")
+            problems.append("a page links its own ids through its file name")
+        for item in re.finditer(r'<(\w+)[^>]*\bid="(REQ-[A-Z0-9]+-\d+)"[^>]*>(.*?)</\1>', own, re.S):
+            if f'href="#{item.group(2)}"' in item.group(3) and 'class="idlink"' in item.group(3):
+                problems.append(f"{item.group(2)} links to itself inside its own item")
+                break
+        two = root / "docs" / "processes" / "processes.html"
+        two.parent.mkdir(parents=True)
+        two.write_text('<!doctype html><html><head><title>P</title></head><body><section id="BP-ORD-001"><h2>BP-ORD-001</h2><p>Goes on in BP-ORD-002.</p></section>'
+                       '<section id="BP-ORD-002"><p>Comes from BP-ORD-001, see BP-ORD-002.</p></section></body></html>', encoding="utf-8")
+        index()
+        said = two.read_text(encoding="utf-8")
+        if said.count('href="#BP-ORD-002"') != 1 or said.count('href="#BP-ORD-001"') != 1:
+            problems.append("an item of the same page is not linked from another item exactly once, or an item links to itself")
         index()
         if page.read_text(encoding="utf-8") != text:
             problems.append("a second run changed the page")
