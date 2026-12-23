@@ -52,6 +52,8 @@ jobs:
         run: python3 tools/newest_first.py
       - name: A kind of id that is full is made wider
         run: python3 tools/id_width.py
+      - name: Ids in a page are links to their place
+        run: python3 tools/id_links.py
       - name: The lookups leave nothing out
         run: python3 tools/lookup_complete.py
       - name: The commands a session depends on run

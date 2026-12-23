@@ -2097,10 +2097,86 @@ def write_readme(root: Path, add: bool = False) -> bool:
     return False
 
 
+# Where the page of an id is: the document of its kind. An id is linked only to a place that exists.
+ID_HOME = {"REQ": REQUIREMENTS, "DEC": REGISTER, "BP": PROCESSES, "SCR": SCREENS, "API": API, "MOD": MODULES, "S": OPERATION}
+ID_SHAPE = r"(?:REQ|SCR|BP|MOD)-[A-Z0-9]{2,4}-\d{3,}|API(?:-[A-Z0-9]+)*-\d{2,}|DEC-\d{3,}|S-\d{2,}"
+ID_IN_TEXT = re.compile(rf"(?<![A-Za-z0-9_/#-])({ID_SHAPE})(?![A-Za-z0-9_/-]|\.[A-Za-z0-9])")
+ID_PLACE = re.compile(rf'\bid="((?:[a-z]{{1,3}}-)?({ID_SHAPE}))"')
+ID_LINK = re.compile(r'<a class="idlink"[^>]*>(.*?)</a>', re.S)
+TAG = re.compile(r"(<[^>]+>)")
+NO_LINK_IN = ("a", "script", "style", "pre", "title", "option", "select", "textarea", "button", "svg", "h1")
+
+
+def id_places(root: Path) -> dict[str, tuple[Path, str]]:
+    """id -> (page, anchor): a page named after the id, or the place in the page of its document that carries the id."""
+    places: dict[str, tuple[Path, str]] = {}
+    for kind, home in ID_HOME.items():
+        folder = root / home
+        for path in sorted(folder.rglob("*.html")) if folder.is_dir() else []:
+            parts = path.relative_to(folder).parts
+            if "mock" in parts or "assets" in parts or "source" in parts or "archive" in parts:
+                continue
+            if re.fullmatch(ID_SHAPE, path.stem) and path.stem.startswith(kind + "-"):
+                places[path.stem] = (path, "")
+                continue
+            for match in ID_PLACE.finditer(read(path)):
+                if match.group(2).startswith(kind + "-"):
+                    places.setdefault(match.group(2), (path, match.group(1)))
+    return places
+
+
+def link_ids(root: Path) -> int:
+    """In every page under docs/, an id of another document is a link to the place of that id: a reader who wonders
+    where a requirement named as a basis came from follows it. Run after each render, with the index. A link is only
+    made to a place that exists, and never inside another link, a script or a heading of the page. Links made at an
+    earlier run are taken out first, so a place that moved or went away leaves nothing behind."""
+    docs = root / "docs"
+    places = id_places(root)
+    written = 0
+    for path in sorted(docs.rglob("*.html")) if docs.is_dir() else []:
+        parts = path.relative_to(docs).parts
+        if len(parts) < 2 or parts[0] in ("archive", "local") or "mock" in parts or "assets" in parts or "source" in parts:
+            continue
+        old = read(path)
+        if not old:
+            continue
+        plain = ID_LINK.sub(lambda match: match.group(1), old)
+        out, closed = [], []          # closed: the elements we are inside in which nothing is linked
+        for piece in TAG.split(plain):
+            if piece.startswith("<"):
+                name = re.match(r"</?\s*([A-Za-z0-9]+)", piece)
+                tag = name.group(1).lower() if name else ""
+                if tag in NO_LINK_IN and not piece.endswith("/>"):
+                    if piece.startswith("</"):
+                        if tag in closed:
+                            closed.remove(tag)
+                    else:
+                        closed.append(tag)
+                out.append(piece)
+                continue
+            if closed or not piece.strip():
+                out.append(piece)
+                continue
+
+            def link(match: re.Match) -> str:
+                place = places.get(match.group(1))
+                if place is None or place[0] == path:
+                    return match.group(0)
+                href = quote(os.path.relpath(place[0], path.parent).replace(os.sep, "/")) + (f"#{place[1]}" if place[1] else "")
+                return f'<a class="idlink" href="{href}" style="color:inherit;text-decoration:underline dotted;text-underline-offset:3px">{match.group(1)}</a>'
+            out.append(ID_IN_TEXT.sub(link, piece))
+        new = "".join(out)
+        if new != old:
+            path.write_text(new, encoding="utf-8")
+            written += 1
+    return written
+
+
 def write_index(root: Path) -> bool:
     """Write the index if it changed. Returns True when the file was written."""
     write_nav(root)
     write_readme(root)
+    link_ids(root)
     text = build_index(root)
     path = root / INDEX
     if read(path) == text:

@@ -235,6 +235,19 @@ What it tells you and what it does not:
 - It follows ids, not meaning. A place that depends on a requirement without naming it is
   not found.
 
+## Ids in a page are links
+
+After each render the index turns every id of another document in the pages under `docs/`
+into a link to the place of that id: a requirement named as the basis of a module leads to
+the requirement, with its reason, where it came from and its history, and from there to the
+decision it rests on. Nothing has to be written for it, and a page opened as a file works
+the same as one served. An id is linked only when its place exists (the page of that item,
+or the item in the page of its document), so an id of a document that is not written yet
+stays text. The Markdown copies are not linked.
+
+When a user asks where a requirement or a decision came from, the same path answers it:
+`devdocs.py impact <id>` for what names it, and the item itself for its sources.
+
 ## When the numbers of a kind of id run out
 
 An id ends in a number with leading zeros (`REQ-ORD-001`, `DEC-014`), and the ids of one
