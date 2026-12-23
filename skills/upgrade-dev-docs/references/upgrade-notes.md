@@ -14,7 +14,7 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
-## Next
+## 1.1.0
 
 - **The rules reach every agent.** Changed: the blocks of the rules and the project facts go into `AGENTS.md`; a
   render says when an agent of the folder does not get them. Do: render the working rules and the coding rules

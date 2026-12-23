@@ -3,7 +3,7 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
-## Next
+## 1.1.0
 
 - The rules and the project facts go into `AGENTS.md`, whichever agent writes them. Which file to use was left to
   the agent, so a project worked on with Codex could get a `CLAUDE.md`, which Codex does not read. The reference
