@@ -38,7 +38,16 @@ def main() -> int:
 
         def index() -> None:
             subprocess.run([sys.executable, "-B", str(DEVDOCS), "index", "--root", str(root)], capture_output=True, text=True, check=False)
+        mine = root / "docs" / "notes" / "sketch.html"
+        mine.parent.mkdir()
+        mine.write_text("<html><body><p>REQ-MEM-001</p></body></html>", encoding="utf-8")
+        late = root / "docs" / "design" / "modules" / "late.html"
+        late.write_text('<html><head><script>var s = "<a href=x>";</script></head><body><p>REQ-MEM-001</p></body></html>', encoding="utf-8")
         index()
+        if "idlink" in mine.read_text(encoding="utf-8"):
+            problems.append("a page of the user outside the documents was rewritten")
+        if "idlink" not in late.read_text(encoding="utf-8"):
+            problems.append("text of a script that looks like a tag stopped the linking of the rest of the page")
         text = page.read_text(encoding="utf-8")
         basis = re.search(r'<p id="basis">(.*?)</p>', text, re.S).group(1)
         links = dict(re.findall(r'<a class="idlink" href="([^"]+)"[^>]*>([^<]+)</a>', basis))

@@ -237,8 +237,9 @@ What it tells you and what it does not:
 
 ## Ids in a page are links
 
-After each render the index turns every id of another document in the pages under `docs/`
-into a link to the place of that id: a requirement named as the basis of a module leads to
+After each render the index turns every id of another item in the pages of the documents
+into a link to the place of that id (a page you keep elsewhere under `docs/` and the
+meetings are left alone): a requirement named as the basis of a module leads to
 the requirement, with its reason, where it came from and its history, and from there to the
 decision it rests on. Nothing has to be written for it, and a page opened as a file works
 the same as one served. An id is linked only when its place exists (the page of that item,
