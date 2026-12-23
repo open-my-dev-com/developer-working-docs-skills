@@ -7,6 +7,9 @@ receive a change when the version changes.
 
 - In the requirements page, a link from one requirement to another now shows it. The page followed an address
   only when it was opened, so a link inside the page (new in 1.1.0) changed the address and nothing else.
+- In the page that lists the documents, the name and the "open in a new tab" button follow a link that leads from
+  one document to another. They changed only when a document was picked in the menu, so after such a link they
+  still named the document before.
 
 ## 1.1.0
 

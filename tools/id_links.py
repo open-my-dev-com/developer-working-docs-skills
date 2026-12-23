@@ -82,6 +82,8 @@ def main() -> int:
         index()
         if page.read_text(encoding="utf-8") != text:
             problems.append("a second run changed the page")
+        if text.count('class="idlink-frame"') != 1 or "devdocsGo" not in (root / "docs" / "index.html").read_text(encoding="utf-8"):
+            problems.append("a document does not tell the page that shows it where a link leads, or that page does not listen")
         shutil.rmtree(root / "docs" / "decisions")
         index()
         if "DEC-001</a>" in page.read_text(encoding="utf-8") or "DEC-001" not in page.read_text(encoding="utf-8"):
