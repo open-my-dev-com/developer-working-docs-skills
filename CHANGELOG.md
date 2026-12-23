@@ -16,6 +16,10 @@ receive a change when the version changes.
 - An upgrade asks once about a project whose rules are in `CLAUDE.md` (or `GEMINI.md`) and that has no
   `AGENTS.md`: whether another agent works there too. A render cannot know that, so it stays silent. The answer to
   leave it is recorded and not asked again.
+- The decision register lists the item raised last first: under Waiting, in the list of all items, in the
+  Markdown and in `--waiting`. The lists followed the source, which grows downwards, so what was just asked was
+  at the bottom. The page has a control for the order: newest first, oldest first, and under Waiting the day an
+  answer is needed by. Waiting items were ordered by that day before; it is now one of the orders to choose.
 
 ## 1.0.0
 

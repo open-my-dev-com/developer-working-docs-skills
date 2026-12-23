@@ -4,19 +4,19 @@
 
 ## Waiting (4)
 
-### Customer: information systems team
-
-- `DEC-002` [Proposal] **Server language: Java 21 instead of the in-house Java 8**: The in-house standard says Java 8. Current frameworks no longer run on it, so we propose Java 21 for this system. (Recommended: Java 21)
-
-### Customer: purchasing team
-
-- `DEC-003` [Proposal] **Release unpaid orders after 24 hours**: An order that is not paid keeps its products reserved. We propose cancelling it by itself after 24 hours so the stock is free again. (Recommended: Cancel after 24 hours)
-- `DEC-004` [Question] **Stock on the shelf is less than the order**: When the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped? (Recommended: Ship what is there, tell the member)
-- `DEC-005` [Question] **Payment provider and its fees**: Which payment provider does the shop have a contract with, what does it charge a month and per transaction, and does it offer a test environment?
-
 ### Customer: warehouse team
 
 - `DEC-004` [Question] **Stock on the shelf is less than the order**: When the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped? (Recommended: Ship what is there, tell the member)
+
+### Customer: purchasing team
+
+- `DEC-004` [Question] **Stock on the shelf is less than the order**: When the stock on the shelf is less than the order says, who tells the member, and is the rest of the order still shipped? (Recommended: Ship what is there, tell the member)
+- `DEC-003` [Proposal] **Release unpaid orders after 24 hours**: An order that is not paid keeps its products reserved. We propose cancelling it by itself after 24 hours so the stock is free again. (Recommended: Cancel after 24 hours)
+- `DEC-005` [Question] **Payment provider and its fees**: Which payment provider does the shop have a contract with, what does it charge a month and per transaction, and does it offer a test environment?
+
+### Customer: information systems team
+
+- `DEC-002` [Proposal] **Server language: Java 21 instead of the in-house Java 8**: The in-house standard says Java 8. Current frameworks no longer run on it, so we propose Java 21 for this system. (Recommended: Java 21)
 
 ## Settled (4)
 
@@ -27,20 +27,34 @@
 | 2026-12-02 | `DEC-007` | Rejected | Sign in with a phone number | Not now. Text messages cost per message and the budget for this year is fixed. Look at it again next year. | Park (customer, project owner) Conversation with Kim, 2026-12-02 |  |
 | 2026-12-02 | `DEC-001` | Approved | Where the application runs | **Amazon ECS on Fargate**. Go with Fargate. We do not want to look after servers. | Park (customer, project owner) Conversation with Kim, 2026-12-02 | `REQ-COM-008` |
 
-## DEC-001 Where the application runs
+## DEC-004 Stock on the shelf is less than the order
 
-- Situation: The customer has no servers of its own for this system and one person to operate it. Load is low most of the year and high in the sale week.
+- Situation:
+  - The order process (BP-ORD-004, step 2) assumes the shelf holds what the stock list says.
+  - The warehouse team said in the meeting of 2026-12-08 that counts are off for about one order in fifty.
+  - Nothing agreed so far says what happens then.
+  - Until this is answered the step is drawn as if stock were always there, and the requirement for partial shipment cannot be written.
 
 **Options compared**
 
 | Option | Gains | Costs and risks | Cost | Work to run it |
 | --- | --- | --- | --- | --- |
-| **Amazon ECS on Fargate** (Chosen): Containers without servers to manage. | No operating system to patch.<br>Grows and shrinks with load. | Costs more per hour than a server of the same size. | About 45 USD a month for 2 small tasks | Low |
-| **Amazon EC2**: Virtual servers. | Lowest price per hour. | The operating system must be patched and watched. | About 30 USD a month for 2 small servers | High for one person |
+| **Ship what is there, tell the member** (Recommended) | The member gets most of the order on time. | Two parcels for one order: shipping is paid twice.<br>The shop needs a way to refund or re-send the rest. |  |  |
+| **Hold the whole order until stock is back** | One parcel, no partial refund. | The member waits without knowing how long.<br>Someone has to watch held orders. |  |  |
 
-**Looked up**
+## DEC-003 Release unpaid orders after 24 hours
 
-- Fargate is offered in ap-northeast-1: https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/ (Checked 2026-12-01)
+- Situation:
+  - No requirement says when an unpaid order stops holding stock.
+  - Today the staff clear them by hand when they notice.
+
+## DEC-005 Payment provider and its fees
+
+- Situation:
+  - The architecture names a payment provider as an outside system, and the cost table has an empty row for it.
+  - The customer said a contract exists but not with whom.
+  - The provider decides which interface the shop calls and whether payments can be tried without real money, so the payment component and its tests cannot be designed until this is known.
+  - The answer is a fact, not a choice.
 
 ## DEC-002 Server language: Java 21 instead of the in-house Java 8
 
@@ -64,31 +78,17 @@
 - 2026-12-03: Sent to the team lead by email with the comparison.
 - 2026-12-08: They will answer after the standards meeting on 12-15.
 
-## DEC-003 Release unpaid orders after 24 hours
+## DEC-001 Where the application runs
 
-- Situation:
-  - No requirement says when an unpaid order stops holding stock.
-  - Today the staff clear them by hand when they notice.
-
-## DEC-004 Stock on the shelf is less than the order
-
-- Situation:
-  - The order process (BP-ORD-004, step 2) assumes the shelf holds what the stock list says.
-  - The warehouse team said in the meeting of 2026-12-08 that counts are off for about one order in fifty.
-  - Nothing agreed so far says what happens then.
-  - Until this is answered the step is drawn as if stock were always there, and the requirement for partial shipment cannot be written.
+- Situation: The customer has no servers of its own for this system and one person to operate it. Load is low most of the year and high in the sale week.
 
 **Options compared**
 
 | Option | Gains | Costs and risks | Cost | Work to run it |
 | --- | --- | --- | --- | --- |
-| **Ship what is there, tell the member** (Recommended) | The member gets most of the order on time. | Two parcels for one order: shipping is paid twice.<br>The shop needs a way to refund or re-send the rest. |  |  |
-| **Hold the whole order until stock is back** | One parcel, no partial refund. | The member waits without knowing how long.<br>Someone has to watch held orders. |  |  |
+| **Amazon ECS on Fargate** (Chosen): Containers without servers to manage. | No operating system to patch.<br>Grows and shrinks with load. | Costs more per hour than a server of the same size. | About 45 USD a month for 2 small tasks | Low |
+| **Amazon EC2**: Virtual servers. | Lowest price per hour. | The operating system must be patched and watched. | About 30 USD a month for 2 small servers | High for one person |
 
-## DEC-005 Payment provider and its fees
+**Looked up**
 
-- Situation:
-  - The architecture names a payment provider as an outside system, and the cost table has an empty row for it.
-  - The customer said a contract exists but not with whom.
-  - The provider decides which interface the shop calls and whether payments can be tried without real money, so the payment component and its tests cannot be designed until this is known.
-  - The answer is a fact, not a choice.
+- Fargate is offered in ap-northeast-1: https://aws.amazon.com/about-aws/global-infrastructure/regional-product-services/ (Checked 2026-12-01)
