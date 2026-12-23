@@ -33,8 +33,8 @@ LEVELS = ("must", "should")
 STATUSES = ("draft", "confirmed")
 SOURCE_KINDS = ("requirement", "decision", "meeting", "document", "issue", "email", "chat", "web", "interview", "verbal", "repository")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-DEC = re.compile(r"^DEC-\d{3,4}$")
-RULE_ID = re.compile(r"^CR-\d{3}$")
+DEC = re.compile(r"^DEC-\d{3,}$")
+RULE_ID = re.compile(r"^CR-\d{3,}$")
 KEY = re.compile(r"^[a-z][a-z0-9_-]*$")
 DESIGNS = (("glossary", "docs/requirements"), ("database", "docs/design/database"), ("codes", "docs/design/codes"), ("api", "docs/design/api"), ("screens", "docs/design/screens"))
 
@@ -441,7 +441,7 @@ NAMES: dict[str, str] = {}      # id of a requirement, a register item, a screen
 WIDE = [False]                  # Korean and Japanese put no space before the bracket
 
 
-IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,4}|API(?:-[A-Z0-9]+)*-\d{2,4}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
+IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,}|API(?:-[A-Z0-9]+)*-\d{2,}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
 
 
 def ref(ident) -> str:
@@ -628,7 +628,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):

@@ -33,10 +33,10 @@ MEANS = {"manual": "hand", "phone": "phone", "email": "mail", "paper": "file-tex
 LANE_KINDS = {"person": "user", "team": "users", "organization": "building-2", "customer": "user",
               "system": "monitor", "external": "globe"}
 SOURCE_KINDS = ("requirement", "meeting", "document", "issue", "email", "chat", "web", "interview", "verbal")
-PROCESS_ID = re.compile(r"^BP-([A-Z0-9]{2,4})-(\d{3})$")
+PROCESS_ID = re.compile(r"^BP-([A-Z0-9]{2,4})-(\d{3,})$")
 AREA_FOLDER = re.compile(r"^(.+)\(([A-Z0-9]{2,4})\)$")
 STEP_KEY = re.compile(r"^[a-z][a-z0-9_]*$")
-REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,4}$")
+REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,}$")
 DESIGNED = ("functional", "business")
 
 CSS = """:root{
@@ -528,7 +528,7 @@ def fail(errors: list[str]) -> None:
 
 NAMES: dict[str, str] = {}      # id of a requirement, a register item, a screen, an API or a process -> its name
 WIDE = [False]                  # Korean and Japanese put no space before the bracket
-IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,4}|API(?:-[A-Z0-9]+)*-\d{2,4}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
+IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,}|API(?:-[A-Z0-9]+)*-\d{2,}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
 
 
 def ref(ident) -> str:
@@ -1307,10 +1307,21 @@ def write_outputs(root: Path, data: dict, labels: dict, with_md: bool) -> list[P
     return written
 
 
+def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
+    """The next id, as wide as the ids of this kind are. A number that no longer fits is not given out: every id of the
+    kind is widened first (001 becomes 0001), so that the ids of one kind keep one width and sort as they count."""
+    width = max([len(str(ident).rsplit("-", 1)[1]) for ident in ids] + [least])
+    if len(str(number)) > width:
+        kind = prefix.split("-")[0]
+        sys.exit(f"{prefix}{number} needs {len(str(number))} digits and the {kind} ids have {width}. Tell the user, then widen every {kind} id first: "
+                 f"python3 <find-dev-docs skill>/scripts/ids.py widen {kind}   (it lists what would change; --write does it). Then ask for the id again")
+    return f"{prefix}{number:0{width}d}"
+
+
 def next_id(data: dict, code: str) -> str:
     taken = [int(PROCESS_ID.match(process["id"]).group(2)) for process in data["processes"]
              if PROCESS_ID.match(str(process.get("id") or "")) and process["id"].split("-")[1] == code]
-    return f"BP-{code}-{max(taken, default=0) + 1:03d}"
+    return numbered(f"BP-{code}-", max(taken, default=0) + 1, [process["id"] for process in data["processes"] if PROCESS_ID.match(str(process.get("id") or ""))])
 
 
 
@@ -1341,7 +1352,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):

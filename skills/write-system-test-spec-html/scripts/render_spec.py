@@ -521,8 +521,8 @@ def case_preconditions(scenario: dict, case: dict) -> list:
     return list(shared) + [item for item in own if item not in shared]
 
 
-VERIFIED = re.compile(r"^(REQ-[A-Z0-9]{2,4}-\d{3,4}|SCR-[A-Z0-9]{2,4}-\d{2,4}|API(?:-[A-Z0-9]+)*-\d{2,4}|BP-[A-Z0-9]{2,4}-\d{2,4}|S-\d{2,3})$")
-INTERNAL_ID = re.compile(r"(?<![A-Za-z0-9_])(?:REQ|SCR|API|DEC|BP)-[A-Z0-9-]*\d{2,4}(?![A-Za-z0-9_])")
+VERIFIED = re.compile(r"^(REQ-[A-Z0-9]{2,4}-\d{3,}|SCR-[A-Z0-9]{2,4}-\d{2,}|API(?:-[A-Z0-9]+)*-\d{2,}|BP-[A-Z0-9]{2,4}-\d{2,}|S-\d{2,})$")
+INTERNAL_ID = re.compile(r"(?<![A-Za-z0-9_])(?:REQ|SCR|API|DEC|BP)-[A-Z0-9-]*\d{2,}(?![A-Za-z0-9_])")
 
 
 def case_verifies(scenario: dict, case: dict) -> list[str]:
@@ -807,7 +807,7 @@ def validate(spec: dict) -> tuple[list[str], list[str]]:
             continue
         for case in cases:
             code = case.get("code") if isinstance(case, dict) else None
-            if not isinstance(code, str) or not re.fullmatch(r"[A-Z0-9]{2,4}-[A-Z0-9]{1,4}-\d{2,3}", code):
+            if not isinstance(code, str) or not re.fullmatch(r"[A-Z0-9]{2,4}-[A-Z0-9]{1,4}-\d{2,}", code):
                 errors.append(f"case code {code!r} must be the spec code plus a 2 or 3 digit number")
                 continue
             if spec_code and not re.fullmatch(rf"{re.escape(spec_code)}-\d{{2,3}}", code):

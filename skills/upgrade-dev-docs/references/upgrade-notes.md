@@ -25,6 +25,9 @@ project that stops in between still is.
   no.
 - **The decision register is newest first.** Changed: the order of every list of the register, and a control for
   the order on the page. Do: nothing to ask. The page takes the new order when it is rendered again.
+- **Ids without a largest number.** New: `ids.py` in `find-dev-docs` (`check`, `widen <KIND>`). Do: nothing in
+  the documents. Run `ids.py check` once; where it reports a kind with two widths, show the user and bring it to
+  the wider one with the command it names.
 
 ## 1.0.0
 
