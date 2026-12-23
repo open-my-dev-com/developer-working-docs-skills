@@ -26,6 +26,11 @@ receive a change when the version changes.
   `find-dev-docs`: it gives every id of the kind one more digit (001 becomes 0001) in file names and in every
   document, keeps a copy of each file as it was, lists the ids in files outside the documents without changing
   them, and the count goes on at 1000. `devdocs.py impact` takes an id in the old width.
+- An id of another document is a link in every page under `docs/`: a requirement, a decision, a process, a
+  screen, an API, a module or a scenario named in a page leads to the place of that item. The index adds the
+  links after each render, so no renderer and no source changes. Only an id whose place exists is linked, and
+  never inside another link, a script or the heading of a page. An item of the same page is linked too (one
+  module naming another), except inside the item itself.
 
 ## 1.0.0
 

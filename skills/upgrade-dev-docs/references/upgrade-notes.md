@@ -28,6 +28,8 @@ project that stops in between still is.
 - **Ids without a largest number.** New: `ids.py` in `find-dev-docs` (`check`, `widen <KIND>`). Do: nothing in
   the documents. Run `ids.py check` once; where it reports a kind with two widths, show the user and bring it to
   the wider one with the command it names.
+- **Ids in a page are links.** Changed: the pages under `docs/` get links from an id to its place when the index
+  is written. Do: nothing to ask. The pages take the links when the upgrade is applied.
 
 ## 1.0.0
 
