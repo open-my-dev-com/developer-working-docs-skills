@@ -85,5 +85,11 @@
   "sort": "정렬",
   "sort_newest": "최신순",
   "sort_oldest": "오래된 순",
-  "sort_needed": "답변 기한이 가까운 순"
+  "sort_needed": "답변 기한이 가까운 순",
+  "status_void": "결번",
+  "void_about": "무엇에 관한 것이었나",
+  "void_wrong": "항목이 될 수 없었던 이유",
+  "void_right": "바른 방법",
+  "void_instead": "다시 물은 항목",
+  "void_note": "이 번호는 결번입니다. 프로젝트의 질문이나 결정이 아니며, 여기 적힌 내용은 어떤 것의 근거도 되지 않습니다."
 }

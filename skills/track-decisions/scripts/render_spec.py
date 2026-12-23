@@ -372,6 +372,9 @@ tr.given td,a.pick.given{background:#eef7f5}
 .status-waiting{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
 .status-approved,.status-answered{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
 .status-rejected,.status-withdrawn{color:var(--muted)}
+.status-void{color:var(--muted); border-style:dashed}
+.voided{color:var(--muted); font-weight:600}
+.ask.voidnote{border-left-color:var(--muted); background:var(--group); color:var(--muted); font-size:13px}
 .party{margin:26px 0 6px; font-size:15px; font-weight:700}
 .party .count{margin-left:8px; padding:0 8px; border-radius:999px; background:var(--group); border:1px solid var(--line); color:var(--muted); font-size:12px; font-weight:600}
 .outcome{margin:0 0 12px; padding:10px 14px; border-left:3px solid var(--accent); background:#f4f9f8; border-radius:0 6px 6px 0}
@@ -631,7 +634,7 @@ def load(root: Path) -> dict:
     project = read_json(source / "project.json")
     if not isinstance(project, dict):
         fail([f"{source / 'project.json'} is missing or is not an object"])
-    data = {"root": root, "project": project, "items": [], "problems": []}
+    data = {"root": root, "project": project, "items": [], "void": [], "problems": []}
     seen: dict[str, str] = {}
     for path in sorted(source.rglob("DEC-*.json"), key=lambda path: path.name):
         item = read_json(path)
@@ -644,8 +647,70 @@ def load(root: Path) -> dict:
             continue
         seen[path.stem] = relative
         item["_path"] = relative
-        data["items"].append(item)
+        # A void number is not an item of the register: it keeps its number and says why, and nothing of what was asked.
+        data["void" if item.get("status") == "void" else "items"].append(item)
     return data
+
+
+VOID_KEYS = ("on", "by", "about", "wrong", "right")
+
+
+def check_void(data: dict) -> list[str]:
+    errors = []
+    for item in data["void"]:
+        ident, void = item["id"], item.get("void")
+        if not DEC_ID.match(ident):
+            errors.append(f"{ident}: an id looks like DEC-001")
+        extra = sorted(key for key in item if key not in ("id", "status", "void", "_path"))
+        if extra:
+            errors.append(f"{ident}: a void number keeps nothing of what was asked, and still has: {', '.join(extra)}. Void it with --void, which "
+                          "takes these out, or remove them")
+        if not isinstance(void, dict) or not DATE.match(str(void.get("on", ""))) or not all(str(void.get(key) or "").strip() for key in VOID_KEYS):
+            errors.append(f"{ident}: 'void' needs 'on' (YYYY-MM-DD), 'by', 'about' (one line on what it was about, written anew), 'wrong' (why it "
+                          "should not have been an item) and 'right' (what is done instead)")
+            continue
+        for other in void.get("instead") or []:
+            if not any(entry["id"] == other for entry in data["items"]):
+                errors.append(f"{ident}: 'instead' names {other}, which is not an item of the register")
+        if item.get("_path") != f"void/{ident}.json":
+            errors.append(f"{ident}: is at source/{item.get('_path')} but belongs in source/void/. Run --tidy")
+    return errors
+
+
+def make_void(root: Path, data: dict, args) -> None:
+    """Turn an item into a void number: the file keeps the id and why, and loses everything that was asked."""
+    ident = args.void
+    item = next((entry for entry in data["items"] + data["void"] if entry["id"] == ident), None)
+    if item is None:
+        fail([f"{ident}: no such item"])
+    missing = [name for name in ("about", "wrong", "right", "by") if not str(getattr(args, name) or "").strip()]
+    if missing:
+        fail([f"--void needs {', '.join('--' + name for name in missing)}: a void number always says what it was about (one line, written anew, "
+              "no names of people and nothing personal), why it should not have been an item, and what is done instead"])
+    used = [entry["id"] for entry in data["items"] if ident in (entry.get("supersedes") or [])]
+    if used:
+        fail([f"{ident}: {', '.join(used)} supersedes it. A decision that was replaced stays in the register; it is not void"])
+    from datetime import date
+    source = root / "source"
+    old = source / item["_path"]
+    new = source / "void" / f"{ident}.json"
+    void = {"on": date.today().isoformat(), "by": args.by.strip(), "about": args.about.strip(), "wrong": args.wrong.strip(), "right": args.right.strip()}
+    if args.instead:
+        void["instead"] = list(args.instead)
+    new.parent.mkdir(parents=True, exist_ok=True)
+    new.write_text(json.dumps({"id": ident, "status": "void", "void": void}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if old != new and old.is_file():
+        old.unlink()
+    print(f"{ident} is void: source/void/{ident}.json keeps the number and the reason. What was asked is taken out of the source, and the pages lose "
+          "it with this render")
+    try:
+        import subprocess
+        seen = subprocess.run(["git", "log", "--oneline", "-1", "--", str(old)], capture_output=True, text=True, check=False, cwd=root).stdout.strip()
+    except OSError:
+        seen = ""
+    if seen:
+        print(f"NOTE: {item['_path']} was committed before. Its earlier text is still in the history of the repository, and on every copy that was "
+              "pushed. Tell the user: taking it out of the history is a separate step, and theirs to decide")
 
 
 def reflected(data: dict) -> list[str]:
@@ -688,8 +753,8 @@ def folder_of(item: dict) -> str | None:
 def tidy(data: dict) -> list[str]:
     source = data["root"] / "source"
     moved = []
-    for item in data["items"]:
-        folder = folder_of(item)
+    for item in data["items"] + data["void"]:
+        folder = "void" if item.get("status") == "void" else folder_of(item)
         target = f"{folder}/{item['id']}.json" if folder else None
         if target and target != item["_path"]:
             (source / target).parent.mkdir(parents=True, exist_ok=True)
@@ -786,7 +851,9 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             errors.append(f"{ident}: 'supersedes' is a list of the ids this item replaces")
         for other in item.get("supersedes") or [] if isinstance(item.get("supersedes"), list) else []:
             old = next((entry for entry in data["items"] if entry.get("id") == other), None)
-            if old is None or other == ident:
+            if old is None and any(entry["id"] == other for entry in data["void"]):
+                errors.append(f"{ident}: supersedes {other}, which is void. A void number was never a question, so there is nothing to replace")
+            elif old is None or other == ident:
                 errors.append(f"{ident}: supersedes {other}, which is not another item of the register")
             elif old.get("status") == "waiting":
                 errors.append(f"{ident}: supersedes {other}, which is still waiting. Nothing was decided there yet: withdraw {other} instead, with the reason")
@@ -1020,8 +1087,27 @@ def render_all(data: dict, labels: dict) -> str:
             f'{html.escape(labels["kind_" + kind])}</span><span class="pill status-{shown(item)}">'
             f'{html.escape(labels["status_" + shown(item)])}</span></span><span class="hitline"></span></a></li>')
         cards.append(render_item(data, item, labels))
+    for item in sorted(data["void"], key=lambda item: item["id"], reverse=True):
+        void = item["void"]
+        own = f'{item["id"]} {labels["status_void"]}'.lower()
+        everything = " ".join([own, str(void["about"]), str(void["wrong"]), str(void["right"])]).lower()
+        items.append(
+            f'<li data-on="{html.escape(str(void["on"]), quote=True)}" data-id="{html.escape(item["id"], quote=True)}" data-need="">'
+            f'<a class="pick" href="#{item["id"]}" data-area="void" data-own="{html.escape(own)}" data-search="{html.escape(everything)}" data-parts="">'
+            f'<b class="voided">{html.escape(labels["status_void"])}</b><span class="pmeta"><span class="mono">{item["id"]}</span>'
+            f'<span class="pill status-void">{html.escape(labels["status_void"])}</span></span><span class="hitline"></span></a></li>')
+        instead = "".join(f' {ref(other)}' for other in void.get("instead") or [])
+        rows = [f'<tr><th>{html.escape(labels["void_about"])}</th><td>{inline(void["about"])}</td></tr>',
+                f'<tr><th>{html.escape(labels["void_wrong"])}</th><td>{inline(void["wrong"])}</td></tr>',
+                f'<tr><th>{html.escape(labels["void_right"])}</th><td>{inline(void["right"])}'
+                + (f'<span class="sub">{html.escape(labels["void_instead"])}:{instead}</span>' if instead else "") + "</td></tr>",
+                f'<tr><th>{html.escape(labels["status_void"])}</th><td>{html.escape(str(void["on"]))} {inline(void["by"])}</td></tr>']
+        cards.append(f'<section class="card" id="{item["id"]}"><h3><span class="voided">{html.escape(labels["status_void"])}</span>'
+                     f'<span class="cc">{item["id"]}</span><span class="right"><span class="pill status-void">{html.escape(labels["status_void"])}</span></span></h3>'
+                     f'<div class="ask voidnote">{html.escape(labels["void_note"])}</div>'
+                     f'<div class="table-wrap"><table class="item"><tbody>{"".join(rows)}</tbody></table></div></section>')
     states = [status for status in ("waiting", "approved", "answered", "rejected", "withdrawn")
-              if any(item.get("status") == status for item in data["items"])]
+              if any(item.get("status") == status for item in data["items"])] + (["void"] if data["void"] else [])
     options = "".join(f'<option value="{status}">{html.escape(labels["status_" + status])}</option>' for status in states)
     total = len(cards)
     picker = (f'<aside class="picker"><div class="tools"><input class="filter" type="search" '
@@ -1078,7 +1164,8 @@ def render(data: dict, labels: dict) -> str:
             + "</dd>",
             f'<dt>{html.escape(labels["settled"])}</dt><dd class="wide">'
             + " ".join(f'<span class="pill status-{name}">{html.escape(labels["status_" + name])} <b>{states[name]}</b></span>'
-                       for name in ("approved", "answered", "rejected", "withdrawn") if states[name]) + "</dd>"]
+                       for name in ("approved", "answered", "rejected", "withdrawn") if states[name])
+            + (f' <span class="pill status-void">{html.escape(labels["status_void"])} <b>{len(data["void"])}</b></span>' if data["void"] else "") + "</dd>"]
     sections = [("waiting", labels["waiting"], render_waiting(data, labels), states["waiting"]),
                 ("all", labels["all_items"], render_all(data, labels), 0),
                 ("settled", labels["settled"], render_settled(data, labels), 0)]
@@ -1123,6 +1210,13 @@ def render_md(data: dict, labels: dict) -> str:
                 " ".join(part for part in (f"**{entry['option']}**." if entry["option"] else "", entry["decided"]) if part),
                 " ".join(part for part in (entry["by"], source_text(entry["source"])) if part),
                 " ".join(f"`{ident}`" for ident in item.get("reflected_in") or []) or item.get("no_requirement", ""))) + " |")
+    if data["void"]:
+        out += ["", f"## {labels['status_void']} ({len(data['void'])})", "", labels["void_note"], "",
+                "| " + " | ".join([labels["id"], labels["date"], labels["void_about"], labels["void_wrong"], labels["void_right"]]) + " |", "| --- | --- | --- | --- | --- |"]
+        for item in sorted(data["void"], key=lambda item: item["id"], reverse=True):
+            void = item["void"]
+            right = str(void["right"]) + (f" ({labels['void_instead']}: {', '.join(void['instead'])})" if void.get("instead") else "")
+            out.append("| " + " | ".join(md_cell(cell) for cell in (f"`{item['id']}`", void["on"], void["about"], void["wrong"], right)) + " |")
     # What was compared, what was looked up and what happened since: the part of an item a table row does not hold
     for item in newest(data["items"]):
         outcome = item.get("outcome") if isinstance(item.get("outcome"), dict) else {}
@@ -1162,8 +1256,9 @@ def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
 
 
 def next_id(data: dict) -> str:
-    numbers = [int(match.group(1)) for item in data["items"] if (match := DEC_ID.match(str(item.get("id"))))]
-    return numbered("DEC-", max(numbers, default=0) + 1, [item["id"] for item in data["items"] if DEC_ID.match(str(item.get("id")))])
+    every = data["items"] + data["void"]          # a void number is taken for good
+    numbers = [int(match.group(1)) for item in every if (match := DEC_ID.match(str(item.get("id"))))]
+    return numbered("DEC-", max(numbers, default=0) + 1, [item["id"] for item in every if DEC_ID.match(str(item.get("id")))])
 
 
 def set_up_or_stop(args: argparse.Namespace) -> None:
@@ -1228,6 +1323,12 @@ def main() -> None:
     parser.add_argument("--next-id", action="store_true", help="print the next free id")
     parser.add_argument("--waiting", action="store_true", help="print what waits, by who has to answer")
     parser.add_argument("--tidy", action="store_true", help="move each item to the folder of its status, then render")
+    parser.add_argument("--void", metavar="DEC-001", help="make an item a void number: it keeps its number and the reason, and loses what was asked. Then render")
+    parser.add_argument("--about", help="with --void: one line on what it was about, written anew; no names of people, nothing personal")
+    parser.add_argument("--wrong", help="with --void: why it should not have been an item")
+    parser.add_argument("--right", help="with --void: what is done instead")
+    parser.add_argument("--instead", nargs="*", metavar="DEC-002", help="with --void: the items that ask it the right way, when there are any")
+    parser.add_argument("--by", help="with --void: who said so")
     args = parser.parse_args()
     set_up_or_stop(args)
     root = Path(args.root)
@@ -1235,6 +1336,9 @@ def main() -> None:
     if args.next_id:
         print(next_id(data))
         return
+    if args.void:
+        make_void(root, data, args)
+        data = load(root)
     if args.tidy:
         for line in tidy(data):
             print(f"moved {line}")
@@ -1254,6 +1358,7 @@ def main() -> None:
         fail([f"labels for language '{lang}' lack: {', '.join(missing)}. Give them in a 'labels' object in "
               "project.json, using labels/en.json as the list of keys"])
     errors, warnings = validate(data)
+    errors += check_void(data)
     errors += reflected(data)
     for warning in warnings:
         print(f"WARNING: {warning}", file=sys.stderr)
@@ -1261,7 +1366,7 @@ def main() -> None:
         fail(errors)
     states = Counter(item.get("status") for item in data["items"])
     people = Counter(name for item in data["items"] if item.get("status") == "waiting" for name in waiting_on(item))
-    print(f"items: {len(data['items'])}, waiting: {states['waiting']}"
+    print(f"items: {len(data['items'])}" + (f", void: {len(data['void'])}" if data["void"] else "") + f", waiting: {states['waiting']}"
           + (" (" + ", ".join(f"{name} {count}" for name, count in people.most_common()) + ")" if people else ""))
     if args.check:
         return

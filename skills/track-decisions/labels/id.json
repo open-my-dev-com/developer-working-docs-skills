@@ -85,5 +85,11 @@
   "sort": "Urutan",
   "sort_newest": "Terbaru dahulu",
   "sort_oldest": "Terlama dahulu",
-  "sort_needed": "Batas jawaban terdekat dahulu"
+  "sort_needed": "Batas jawaban terdekat dahulu",
+  "status_void": "Dibatalkan",
+  "void_about": "Tentang apa",
+  "void_wrong": "Mengapa seharusnya bukan butir",
+  "void_right": "Yang dilakukan sebagai gantinya",
+  "void_instead": "Ditanyakan lagi sebagai",
+  "void_note": "Nomor ini dibatalkan. Ini bukan pertanyaan atau keputusan proyek, dan tidak ada isi di sini yang menjadi dasar apa pun."
 }

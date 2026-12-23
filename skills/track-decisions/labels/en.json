@@ -85,5 +85,11 @@
   "sort": "Order",
   "sort_newest": "Newest first",
   "sort_oldest": "Oldest first",
-  "sort_needed": "Answer needed soonest"
+  "sort_needed": "Answer needed soonest",
+  "status_void": "Void",
+  "void_about": "What it was about",
+  "void_wrong": "Why it should not have been an item",
+  "void_right": "What is done instead",
+  "void_instead": "Asked again as",
+  "void_note": "This number is void. It was never a question or a decision of the project, and nothing here is a basis for anything."
 }

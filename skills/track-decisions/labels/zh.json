@@ -85,5 +85,11 @@
   "sort": "排序",
   "sort_newest": "最新在前",
   "sort_oldest": "最早在前",
-  "sort_needed": "答复期限最近在前"
+  "sort_needed": "答复期限最近在前",
+  "status_void": "作废",
+  "void_about": "原本涉及的内容",
+  "void_wrong": "不应成为条目的原因",
+  "void_right": "正确的做法",
+  "void_instead": "重新提出的条目",
+  "void_note": "此编号已作废。它不是项目的问题或决定，这里的内容不能作为任何依据。"
 }

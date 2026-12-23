@@ -85,5 +85,11 @@
   "sort": "Reihenfolge",
   "sort_newest": "Neueste zuerst",
   "sort_oldest": "Älteste zuerst",
-  "sort_needed": "Antwortfrist zuerst"
+  "sort_needed": "Antwortfrist zuerst",
+  "status_void": "Ungültig",
+  "void_about": "Worum es ging",
+  "void_wrong": "Warum es kein Eintrag hätte sein dürfen",
+  "void_right": "Was stattdessen gilt",
+  "void_instead": "Neu gefragt als",
+  "void_note": "Diese Nummer ist ungültig. Sie war nie eine Frage oder Entscheidung des Projekts, und nichts hier ist eine Grundlage für irgendetwas."
 }
