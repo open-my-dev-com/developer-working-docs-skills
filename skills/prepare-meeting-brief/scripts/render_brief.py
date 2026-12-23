@@ -27,7 +27,7 @@ KINDS = ("problem", "new", "decision", "status")
 TYPES = ("ask", "facts", "change", "gaps", "timeline", "text", "image")
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-REF = re.compile(r"^(REQ-[A-Z0-9]{2,4}-\d{3,4}|DEC-\d{3,}|BP-[A-Z0-9]{2,4}-\d{3,4}|W-\d+(-\d+){0,2})$")
+REF = re.compile(r"^(REQ-[A-Z0-9]{2,4}-\d{3,}|DEC-\d{3,}|BP-[A-Z0-9]{2,4}-\d{3,}|W-\d+(-\d+){0,2})$")
 BROWSERS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge",
             "microsoft-edge", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
             "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",

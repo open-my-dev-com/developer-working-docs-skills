@@ -4,18 +4,25 @@
 
 ## Waiting (4)
 
-### Customer: purchasing team
+### Customer: warehouse team
 
-- `DEC-001` [Question] **Phone login beside email login**: Is phone number login needed in addition to email login?
+- `DEC-004` [Question] **Change the delivery address of an order**: Given when picking and packing start, can the change deadline be dispatch, or does it have to be 1 hour as for cancellation?
 
 ### System owner
 
 - `DEC-002` [Question] **SMS service for login codes**: Can the current SMS service send login codes, and what is the cost per message?
 - `DEC-003` [Question] **Withdraw from membership**: If withdrawn members' orders are kept for 5 years, how will storage capacity and data separation be handled?
 
-### Customer: warehouse team
+### Customer: purchasing team
 
-- `DEC-004` [Question] **Change the delivery address of an order**: Given when picking and packing start, can the change deadline be dispatch, or does it have to be 1 hour as for cancellation?
+- `DEC-001` [Question] **Phone login beside email login**: Is phone number login needed in addition to email login?
+
+## DEC-004 Change the delivery address of an order
+
+
+**Follow-up**
+
+- 2026-12-09: Customer: purchasing team: Could not say: the deadline depends on how the warehouse works. Redirected to the warehouse team.
 
 ## DEC-001 Phone login beside email login
 
@@ -30,10 +37,3 @@
 **Follow-up**
 
 - 2026-12-10: Customer: legal team: 5 years meets the legal retention requirement.
-
-## DEC-004 Change the delivery address of an order
-
-
-**Follow-up**
-
-- 2026-12-09: Customer: purchasing team: Could not say: the deadline depends on how the warehouse works. Redirected to the warehouse team.

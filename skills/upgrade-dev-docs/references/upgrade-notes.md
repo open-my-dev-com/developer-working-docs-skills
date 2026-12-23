@@ -14,6 +14,23 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
+## 1.1.0
+
+- **The rules reach every agent.** Changed: the blocks of the rules and the project facts go into `AGENTS.md`; a
+  render says when an agent of the folder does not get them. Do: render the working rules and the coding rules
+  where the project has them, and read the warnings. Where one says that a `CLAUDE.md` or a `GEMINI.md` does not
+  take `AGENTS.md` in, show the user the line `@AGENTS.md` and add it when they agree. A block that is in
+  `CLAUDE.md` in a project without `AGENTS.md` comes up in `upgrade.py look` as a piece of work of its own, once:
+  ask the user whether another agent works on the project too, move the block on a yes, skip with the answer on a
+  no.
+- **The decision register is newest first.** Changed: the order of every list of the register, and a control for
+  the order on the page. Do: nothing to ask. The page takes the new order when it is rendered again.
+- **Ids without a largest number.** New: `ids.py` in `find-dev-docs` (`check`, `widen <KIND>`). Do: nothing in
+  the documents. Run `ids.py check` once; where it reports a kind with two widths, show the user and bring it to
+  the wider one with the command it names.
+- **Ids in a page are links.** Changed: the pages under `docs/` get links from an id to its place when the index
+  is written. Do: nothing to ask. The pages take the links when the upgrade is applied.
+
 ## 1.0.0
 
 - **First public release.** Changed: the license (Apache License 2.0) and the version number. Do: nothing in the documents, and nothing to ask.

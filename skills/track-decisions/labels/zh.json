@@ -81,5 +81,9 @@
   "answer_off": "若要在此页面回答，请启动回答服务器，并通过其地址打开此页面。",
   "answer_own": "自行输入",
   "answered_pill": "已回答，尚未应用",
-  "answered_count": "本页已回答：{all} 项中的 {done} 项。已回答的项目在代理应用之前仍留在等待中。"
+  "answered_count": "本页已回答：{all} 项中的 {done} 项。已回答的项目在代理应用之前仍留在等待中。",
+  "sort": "排序",
+  "sort_newest": "最新在前",
+  "sort_oldest": "最早在前",
+  "sort_needed": "答复期限最近在前"
 }

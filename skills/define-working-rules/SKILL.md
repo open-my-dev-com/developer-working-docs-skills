@@ -250,9 +250,13 @@ python3 <skill-dir>/scripts/rules.py agents --write AGENTS.md
 ```
 
 It holds the agreed rules that bind agents, the foundation, the formats, the points that
-are not decided ("ask, do not choose") and the tools with what is allowed. It goes into the
-rules file the project already has (`references/hosting.md` lists which agent reads which
-file). `--write` replaces only what is between its two marker lines and leaves the rest of
+are not decided ("ask, do not choose") and the tools with what is allowed. It goes into
+`AGENTS.md`, also in a project that has a `CLAUDE.md`: Codex reads `AGENTS.md`, Claude Code
+reads it where there is no `CLAUDE.md` and through a line `@AGENTS.md` where there is one
+(`references/hosting.md` lists which agent reads which file, and where that was read). Do
+not create a `CLAUDE.md` for the block. When the command or a render says that an agent
+does not get the block, show the user the line it names and add it when they agree.
+`--write` replaces only what is between its two marker lines and leaves the rest of
 the file as it was; the first time it adds the block at the end. Run it again after every
 change of the rules, or the agents follow the old ones.
 

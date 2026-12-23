@@ -81,5 +81,9 @@
   "answer_off": "Um auf dieser Seite zu antworten, starten Sie den Antwortserver und öffnen Sie die Seite über dessen Adresse.",
   "answer_own": "Eigene Antwort",
   "answered_pill": "Beantwortet, noch nicht übernommen",
-  "answered_count": "Auf dieser Seite beantwortet: {done} von {all}. Ein beantworteter Punkt bleibt unter Wartend, bis der Agent ihn übernimmt."
+  "answered_count": "Auf dieser Seite beantwortet: {done} von {all}. Ein beantworteter Punkt bleibt unter Wartend, bis der Agent ihn übernimmt.",
+  "sort": "Reihenfolge",
+  "sort_newest": "Neueste zuerst",
+  "sort_oldest": "Älteste zuerst",
+  "sort_needed": "Antwortfrist zuerst"
 }

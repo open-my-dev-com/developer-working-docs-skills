@@ -145,8 +145,8 @@ explained to the user when the question came up belongs in the item, not only in
 - `needed_by`: optional. When the answer is needed and why: `{ "on": "2026-12-20", "because":
   "W-5-1 cannot start without the payment provider" }`. Write it only when something real
   depends on the date (a task of the plan, a milestone, another party's deadline); do not
-  invent urgency. Waiting items are listed with the earliest first, and one whose day has
-  passed is marked overdue.
+  invent urgency. An item whose day has passed is marked overdue, and the page can list the
+  waiting items by this day, the earliest first.
 - `raised`: when, by whom, in which document (`requirements`, `process`, `architecture`,
   `database`, `plan`, `ui`, `screen`, `environment`, `operation`, `api`, `codes`, `rules`, `discussion`, `test`, `other`) and `where` in it (an id, a step, a component),
   and the `source` where it came up.
@@ -355,7 +355,9 @@ python3 <skill-dir>/scripts/render_spec.py docs/decisions --check      # validat
 ```
 
 It writes `decisions.html` (what is waiting, by who has to answer; every item with search;
-what was settled) and `decisions.md`. An error stops it. A warning names a settled item
+what was settled) and `decisions.md`. Every list has the item raised last first, so what
+was just asked is at the top; the page has a control for the other orders (oldest first,
+and under Waiting the day an answer is needed by). An error stops it. A warning names a settled item
 that no requirement carries yet.
 
 At the end of any session that added or settled items, tell the user what is waiting and

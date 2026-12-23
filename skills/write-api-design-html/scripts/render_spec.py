@@ -526,7 +526,7 @@ def load_labels(lang: str) -> dict | None:
 
 NAMES: dict[str, str] = {}      # id of a screen, an API, a requirement or a register item -> its name; filled by load()
 WIDE = [False]                  # Korean and Japanese put no space before the bracket
-IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,4}|API(?:-[A-Z0-9]+)*-\d{2,4}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
+IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,}|API(?:-[A-Z0-9]+)*-\d{2,}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
 
 
 def ref(ident) -> str:
@@ -741,9 +741,9 @@ KINDS = ("step", "ask", "external", "end")
 LEVELS = ("DEBUG", "INFO", "WARN", "ERROR")
 DETAILS = ("checks", "does", "rule", "decide", "yes", "no", "sends", "timeout", "retry", "returns", "logs", "fails", "note")
 OPS = ("select", "insert", "update", "delete")
-API_ID = re.compile(r"^API(-[A-Z0-9]+)*-\d{2,4}$")
+API_ID = re.compile(r"^API(-[A-Z0-9]+)*-\d{2,}$")
 PATH_VAR = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
-LINKED = re.compile(r"(?<![A-Za-z0-9_])(API(?:-[A-Z0-9]+)*-\d{2,4}|S-\d{2,3})(?![A-Za-z0-9_])")     # ASCII boundaries: a Korean or Japanese particle may follow the id directly
+LINKED = re.compile(r"(?<![A-Za-z0-9_])(API(?:-[A-Z0-9]+)*-\d{2,}|S-\d{2,})(?![A-Za-z0-9_])")     # ASCII boundaries: a Korean or Japanese particle may follow the id directly
 
 
 def lines_of(value) -> list[str]:
@@ -2496,7 +2496,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):
@@ -2577,6 +2577,17 @@ def _index_again() -> None:
         pass
 
 
+def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
+    """The next id, as wide as the ids of this kind are. A number that no longer fits is not given out: every id of the
+    kind is widened first (001 becomes 0001), so that the ids of one kind keep one width and sort as they count."""
+    width = max([len(str(ident).rsplit("-", 1)[1]) for ident in ids] + [least])
+    if len(str(number)) > width:
+        kind = prefix.split("-")[0]
+        sys.exit(f"{prefix}{number} needs {len(str(number))} digits and the {kind} ids have {width}. Tell the user, then widen every {kind} id first: "
+                 f"python3 <find-dev-docs skill>/scripts/ids.py widen {kind}   (it lists what would change; --write does it). Then ask for the id again")
+    return f"{prefix}{number:0{width}d}"
+
+
 def main() -> None:
     import atexit
     atexit.register(_index_again)
@@ -2594,7 +2605,7 @@ def main() -> None:
     if args.next_id is not None:
         prefix = f"API-{args.next_id}-" if args.next_id else "API-"
         numbers = [int(str(item["id"]).rsplit("-", 1)[1]) for item in data["apis"] if API_ID.match(str(item.get("id") or "")) and str(item["id"]).rsplit("-", 1)[0] + "-" == prefix]
-        print(f"{prefix}{max(numbers, default=0) + 1:03d}")
+        print(numbered(prefix, max(numbers, default=0) + 1, [item["id"] for item in data["apis"] if API_ID.match(str(item.get("id") or ""))]))
         return
     if args.suggest:
         for entry in suggestions(data):

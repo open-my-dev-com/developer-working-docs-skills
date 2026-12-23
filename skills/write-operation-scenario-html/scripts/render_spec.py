@@ -535,7 +535,7 @@ def load_labels(lang: str) -> dict | None:
 
 NAMES: dict[str, str] = {}      # id of a requirement, a register item, a screen, an API or a process -> its name
 WIDE = [False]                  # Korean and Japanese put no space before the bracket
-IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,4}|API(?:-[A-Z0-9]+)*-\d{2,4}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
+IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,}|API(?:-[A-Z0-9]+)*-\d{2,}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
 
 
 def ref(ident) -> str:
@@ -639,7 +639,7 @@ KINDS = ("failure", "security", "routine")
 STATES = ("candidate", "draft", "confirmed", "accepted")
 ALARM = re.compile(r"alarm|alert", re.I)
 BACKUP = re.compile(r"backup_retention|point_in_time", re.I)
-SCENARIO_ID = re.compile(r"^S-\d{2,3}$")
+SCENARIO_ID = re.compile(r"^S-\d{2,}$")
 REF = re.compile(r"\{([a-z][a-z0-9_]*)\}")
 
 
@@ -766,7 +766,7 @@ def expand(data: dict, steps, seen=()) -> list[dict]:
         elif entry.get("release") is not None:
             target = release_of(data, entry["release"])
             texts = lines_of((target or {}).get("rollback"))
-            named = [ident for ident in dict.fromkeys(re.findall(r"(?<![A-Za-z0-9_])B-\d{2,4}(?![A-Za-z0-9_])", " ".join(texts))) if (data.get("build_code") or {}).get(ident)]
+            named = [ident for ident in dict.fromkeys(re.findall(r"(?<![A-Za-z0-9_])B-\d{2,}(?![A-Za-z0-9_])", " ".join(texts))) if (data.get("build_code") or {}).get(ident)]
             # the command of a build step the rollback names: the page is used during an incident, without the other document
             texts += [f"{ident}: `{data['build_code'][ident]}`" for ident in named if "`" not in data["build_code"][ident]]
             if texts:
@@ -1155,7 +1155,7 @@ def res_html(data: dict, key: str) -> str:
     return f'<span class="setref" title="{esc(key)}">{esc(res_name(data, key))}</span>'
 
 
-LINKED = re.compile(r"\{([a-z][a-z0-9_]*)\}|(?<![A-Za-z0-9_])(S-\d{2,3})(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(B-\d{2,4})(?![A-Za-z0-9_])")     # ASCII boundaries: a Korean or Japanese particle may follow the id directly
+LINKED = re.compile(r"\{([a-z][a-z0-9_]*)\}|(?<![A-Za-z0-9_])(S-\d{2,})(?![A-Za-z0-9_])|(?<![A-Za-z0-9_])(B-\d{2,})(?![A-Za-z0-9_])")     # ASCII boundaries: a Korean or Japanese particle may follow the id directly
 
 
 def rich(data: dict, text, base: str) -> str:
@@ -1191,8 +1191,8 @@ def step_name(data: dict, ident: str) -> str:
 def plain(data: dict, text) -> str:
     text = REF.sub(lambda match: f"{res_name(data, match.group(1))} ({match.group(1)})" if match.group(1) in data["resources"] else match.group(0),
                    str(text if text is not None else ""))
-    text = re.sub(r"(?<![`A-Za-z0-9_(-])(B-\d{2,4})(?![`A-Za-z0-9_)])", lambda match: step_name(data, match.group(1)), text)
-    return re.sub(r"(?<![`A-Za-z0-9_(-])(S-\d{2,3})(?![`A-Za-z0-9_)])", lambda match: scenario_name(data, match.group(1)), text)
+    text = re.sub(r"(?<![`A-Za-z0-9_(-])(B-\d{2,})(?![`A-Za-z0-9_)])", lambda match: step_name(data, match.group(1)), text)
+    return re.sub(r"(?<![`A-Za-z0-9_(-])(S-\d{2,})(?![`A-Za-z0-9_)])", lambda match: scenario_name(data, match.group(1)), text)
 
 
 def res_list(data: dict, keys) -> str:
@@ -1668,7 +1668,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):

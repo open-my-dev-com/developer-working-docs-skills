@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="devdocs-answers" content="">
 <title>Online shop: decisions needed</title>
 <style>:root{
   --ink:#18222d; --muted:#5d6b78; --line:#cdd6dc; --head:#e8eef0;
@@ -119,6 +120,8 @@ h2 .shown{margin-left:8px; color:var(--muted); font-size:12px; font-weight:400}
   color:var(--ink); font:inherit; font-size:13px;
 }
 .tools input{flex:1 1 260px; min-width:200px}
+.sortbar{justify-content:flex-end; margin:0 0 4px}
+@media print{.sortbar,select.order{display:none}}
 .tools input:focus,.tools select:focus{outline:2px solid var(--accent); outline-offset:-1px}
 td.code{white-space:nowrap; font:600 12px/20px ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace}
 td.code a,a.ref{color:inherit; text-decoration:none; border-bottom:1px solid var(--line)}
@@ -286,6 +289,8 @@ table.steps th:nth-child(6),table.steps td:nth-child(6){min-width:220px}
 .card dl.facts{display:grid; grid-template-columns:max-content 1fr; gap:4px 16px; margin:0 0 4px; font-size:13px}
 .card dl.facts dt{color:var(--muted); font-size:12px; font-weight:600}
 .card dl.facts dd{margin:0}
+ul.points{margin:0; padding-left:18px}
+ul.points li{margin:0 0 3px; line-height:1.55}
 .ask-line b{display:inline-block; margin-right:4px; padding:0 6px; border-radius:999px; background:#f0a92b; color:#fff; font-size:11px; line-height:16px}
 .ask-line{display:block; color:#6b4b00; font-size:12px; line-height:18px}
 .who-waits{color:var(--muted)}
@@ -325,6 +330,19 @@ table.cost.short{width:auto; min-width:520px}
 .sec-h{margin:26px 0 6px; font-size:15px; font-weight:700}
 .kindpill{display:inline-block; padding:0 8px; border-radius:999px; font-size:11px; line-height:18px; font-weight:700; color:#fff}
 .kind-proposal{background:#0b6b5d} .kind-question{background:#f0a92b}
+form.answer{margin:14px 0 6px; padding:12px 14px; border:1px solid var(--accent); border-radius:8px; background:#f4faf8}
+form.answer h4{margin:0 0 8px}
+form.answer .picks label{display:block; padding:3px 0; cursor:pointer}
+form.answer textarea{width:100%; margin-top:8px; padding:8px; font:inherit; border:1px solid var(--line); border-radius:6px; resize:vertical}
+form.answer button{font:inherit; padding:5px 12px; border:1px solid var(--accent); border-radius:6px; background:var(--accent); color:#fff; cursor:pointer}
+form.answer button.drop{background:#fff; color:var(--muted); border-color:var(--line)}
+form.answer .said{color:var(--accent); font-weight:600; margin-left:6px}
+form.answer .said.bad{color:#a23b2a}
+body.answering .answer-off{display:none}
+.answer-count{font-weight:600; color:var(--accent)}
+.pill.status-given{color:#fff; border-color:var(--accent); background:var(--accent)}
+tr.given td,a.pick.given{background:#eef7f5}
+@media print{form.answer,.answer-off{display:none !important}}
 .status-waiting{color:#8a5a00; border-color:#ead9b0; background:#fdf7e7}
 .status-approved,.status-answered{color:var(--accent); border-color:#b9d8d2; background:#eef7f5}
 .status-rejected,.status-withdrawn{color:var(--muted)}
@@ -367,7 +385,7 @@ table.wait .follow{display:block; margin-top:2px; color:#8a5a00; font-size:12px;
 <p class="kind">Decisions needed</p>
 <h1>Online shop: decisions needed</h1>
 <dl class="meta"><dt>Summary</dt><dd class="wide">Everything in the project that waits for someone&#x27;s decision or answer, and what was decided. Proposals and questions from every document are kept here under one numbering.</dd><dt>Waiting</dt><dd class="wide"><b>1</b> (Proposal 1, Question 0) · Customer: purchasing team <b>1</b></dd><dt>Settled</dt><dd class="wide"></dd></dl>
-<nav class="tabs"><button data-tab="waiting">Waiting<span class="pill stage-draft">1</span></button><button data-tab="all">All items</button><button data-tab="settled">Settled</button></nav><section class="tab" id="tab-waiting"><h2 class="stage-title no-js-only">Waiting</h2><p class="note">Listed by who has to decide or answer, so that each person can be asked everything in one go. An item that waits on two people appears under both.</p><h3 class="party">Customer: purchasing team<span class="count">1</span></h3><div class="table-wrap"><table class="wait"><thead><tr><th>ID</th><th>Kind</th><th>Matter</th><th>Came up in</th><th>Raised</th></tr></thead><tbody><tr><td class="code nowrap"><a class="ref" href="#DEC-001">DEC-001</a></td><td class="center"><span class="kindpill kind-proposal">Proposal</span></td><td class="q"><b>Hide orders instead of deleting them</b><span class="sub">Add a column that records when an order was hidden from lists, so that orders are never physically deleted.</span></td><td>Database design: order.deleted_at</td><td class="center nowrap">2026-12-05</td></tr></tbody></table></div></section><section class="tab" id="tab-all"><h2 class="stage-title no-js-only">All items</h2><div class="browse"><aside class="picker"><div class="tools"><input class="filter" type="search" placeholder="Search items"></div><div class="shown"><b>1</b> / 1</div><ul class="picks"><li><a class="pick" href="#DEC-001" data-area="waiting" data-own="dec-001 hide orders instead of deleting them" data-search="dec-001 hide orders instead of deleting them add a column that records when an order was hidden from lists, so that orders are never physically deleted.  customer: purchasing team database design: order.deleted_at  " data-parts=""><b>Hide orders instead of deleting them</b><span class="pmeta"><span class="mono">DEC-001</span><span class="kindpill kind-proposal">Proposal</span><span class="pill status-waiting">Waiting</span></span><span class="hitline"></span></a></li><li class="nothing">Nothing matches.</li></ul></aside><div class="detail"><section class="card" id="DEC-001"><h3><span>Hide orders instead of deleting them</span><span class="cc">DEC-001</span><span class="right"><span class="kindpill kind-proposal">Proposal</span><span class="pill status-waiting">Waiting</span></span></h3><div class="plain"><b>In plain words</b>Add a column that records when an order was hidden from lists, so that orders are never physically deleted.</div><table class="detail"><tbody><tr><th class="k">Recommended</th><td><b></b><span class="sub">Orders are often hidden rather than removed, but no requirement says whether an order may be deleted at all. To be decided before this column is kept.</span></td></tr><tr><th class="k">Waiting on</th><td>Customer: purchasing team</td></tr><tr><th class="k">Came up in</th><td>Database design: order.deleted_at<span class="sub">2026-12-05 Kim. AI discussion record docs/meetings/ai/2026-12-05.md</span></td></tr></tbody></table></section></div></div></section><section class="tab" id="tab-settled"><h2 class="stage-title no-js-only">Settled</h2><p class="note">Nothing has been settled yet.</p></section>
+<nav class="tabs"><button data-tab="waiting">Waiting<span class="pill stage-draft">1</span></button><button data-tab="all">All items</button><button data-tab="settled">Settled</button></nav><section class="tab" id="tab-waiting"><h2 class="stage-title no-js-only">Waiting</h2><p class="note">Listed by who has to decide or answer, so that each person can be asked everything in one go. An item that waits on two people appears under both.</p><p class="note answer-off">To answer on this page, start the answer server and open the page through its address.</p><p class="note answer-count" data-text="Answered on this page: {done} of {all}. An answered item stays under Waiting until the agent applies it." data-pill="Answered, not applied yet" hidden></p><div class="tools sortbar"><select class="order" aria-label="Order"><option value="newest">Order: Newest first</option><option value="oldest">Order: Oldest first</option></select></div><h3 class="party">Customer: purchasing team<span class="count">1</span></h3><div class="table-wrap"><table class="wait"><thead><tr><th>ID</th><th>Kind</th><th>Matter</th><th>Came up in</th><th>Raised</th></tr></thead><tbody><tr data-on="2026-12-05" data-id="DEC-001" data-need=""><td class="code nowrap"><a class="ref" href="#DEC-001">DEC-001</a></td><td class="center"><span class="kindpill kind-proposal">Proposal</span></td><td class="q"><b>Hide orders instead of deleting them</b><span class="sub">Add a column that records when an order was hidden from lists, so that orders are never physically deleted.</span></td><td>Database design: order.deleted_at</td><td class="center nowrap">2026-12-05</td></tr></tbody></table></div></section><section class="tab" id="tab-all"><h2 class="stage-title no-js-only">All items</h2><div class="browse"><aside class="picker"><div class="tools"><input class="filter" type="search" placeholder="Search items"></div><div class="shown"><b>1</b> / 1</div><ul class="picks"><li data-on="2026-12-05" data-id="DEC-001" data-need=""><a class="pick" href="#DEC-001" data-area="waiting" data-own="dec-001 hide orders instead of deleting them" data-search="dec-001 hide orders instead of deleting them add a column that records when an order was hidden from lists, so that orders are never physically deleted.  customer: purchasing team database design: order.deleted_at  " data-parts=""><b>Hide orders instead of deleting them</b><span class="pmeta"><span class="mono">DEC-001</span><span class="kindpill kind-proposal">Proposal</span><span class="pill status-waiting">Waiting</span></span><span class="hitline"></span></a></li><li class="nothing">Nothing matches.</li></ul></aside><div class="detail"><section class="card" id="DEC-001"><h3><span>Hide orders instead of deleting them</span><span class="cc">DEC-001</span><span class="right"><span class="kindpill kind-proposal">Proposal</span><span class="pill status-waiting">Waiting</span></span></h3><div class="plain"><b>In plain words</b>Add a column that records when an order was hidden from lists, so that orders are never physically deleted.</div><table class="detail"><tbody><tr><th class="k">Recommended</th><td><b></b><span class="sub">Orders are often hidden rather than removed, but no requirement says whether an order may be deleted at all. To be decided before this column is kept.</span></td></tr><tr><th class="k">Waiting on</th><td>Customer: purchasing team</td></tr><tr><th class="k">Came up in</th><td>Database design: order.deleted_at<span class="sub">2026-12-05 Kim. Conversation with Kim, 2026-12-05</span></td></tr></tbody></table><form class="answer" data-id="DEC-001" hidden><h4>Your answer</h4><div class="picks"></div><textarea rows="3" maxlength="4000" placeholder="Another answer, or a remark" aria-label="Another answer, or a remark"></textarea><p><button type="submit">Save the answer</button> <button type="button" class="drop">Remove the answer</button> <span class="said" data-saved="Saved. It waits to be applied to the register."></span></p></form></section></div></div></section><section class="tab" id="tab-settled"><h2 class="stage-title no-js-only">Settled</h2><p class="note">Nothing has been settled yet.</p></section>
 <p class="note" style="margin-top:28px">Generated from docs/decisions/source. Do not edit this file; change the source and render again.</p>
 </main>
 <script>
@@ -381,7 +399,7 @@ table.wait .follow{display:block; margin-top:2px; color:#8a5a00; font-size:12px;
   tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.tab);history.replaceState(null,'','#tab-'+b.dataset.tab);});});
   function route(){
     var id=location.hash.slice(1); if(!id){show(tabs.length?tabs[0].dataset.tab:'');return;}
-    var el=document.getElementById(id); if(!el){return;}
+    var el=document.getElementById(id); if(!el){show(tabs.length?tabs[0].dataset.tab:'');return;}
     var tab=el.classList.contains('tab')?el:el.closest('.tab');
     var card=el.classList.contains('card')?el:el.closest('.card');
     if(tab){show(tab.id.slice(4)); if(card){pick(card);} if(el!==tab){el.scrollIntoView({block:'center'});}}
@@ -390,6 +408,10 @@ table.wait .follow{display:block; margin-top:2px; color:#8a5a00; font-size:12px;
     var tab=card.closest('.tab');
     [].forEach.call(tab.querySelectorAll('.detail .card'),function(c){c.classList.toggle('on',c===card);});
     [].forEach.call(tab.querySelectorAll('.pick'),function(a){a.classList.toggle('on',a.getAttribute('href')==='#'+card.id);});
+    var chosen=tab.querySelector('.pick.on');      // keep the chosen entry in sight inside its list
+    var list=chosen&&(chosen.closest('.picks')||chosen.parentNode);
+    if(list){var r=chosen.getBoundingClientRect(), l=list.getBoundingClientRect();
+      if(r.height&&(r.top<l.top||r.bottom>l.bottom)){list.scrollTop+=r.top-l.top-8;}}
   }
   [].forEach.call(document.querySelectorAll('.browse'),function(box){
     var first=box.querySelector('.detail .card'); if(first){pick(first);}
@@ -429,6 +451,25 @@ table.wait .follow{display:block; margin-top:2px; color:#8a5a00; font-size:12px;
       });
     });
   });
+  [].forEach.call(document.querySelectorAll('select.order'),function(select){
+    var scope=select.closest('.tab')||document;
+    function key(node,name){return node.dataset[name]||'';}
+    function by(how){
+      return function(a,b){
+        var on=key(a,'on').localeCompare(key(b,'on')), id=key(a,'id').localeCompare(key(b,'id'),undefined,{numeric:true});
+        if(how==='oldest'){return on||id;}
+        if(how==='needed'){var need=(key(a,'need')||'9999').localeCompare(key(b,'need')||'9999'); if(need){return need;}}
+        return -(on||id);
+      };
+    }
+    select.addEventListener('change',function(){
+      [].forEach.call(scope.querySelectorAll('table.wait tbody, ul.picks'),function(holder){
+        var rows=[].filter.call(holder.children,function(node){return node.dataset&&node.dataset.id;});
+        rows.sort(by(select.value)).forEach(function(node){holder.appendChild(node);});
+        var last=holder.querySelector('.nothing'); if(last){holder.appendChild(last);}
+      });
+    });
+  });
   window.addEventListener('hashchange',route); route();
   [].forEach.call(document.querySelectorAll('button.copy'),function(button){
     button.addEventListener('click',function(){
@@ -439,6 +480,75 @@ table.wait .follow{display:block; margin-top:2px; color:#8a5a00; font-size:12px;
       });
     });
   });
+})();
+
+(function () {
+  var meta = document.querySelector('meta[name="devdocs-answers"]');
+  var key = meta && meta.getAttribute('content');
+  var forms = Array.prototype.slice.call(document.querySelectorAll('form.answer'));
+  if (!key || !forms.length) { return; }
+  document.body.classList.add('answering');
+  function call(body) {
+    return fetch('/__answers', {method: body ? 'POST' : 'GET', headers: {'X-Devdocs-Key': key, 'Content-Type': 'application/json'},
+                                body: body ? JSON.stringify(body) : undefined})
+      .then(function (reply) { return reply.json().then(function (data) { if (!reply.ok) { throw new Error(data.error || reply.status); } return data; }); });
+  }
+  function fill(answers) {
+    forms.forEach(function (form) {
+      var mine = answers[form.dataset.id], said = form.querySelector('.said');
+      form.hidden = false;
+      Array.prototype.forEach.call(form.querySelectorAll('input[type=radio]'), function (radio) { radio.checked = !!mine && radio.value === mine.choice; });
+      form.querySelector('textarea').value = mine ? mine.text : '';
+      said.className = 'said';
+      said.textContent = mine ? said.dataset.saved : '';
+    });
+    mark(answers);
+  }
+  function mark(answers) {
+    // Everywhere an item is shown as waiting, an answer given here shows, so nobody has to open the item to find out.
+    var count = document.querySelector('.answer-count'), word = count ? count.dataset.pill : '', done = 0;
+    forms.forEach(function (form) {
+      var id = form.dataset.id, given = !!answers[id];
+      done += given ? 1 : 0;
+      var spots = Array.prototype.slice.call(document.querySelectorAll('#' + id + ' h3 .pill, a.pick[href="#' + id + '"] .pill'));
+      spots.forEach(function (pill) {
+        if (!pill.dataset.was && !pill.classList.contains('status-waiting')) { return; }
+        pill.dataset.was = pill.dataset.was || pill.textContent;
+        pill.textContent = given ? word : pill.dataset.was;
+        pill.classList.toggle('status-given', given);
+        pill.classList.toggle('status-waiting', !given);
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('table.wait a.ref[href="#' + id + '"]'), function (link) {
+        var row = link.closest('tr'), cell = link.parentNode, tag = cell.querySelector('.pill.status-given');
+        row.classList.toggle('given', given);
+        if (given && !tag) { tag = document.createElement('span'); tag.className = 'pill status-given'; tag.style.display = 'block'; tag.style.marginTop = '4px'; tag.style.fontFamily = 'system-ui, sans-serif'; tag.textContent = word; cell.appendChild(tag); }
+        if (!given && tag) { cell.removeChild(tag); }
+      });
+      var pick = document.querySelector('a.pick[href="#' + id + '"]');
+      if (pick) { pick.classList.toggle('given', given); }
+    });
+    if (count) {
+      count.hidden = false;
+      count.textContent = count.dataset.text.replace('{done}', done).replace('{all}', forms.length);
+    }
+  }
+  function fail(form, error) {
+    var said = form.querySelector('.said');
+    said.className = 'said bad';
+    said.textContent = String(error.message || error);
+  }
+  forms.forEach(function (form) {
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var picked = form.querySelector('input[type=radio]:checked');
+      call({id: form.dataset.id, choice: picked ? picked.value : '', text: form.querySelector('textarea').value})
+        .then(function (data) { fill(data.answers); }).catch(function (error) { fail(form, error); });
+    });
+    form.querySelector('.drop').addEventListener('click', function () {
+      call({id: form.dataset.id, choice: '', text: ''}).then(function (data) { fill(data.answers); }).catch(function (error) { fail(form, error); });
+    });
+  });
+  call().then(function (data) { fill(data.answers); }).catch(function () { document.body.classList.remove('answering'); });
 })();
 </script>
 </body>

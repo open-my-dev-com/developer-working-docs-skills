@@ -3,6 +3,35 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## 1.1.0
+
+- The rules and the project facts go into `AGENTS.md`, whichever agent writes them. Which file to use was left to
+  the agent, so a project worked on with Codex could get a `CLAUDE.md`, which Codex does not read. The reference
+  also said that Claude Code reads `AGENTS.md` only through an import; it reads it by itself where the folder has
+  no `CLAUDE.md` (read at the documentation of each product, linked in `references/hosting.md`).
+- A render and `agents --write` of the working rules and the coding rules say which agent does not get the block:
+  a folder with a `CLAUDE.md` that does not take `AGENTS.md` in with a line `@AGENTS.md`, a folder set up for
+  Gemini CLI whose `GEMINI.md` or settings do not name it, a block that is in `CLAUDE.md` only next to an
+  `AGENTS.md`.
+- An upgrade asks once about a project whose rules are in `CLAUDE.md` (or `GEMINI.md`) and that has no
+  `AGENTS.md`: whether another agent works there too. A render cannot know that, so it stays silent. The answer to
+  leave it is recorded and not asked again.
+- The decision register lists the item raised last first: under Waiting, in the list of all items, in the
+  Markdown and in `--waiting`. The lists followed the source, which grows downwards, so what was just asked was
+  at the bottom. The page has a control for the order: newest first, oldest first, and under Waiting the day an
+  answer is needed by. Waiting items were ordered by that day before; it is now one of the orders to choose.
+- The number in an id has no largest value. Every kind takes three digits or more (two where it took two); a
+  process, a rule and a build step were fixed at three and stopped at 999, the others at 9999. When the next
+  number no longer fits, the skill that gives out ids stops and names `ids.py widen <KIND>`, new in
+  `find-dev-docs`: it gives every id of the kind one more digit (001 becomes 0001) in file names and in every
+  document, keeps a copy of each file as it was, lists the ids in files outside the documents without changing
+  them, and the count goes on at 1000. `devdocs.py impact` takes an id in the old width.
+- An id of another document is a link in every page of the documents: a requirement, a decision, a process, a
+  screen, an API, a module or a scenario named in a page leads to the place of that item. The index adds the
+  links after each render, so no renderer and no source changes. Only an id whose place exists is linked, and
+  never inside another link, a script or the heading of a page. An item of the same page is linked too (one
+  module naming another), except inside the item itself.
+
 ## 1.0.0
 
 - First public release, under the Apache License 2.0 (`LICENSE`, `NOTICE`). The skills are those of 0.11.1 with the

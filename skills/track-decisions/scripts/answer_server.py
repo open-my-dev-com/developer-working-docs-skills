@@ -35,7 +35,7 @@ from urllib.parse import unquote, urlsplit
 
 INBOX = Path(".ai") / "tmp" / "answers" / "answers.json"
 WAITING = Path("docs") / "decisions" / "source" / "waiting"
-ITEM = re.compile(r"^DEC-\d{3,4}$")
+ITEM = re.compile(r"^DEC-\d{3,}$")
 PLACE = '<meta name="devdocs-answers" content="">'
 LIMIT = 20_000                 # bytes of one request
 TEXT = 4_000                   # characters of one remark

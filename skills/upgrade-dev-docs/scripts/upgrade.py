@@ -102,6 +102,24 @@ def checked(root: Path, write: bool) -> list[dict]:
     return out
 
 
+AGENT_FILES = "agent files"
+RULE_BLOCKS = (("working rules", "<!-- working-rules:start"), ("coding rules", "<!-- coding-rules:start"))
+
+
+def one_agent_only(root: Path) -> list[str]:
+    """Rules that are in a file one agent reads, in a project without AGENTS.md: an agent that reads AGENTS.md does not get them.
+
+    Whether another agent works here is not something a file shows, so it is asked once at an upgrade and the answer is kept."""
+    if (root / "AGENTS.md").is_file():
+        return []
+    out = []
+    for pattern in ("CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "GEMINI.md", ".claude/rules/*.md"):
+        for path in sorted(root.glob(pattern)):
+            text = path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+            out += [f"the {what} are in {path.relative_to(root).as_posix()} and the project has no AGENTS.md" for what, mark in RULE_BLOCKS if mark in text]
+    return out
+
+
 def project(root: Path) -> dict:
     settings = read_json(root / SETTINGS)
     if not isinstance(settings, dict) or not settings.get("initialized"):
@@ -162,6 +180,14 @@ def cmd_look(args: argparse.Namespace) -> int:
                                                                           else "passes, with remarks to look at"),
                           "text": before + "\n".join(lines) + f"\nMend it with the {row['skill']} skill; a warning that is as the user wants it can be skipped with the reason.",
                           "blocks": not row["passed"], "carried": carried})
+    alone = [remark for remark in one_agent_only(root) if remark not in set((left or {}).get(AGENT_FILES) or [])]
+    if alone:
+        items.append({"version": "", "title": f"{AGENT_FILES}: the rules are in a file that one agent reads",
+                      "text": "\n".join(alone) + "\nCodex and other agents read AGENTS.md and do not get these rules. Ask the user once: is this project also worked on "
+                              "with another agent than the one that reads this file?\n"
+                              "Yes: show the user each change first, then write the block into AGENTS.md (`agents --write AGENTS.md` of the rules skill), take the "
+                              "block out of the other file and add a line `@AGENTS.md` there. Then this is done.\n"
+                              "No: skip it with that answer. It is recorded and not asked again."})
     for number, item in enumerate(items, 1):
         earlier = kept.get((item["version"], item["title"]))
         item.update({"id": f"U-{number:02d}", "state": "open"})
@@ -227,7 +253,8 @@ def cmd_apply(args: argparse.Namespace) -> int:
         sys.exit("the version is not recorded: mend what does not pass, then 'upgrade.py look' and 'apply' again")
     settings["skills"] = {"version": now, "on": date.today().isoformat(),
                           # What a check still remarks on after all the work is what the user left as it is: a later upgrade does not ask again.
-                          "left": {row["folder"]: row["remarks"] for row in rows if row["remarks"]},
+                          "left": {**{row["folder"]: row["remarks"] for row in rows if row["remarks"]},
+                                   **({AGENT_FILES: one_agent_only(root)} if one_agent_only(root) else {})},
                           "history": ((settings.get("skills") or {}).get("history") or []) + [{
                               "from": work.get("from", ""), "to": now, "on": date.today().isoformat(),
                               "work": [{"title": item["title"], "state": item["state"], "note": item.get("note", "")} for item in work["items"]]}]}

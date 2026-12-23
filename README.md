@@ -291,7 +291,7 @@ Apart from the documents under `docs/`, the following appears or changes in the 
 | `.gitignore` | Lines that exclude `docs/local/` and `.ai/tmp/`. In Subversion they go into the `svn:ignore` property | Project setup |
 | `docs/devdocs.json` | The language of the documents and the date of the setup | Project setup |
 | `.ai/tmp/` | Temporary files used only while a job runs, such as the survey. Kept out of version control | Project setup, and later while working |
-| `AGENTS.md` or `CLAUDE.md` | Project facts are added, and a summary of the working rules and coding rules goes inside marked blocks | After the text is shown and you approve it |
+| `AGENTS.md` | Project facts are added, and a summary of the working rules and coding rules goes inside marked blocks. A project that has a `CLAUDE.md` gets one line in it, `@AGENTS.md`, so that Claude Code reads the same file | After the text is shown and you approve it |
 | Issue and PR templates, commit message check (`.githooks/commit-msg`) | Made in the formats the working rules set | When you ask for them |
 
 Nothing is committed or pushed. Whether the files go into the repository is your decision.

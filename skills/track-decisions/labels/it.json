@@ -81,5 +81,9 @@
   "answer_off": "Per rispondere in questa pagina, avvii il server delle risposte e apra la pagina dal suo indirizzo.",
   "answer_own": "Risposta libera",
   "answered_pill": "Risposto, non ancora applicato",
-  "answered_count": "Risposte date in questa pagina: {done} su {all}. Una voce con risposta resta in attesa finché l'agente non la applica."
+  "answered_count": "Risposte date in questa pagina: {done} su {all}. Una voce con risposta resta in attesa finché l'agente non la applica.",
+  "sort": "Ordine",
+  "sort_newest": "Più recenti prima",
+  "sort_oldest": "Più vecchi prima",
+  "sort_needed": "Scadenza di risposta più vicina"
 }
