@@ -354,7 +354,7 @@ QUALITIES = (
     "performance", "compatibility", "interaction", "reliability", "security",
     "maintainability", "flexibility", "safety", "operations", "migration", "environment",
 )
-ITEM_ID = re.compile(r"^REQ-([A-Z0-9]{2,4})-(\d{3,4})$")
+ITEM_ID = re.compile(r"^REQ-([A-Z0-9]{2,4})-(\d{3,})$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 AREA_FOLDER = re.compile(r"^(.+)\(([A-Z0-9]{2,4})\)$")
 
@@ -1158,12 +1158,23 @@ def write_outputs(root: Path, data: dict, with_md: bool) -> list[Path]:
     return written
 
 
+def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
+    """The next id, as wide as the ids of this kind are. A number that no longer fits is not given out: every id of the
+    kind is widened first (001 becomes 0001), so that the ids of one kind keep one width and sort as they count."""
+    width = max([len(str(ident).rsplit("-", 1)[1]) for ident in ids] + [least])
+    if len(str(number)) > width:
+        kind = prefix.split("-")[0]
+        sys.exit(f"{prefix}{number} needs {len(str(number))} digits and the {kind} ids have {width}. Tell the user, then widen every {kind} id first: "
+                 f"python3 <find-dev-docs skill>/scripts/ids.py widen {kind}   (it lists what would change; --write does it). Then ask for the id again")
+    return f"{prefix}{number:0{width}d}"
+
+
 def next_id(data: dict, code: str) -> str:
     if code not in {area["code"] for area in data["areas"]}:
         fail([f"area {code} is not defined in areas.json"])
     numbers = [int(match.group(2)) for item in data["items"]
                if (match := ITEM_ID.match(str(item.get("id", "")))) and match.group(1) == code]
-    return f"REQ-{code}-{max(numbers, default=0) + 1:03d}"
+    return numbered(f"REQ-{code}-", max(numbers, default=0) + 1, [item["id"] for item in data["items"] if ITEM_ID.match(str(item.get("id", "")))])
 
 
 
@@ -1194,7 +1205,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):

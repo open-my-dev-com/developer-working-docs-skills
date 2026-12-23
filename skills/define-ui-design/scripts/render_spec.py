@@ -875,7 +875,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):

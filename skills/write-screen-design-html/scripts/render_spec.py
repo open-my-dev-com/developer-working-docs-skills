@@ -33,8 +33,8 @@ import kit  # noqa: E402
 
 LABELS_DIR = Path(__file__).resolve().parent.parent / "labels"
 STATUSES = ("draft", "confirmed")
-SCREEN_ID = re.compile(r"^SCR-[A-Z0-9]{2,4}-\d{3,4}$")
-REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,4}$")
+SCREEN_ID = re.compile(r"^SCR-[A-Z0-9]{2,4}-\d{3,}$")
+REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,}$")
 KEY = re.compile(r"^[a-z][a-z0-9_]*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ITEM_KINDS = ("display", "input", "password", "number", "date", "select", "textarea", "checkbox", "radio", "badge", "link")
@@ -615,7 +615,7 @@ def load_labels(lang: str) -> dict | None:
 
 NAMES: dict[str, str] = {}      # id of a screen, an API, a requirement or a register item -> its name; filled by load()
 WIDE = [False]                  # Korean and Japanese put no space before the bracket
-IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,4}|API(?:-[A-Z0-9]+)*-\d{2,4}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
+IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,}|API(?:-[A-Z0-9]+)*-\d{2,}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
 
 
 def ref(ident) -> str:
@@ -2625,7 +2625,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):
@@ -2706,6 +2706,17 @@ def _index_again() -> None:
         pass
 
 
+def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
+    """The next id, as wide as the ids of this kind are. A number that no longer fits is not given out: every id of the
+    kind is widened first (001 becomes 0001), so that the ids of one kind keep one width and sort as they count."""
+    width = max([len(str(ident).rsplit("-", 1)[1]) for ident in ids] + [least])
+    if len(str(number)) > width:
+        kind = prefix.split("-")[0]
+        sys.exit(f"{prefix}{number} needs {len(str(number))} digits and the {kind} ids have {width}. Tell the user, then widen every {kind} id first: "
+                 f"python3 <find-dev-docs skill>/scripts/ids.py widen {kind}   (it lists what would change; --write does it). Then ask for the id again")
+    return f"{prefix}{number:0{width}d}"
+
+
 def main() -> None:
     import atexit
     atexit.register(_index_again)
@@ -2721,7 +2732,7 @@ def main() -> None:
     if args.next_id:
         numbers = [int(screen["id"].rsplit("-", 1)[1]) for screen in data["screens"]
                    if SCREEN_ID.match(str(screen.get("id") or "")) and screen["id"].split("-")[1] == args.next_id]
-        print(f"SCR-{args.next_id}-{(max(numbers) // 10 + 1) * 10 if numbers else 10:03d}")
+        print(numbered(f"SCR-{args.next_id}-", (max(numbers) // 10 + 1) * 10 if numbers else 10, [screen["id"] for screen in data["screens"] if SCREEN_ID.match(str(screen.get("id") or ""))]))
         return
     lang = str(data["project"].get("lang") or "en")
     labels = load_labels(lang) or {}

@@ -409,7 +409,7 @@ def meetings(root: Path) -> list[Item]:
 
 
 # ASCII boundaries: in Korean or Japanese a particle follows the id directly ("REQ-ORD-001과"), and \b sees no boundary there
-REQ = re.compile(r"(?<![A-Za-z0-9_])REQ-[A-Z0-9]{2,4}-\d{3,4}(?![A-Za-z0-9_])")
+REQ = re.compile(r"(?<![A-Za-z0-9_])REQ-[A-Z0-9]{2,4}-\d{3,}(?![A-Za-z0-9_])")
 SEEN = "requirements_seen"   # written into a document when it is confirmed: requirement id -> number of changes
 
 
@@ -2158,7 +2158,7 @@ GROUPS = (("process", "Business processes"), ("screen", "Screens"), ("architectu
           ("plan", "Project plan"), ("test", "Test specifications"), ("requirement", "Requirements that refer to it"))
 
 
-DEC = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+DEC = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
 
 def decisions_now(root: Path) -> dict[str, dict]:
@@ -2239,9 +2239,21 @@ def cmd_impact(args: argparse.Namespace) -> int:
     known = changes(root)
     cites = citations(root)
     code = 0
+    decided = decisions_now(root)
+
+    def in_use(ident: str) -> str:
+        """The id as the documents write it now. An id written before its kind was made wider (REQ-ORD-001 for REQ-ORD-0001) is the same id."""
+        head, _, digits = ident.rpartition("-")
+        if not digits.isdigit():
+            return ident
+        return next((name for name in (*known, *decided) if name.rpartition("-")[0] == head and name.rpartition("-")[2].isdigit()
+                     and int(name.rpartition("-")[2]) == int(digits)), ident)
     for number, ident in enumerate(args.ids):
         if number:
             print()
+        if in_use(ident) != ident:
+            print(f"({ident} is written {in_use(ident)} now)")
+            ident = in_use(ident)
         if DEC.fullmatch(ident):
             code = impact_of_decision(root, ident) or code
             continue

@@ -49,8 +49,8 @@ OPERATIONS_TOPICS = ("deployment", "configuration", "scaling", "backup", "recove
                      "error_tracking", "alerting", "incident_response", "maintenance")
 CONCERN_STATUSES = ("decided", "not_needed")
 KEY = re.compile(r"^[a-z][a-z0-9_]*$")
-REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,4}$")
-DEC_ID = re.compile(r"^DEC-(\d{3,4})$")
+REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,}$")
+DEC_ID = re.compile(r"^DEC-(\d{3,})$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 ARCHITECTURAL = ("nonfunctional", "constraint")
 
@@ -577,7 +577,7 @@ def fail(errors: list[str]) -> None:
 
 NAMES: dict[str, str] = {}      # id of a requirement, a register item, a screen, an API or a process -> its name
 WIDE = [False]                  # Korean and Japanese put no space before the bracket
-IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,4}|API(?:-[A-Z0-9]+)*-\d{2,4}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
+IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,}|API(?:-[A-Z0-9]+)*-\d{2,}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
 
 
 def ref(ident) -> str:
@@ -2140,7 +2140,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):

@@ -27,8 +27,8 @@ KINDS = {"proposal": ("waiting", "approved", "rejected", "withdrawn"),
 SETTLED = ("approved", "answered", "rejected")
 DOCS = ("requirements", "process", "architecture", "database", "plan", "ui", "screen", "environment", "operation", "api", "codes", "rules", "discussion", "test", "other")
 SOURCE_KINDS = ("meeting", "document", "issue", "email", "chat", "web", "interview", "verbal")
-DEC_ID = re.compile(r"^DEC-(\d{3,4})$")
-REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,4}$")
+DEC_ID = re.compile(r"^DEC-(\d{3,})$")
+REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 CSS = """:root{
@@ -1150,9 +1150,20 @@ def render_md(data: dict, labels: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
+    """The next id, as wide as the ids of this kind are. A number that no longer fits is not given out: every id of the
+    kind is widened first (001 becomes 0001), so that the ids of one kind keep one width and sort as they count."""
+    width = max([len(str(ident).rsplit("-", 1)[1]) for ident in ids] + [least])
+    if len(str(number)) > width:
+        kind = prefix.split("-")[0]
+        sys.exit(f"{prefix}{number} needs {len(str(number))} digits and the {kind} ids have {width}. Tell the user, then widen every {kind} id first: "
+                 f"python3 <find-dev-docs skill>/scripts/ids.py widen {kind}   (it lists what would change; --write does it). Then ask for the id again")
+    return f"{prefix}{number:0{width}d}"
+
+
 def next_id(data: dict) -> str:
     numbers = [int(match.group(1)) for item in data["items"] if (match := DEC_ID.match(str(item.get("id"))))]
-    return f"DEC-{max(numbers, default=0) + 1:03d}"
+    return numbered("DEC-", max(numbers, default=0) + 1, [item["id"] for item in data["items"] if DEC_ID.match(str(item.get("id")))])
 
 
 def set_up_or_stop(args: argparse.Namespace) -> None:

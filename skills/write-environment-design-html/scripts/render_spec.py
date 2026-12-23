@@ -24,9 +24,9 @@ from pathlib import Path
 
 LABELS_DIR = Path(__file__).resolve().parent.parent / "labels"
 STATUSES = ("draft", "confirmed")
-REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,4}$")
+REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,}$")
 KEY = re.compile(r"^[a-z][a-z0-9_]*$")
-STEP_ID = re.compile(r"^B-\d{3}$")
+STEP_ID = re.compile(r"^B-\d{3,}$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 RESULTS = ("ok", "partial", "rolled_back")
 # Everything building an environment touches. Each area is answered: designed here, not applicable, or covered elsewhere.
@@ -534,7 +534,7 @@ def load_labels(lang: str) -> dict | None:
 
 NAMES: dict[str, str] = {}      # id of a requirement, a register item, a screen, an API or a process -> its name
 WIDE = [False]                  # Korean and Japanese put no space before the bracket
-IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,4}|API(?:-[A-Z0-9]+)*-\d{2,4}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
+IDENT = re.compile(r"(?<![A-Za-z0-9_/(#\"'-])((?:SCR|REQ|BP)-[A-Z0-9]{2,4}-\d{3,}|API(?:-[A-Z0-9]+)*-\d{2,}|DEC-\d{3,})(?![A-Za-z0-9_/\"'-]|\.[A-Za-z0-9])")
 
 
 def ref(ident) -> str:
@@ -1399,7 +1399,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                 errors.append(f"deploy.json {key}: '{name}' is required" + (" (how a release is taken back)" if name == "rollback" else ""))
         # a rollback is used during an incident: it gives what is run, not only that something is taken back
         said = " ".join(str(line) for line in target.get("rollback") or []) if isinstance(target.get("rollback"), list) else str(target.get("rollback") or "")
-        if said and not target.get("no_command") and not (re.search(r"`[^`]+`", said) or re.search(r"(?<![A-Za-z0-9_])B-\d{2,4}(?![A-Za-z0-9_])", said)):
+        if said and not target.get("no_command") and not (re.search(r"`[^`]+`", said) or re.search(r"(?<![A-Za-z0-9_])B-\d{2,}(?![A-Za-z0-9_])", said)):
             (errors if status == "confirmed" else warnings).append(
                 f"deploy.json {key}: 'rollback' does not say what is run. Write the command in backticks or name the build step whose command is run again (B-110); "
                 "when nothing is run by command (done in a console, or the release cannot be taken back), say so in 'no_command' with the reason")
@@ -2108,7 +2108,7 @@ def decisions_out_of_force(root, project) -> list:
                 gone[str(old)] = f"was replaced by {item['id']}"
     if not gone:
         return []
-    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,4}(?![A-Za-z0-9_])")
+    cited = re.compile(r"(?<![A-Za-z0-9_])DEC-\d{3,}(?![A-Za-z0-9_])")
 
     def walk(node, found):
         if isinstance(node, dict):
@@ -2189,6 +2189,17 @@ def _index_again() -> None:
         pass
 
 
+def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
+    """The next id, as wide as the ids of this kind are. A number that no longer fits is not given out: every id of the
+    kind is widened first (001 becomes 0001), so that the ids of one kind keep one width and sort as they count."""
+    width = max([len(str(ident).rsplit("-", 1)[1]) for ident in ids] + [least])
+    if len(str(number)) > width:
+        kind = prefix.split("-")[0]
+        sys.exit(f"{prefix}{number} needs {len(str(number))} digits and the {kind} ids have {width}. Tell the user, then widen every {kind} id first: "
+                 f"python3 <find-dev-docs skill>/scripts/ids.py widen {kind}   (it lists what would change; --write does it). Then ask for the id again")
+    return f"{prefix}{number:0{width}d}"
+
+
 def main() -> None:
     import atexit
     atexit.register(_index_again)
@@ -2203,7 +2214,7 @@ def main() -> None:
     name_ids(data, data.get("requirements"), data.get("register"))
     if args.next_id:
         numbers = [int(step["id"][2:]) for step in data["build"] if isinstance(step, dict) and STEP_ID.match(str(step.get("id") or ""))]
-        print(f"B-{(max(numbers) // 10 + 1) * 10 if numbers else 10:03d}")
+        print(numbered("B-", (max(numbers) // 10 + 1) * 10 if numbers else 10, [step["id"] for step in data["build"] if isinstance(step, dict) and STEP_ID.match(str(step.get("id") or ""))]))
         return
     lang = str(data["project"].get("lang") or "en")
     labels = load_labels(lang) or {}

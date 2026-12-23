@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 SPEC_CODE = re.compile(r"^UT-[A-Z0-9]{1,4}$")
-CASE_CODE = re.compile(r"^UT-[A-Z0-9]{1,4}-\d{2,3}$")
+CASE_CODE = re.compile(r"^UT-[A-Z0-9]{1,4}-\d{2,}$")
 SOURCE_ID = "spec-source"
 
 LABELS_DIR = Path(__file__).resolve().parent.parent / "labels"
