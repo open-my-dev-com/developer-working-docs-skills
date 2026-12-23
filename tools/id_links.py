@@ -82,10 +82,17 @@ def main() -> int:
         index()
         if page.read_text(encoding="utf-8") != text:
             problems.append("a second run changed the page")
+        if text.count('class="idlink-frame"') != 1 or "devdocsGo" not in (root / "docs" / "index.html").read_text(encoding="utf-8"):
+            problems.append("a document does not tell the page that shows it where a link leads, or that page does not listen")
         shutil.rmtree(root / "docs" / "decisions")
         index()
         if "DEC-001</a>" in page.read_text(encoding="utf-8") or "DEC-001" not in page.read_text(encoding="utf-8"):
             problems.append("the link to a place that went away was left, or the id was lost with it")
+    # A link inside a page changes the address only. A page whose items are shown one at a time has to follow it.
+    for skill in ("write-requirements-spec-html", "track-decisions", "write-business-process-html", "write-module-design-html",
+                  "write-screen-design-html", "write-api-design-html", "write-operation-scenario-html"):
+        if "hashchange" not in (SKILLS / skill / "scripts" / "render_spec.py").read_text(encoding="utf-8"):
+            problems.append(f"the page of {skill} does not follow a link to one of its own items (no hashchange)")
     for problem in problems:
         print(f"FAIL: {problem}")
     if not problems:

@@ -307,6 +307,8 @@ table.questions th:first-child{width:128px}
     each("details[data-print-opened]", function (el) { el.open = false; delete el.dataset.printOpened; });
   });
   if (location.hash.length > 1) { show(location.hash.slice(1), false); }
+  // A link inside the page to another requirement changes the address and nothing else: show that requirement too.
+  window.addEventListener("hashchange", function () { if (location.hash.length > 1) { show(location.hash.slice(1), true); } });
 })();
 </script>
 </body>
