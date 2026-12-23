@@ -27,6 +27,14 @@
 | 2026-12-02 | `DEC-007` | Rejected | Sign in with a phone number | Not now. Text messages cost per message and the budget for this year is fixed. Look at it again next year. | Park (customer, project owner) Conversation with Kim, 2026-12-02 |  |
 | 2026-12-02 | `DEC-001` | Approved | Where the application runs | **Amazon ECS on Fargate**. Go with Fargate. We do not want to look after servers. | Park (customer, project owner) Conversation with Kim, 2026-12-02 | `REQ-COM-008` |
 
+## Void (1)
+
+This number is void. It was never a question or a decision of the project, and nothing here is a basis for anything.
+
+| ID | Date | What it was about | Why it should not have been an item | What is done instead |
+| --- | --- | --- | --- | --- |
+| `DEC-009` | 2026-12-09 | Which editor each developer uses | It differs from person to person, and was asked as one decision for the project. | Each person sets it on their own computer. Nothing is recorded in the project. |
+
 ## DEC-004 Stock on the shelf is less than the order
 
 - Situation:

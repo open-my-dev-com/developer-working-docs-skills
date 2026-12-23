@@ -3,6 +3,21 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## 1.1.1
+
+- A number of the decision register can be void (`--void`). An item that should not have been one (a list of
+  values to approve in one go, a matter of one person) was withdrawn or deleted: withdrawn left the wrong
+  question standing, deleting left a hole in the numbers. A void number keeps its number and three texts written
+  anew (what it was about, why it was wrong, what is done instead) and loses everything that was asked. It is
+  not counted, and a document that cites it does not render until the citation is taken out.
+- What may be an item is said: one matter to an item, not what a requirement answers, not what differs from
+  person to person, no name of a person in it. In the skill and in the standing rules.
+- In the requirements page, a link from one requirement to another now shows it. The page followed an address
+  only when it was opened, so a link inside the page (new in 1.1.0) changed the address and nothing else.
+- In the page that lists the documents, the name and the "open in a new tab" button follow a link that leads from
+  one document to another. They changed only when a document was picked in the menu, so after such a link they
+  still named the document before.
+
 ## 1.1.0
 
 - The rules and the project facts go into `AGENTS.md`, whichever agent writes them. Which file to use was left to

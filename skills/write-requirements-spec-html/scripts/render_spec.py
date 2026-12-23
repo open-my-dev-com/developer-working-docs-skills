@@ -250,6 +250,8 @@ JS = r"""
     each("details[data-print-opened]", function (el) { el.open = false; delete el.dataset.printOpened; });
   });
   if (location.hash.length > 1) { show(location.hash.slice(1), false); }
+  // A link inside the page to another requirement changes the address and nothing else: show that requirement too.
+  window.addEventListener("hashchange", function () { if (location.hash.length > 1) { show(location.hash.slice(1), true); } });
 })();
 """
 
@@ -1198,7 +1200,7 @@ def decisions_out_of_force(root, project) -> list:
             continue
         if isinstance(item, dict) and item.get("id"):
             items.append(item)
-    gone = {str(item["id"]): f"was {item['status']}" for item in items if item.get("status") in ("rejected", "withdrawn")}
+    gone = {str(item["id"]): f"was {item['status']}" for item in items if item.get("status") in ("rejected", "withdrawn", "void")}
     for item in items:
         if item.get("status") in ("approved", "answered"):
             for old in item.get("supersedes") or []:

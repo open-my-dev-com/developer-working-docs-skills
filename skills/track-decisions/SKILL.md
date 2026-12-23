@@ -50,6 +50,21 @@ can be found.
 
 Do not add an item for what the user can answer right now: ask, and record the answer in
 the discussion. Do not add one for something already decided: that is a requirement.
+
+An item is one question that the project has to settle and that only a person can settle.
+What follows from that:
+
+- **One matter to an item.** Never a list of values with "approve these". A dozen values
+  in one item cannot be answered: most of them you can set from the requirements, and the
+  few that needed a person are lost among the rest. Set what the requirements settle,
+  write it into the design, and add one item for each matter that is left.
+- **Not what a requirement already answers.** That is designed, not asked.
+- **Not what differs from person to person or from computer to computer.** Which name
+  someone signs with, which account, a setting of their own tool: each person sets it for
+  themselves. Asked as an item it gets one answer, and everyone else then works with the
+  answer of one person.
+- **No name of a person and nothing personal in an item**, beyond who has to answer and
+  who decided. Write the role ("each developer") where a text needs someone.
 Before adding, look for an existing item on the same matter (`--waiting`, or the
 `find-dev-docs` skill) and extend it instead of opening a second one.
 
@@ -327,6 +342,37 @@ item that was `rejected` or `withdrawn`: it is not a basis for anything.
 superseded but withdrawn, with the reason. When the item to be replaced was itself
 replaced already, supersede the one that holds now. `related` is for items that merely
 belong together.
+
+### A number that should not have been an item
+
+An item that was never a question for the project (a bundle to approve, a matter of one
+person, something a requirement already settled) is not withdrawn. Withdrawn says "a fair
+question that is no longer needed"; this one was wrong to ask, and while its text stands
+in the register someone will read it as a question or, worse, follow its answer. Deleting
+the file leaves a hole in the numbers. Make it void:
+
+```bash
+python3 <skill-dir>/scripts/render_spec.py docs/decisions --void DEC-031 \
+  --about "Which editor each developer uses" \
+  --wrong "It differs from person to person, and was asked as one decision for the project." \
+  --right "Each person sets it on their own computer. Nothing is recorded in the project." \
+  --by "<who said so>"          # --instead DEC-040 DEC-041 when it was asked again the right way
+```
+
+- Only on the user's word, and show them the three texts before you run it.
+- `--about` is one line **written anew**. Do not copy the old title or question into it,
+  and put no name of a person and nothing personal in any of the three. They are all that
+  stays.
+- The command rewrites the file to the id and these texts, under `source/void/`. The
+  title, the question, the options, the recommendation, the progress and any answer are
+  taken out, and the pages lose them with the render.
+- The number stays taken. A void number is not counted as waiting or settled, is listed
+  with the dashed mark "void", and is never a basis: a document that cites it does not
+  render until the citation is taken out or replaced, the same as for a rejected decision,
+  and `devdocs.py impact DEC-031` lists the documents. Go through that list with the user
+  right after, because something may have been written to follow the wrong answer.
+- When the command says the file was committed before, tell the user: the old text is
+  still in the history of the repository, and taking it out of there is their decision.
 
 ## How the other documents use an item
 

@@ -245,7 +245,7 @@ def validate(brief: dict, known: dict[str, str], has_docs: bool, folder: Path) -
                 errors.append(f"{where}: '{ref}' is not an id of the working documents")
             elif has_docs and ref not in known:
                 errors.append(f"{where}: {ref} does not exist in the documents")
-            elif known.get(ref) in ("retired", "rejected", "withdrawn"):
+            elif known.get(ref) in ("retired", "rejected", "withdrawn", "void"):
                 warnings.append(f"{where}: {ref} is {known[ref]}")
         if kind == "ask":
             if not slide.get("question"):

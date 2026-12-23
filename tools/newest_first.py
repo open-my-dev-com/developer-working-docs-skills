@@ -30,6 +30,8 @@ def main() -> int:
         raised = {}
         for path in folder.rglob("DEC-*.json"):
             item = json.loads(path.read_text(encoding="utf-8"))
+            if item.get("status") == "void":          # a void number is listed after the items, and has no day it was raised
+                continue
             raised[item["id"]] = (item["raised"]["on"], int(item["id"].split("-")[1]))
         done = subprocess.run([sys.executable, "-B", str(SKILL / "scripts" / "render_spec.py"), str(folder)], capture_output=True, text=True,
                               check=False, cwd=root, env=dict(os.environ, DEVDOCS_NO_INDEX="1"))
@@ -37,7 +39,7 @@ def main() -> int:
             print(f"FAIL: the example does not render: {(done.stdout + done.stderr)[-300:]}")
             return 1
         page = (folder / "decisions.html").read_text(encoding="utf-8")
-        picks = re.findall(r'<li data-on="[^"]*" data-id="([^"]+)"', page)
+        picks = [ident for ident in re.findall(r'<li data-on="[^"]*" data-id="([^"]+)"', page) if ident in raised]
         if picks != sorted(raised, key=raised.get, reverse=True):
             problems.append(f"the list of all items is not newest first: {picks}")
         for body in re.findall(r'<table class="wait">.*?</table>', page, re.S):
