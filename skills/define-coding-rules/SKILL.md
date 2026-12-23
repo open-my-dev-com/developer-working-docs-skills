@@ -193,8 +193,11 @@ docs/rules/coding/
 
 The block for agents holds the stack with versions, the commands to run before a change is
 called finished, the agreed rules, where names come from, and what is open. Show it to the
-user and write it into the rules file of that repository only when they agree
-(`--target <key>` in a project with several). It has its own marker lines, so it sits next
+user and write it into `AGENTS.md` of that repository only when they agree
+(`--target <key>` in a project with several). `AGENTS.md` also where the repository has a
+`CLAUDE.md`: Claude Code then needs a line `@AGENTS.md` in that file, and the command and
+every render say when it is missing. Show the user the line and add it when they agree; do
+not create a `CLAUDE.md` for the block. It has its own marker lines, so it sits next
 to the block of the working rules in the same file. Every render warns when the block in a
 file is older than the source or was never written.
 
