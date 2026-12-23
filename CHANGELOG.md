@@ -3,6 +3,17 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## Next
+
+- The rules and the project facts go into `AGENTS.md`, whichever agent writes them. Which file to use was left to
+  the agent, so a project worked on with Codex could get a `CLAUDE.md`, which Codex does not read. The reference
+  also said that Claude Code reads `AGENTS.md` only through an import; it reads it by itself where the folder has
+  no `CLAUDE.md` (read at the documentation of each product, linked in `references/hosting.md`).
+- A render and `agents --write` of the working rules and the coding rules say which agent does not get the block:
+  a folder with a `CLAUDE.md` that does not take `AGENTS.md` in with a line `@AGENTS.md`, a folder set up for
+  Gemini CLI whose `GEMINI.md` or settings do not name it, a block that is in `CLAUDE.md` only next to an
+  `AGENTS.md`.
+
 ## 1.0.0
 
 - First public release, under the Apache License 2.0 (`LICENSE`, `NOTICE`). The skills are those of 0.11.1 with the

@@ -44,6 +44,8 @@ jobs:
         run: python3 tools/work_log.py
       - name: Entries carry the name of a person, with and without version control
         run: python3 tools/whose_name.py
+      - name: The rules reach every agent of the folder
+        run: python3 tools/agent_files.py
       - name: An upgrade does not ask again what was left as it is
         run: python3 tools/upgrade_keeps.py
       - name: The lookups leave nothing out

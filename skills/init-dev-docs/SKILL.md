@@ -215,8 +215,13 @@ asking for them each time: who is on the team and in which role, when the projec
 who the parties are (the customer and its teams, other companies), which dates were
 promised to whom.
 
-1. Read the file the project has. If it has both, use the one the user's tool reads; if it
-   has neither, ask which to create.
+1. Read what the project has. The facts go into `AGENTS.md`, whichever agent you are: Codex
+   reads it, Claude Code reads it where there is no `CLAUDE.md`, and the blocks of the
+   working rules and the coding rules go there too. A project without it gets one; do not
+   create a `CLAUDE.md` or a `GEMINI.md`. A project that has a `CLAUDE.md` keeps it as it
+   is and needs one line in it, `@AGENTS.md`, or Claude Code reads `CLAUDE.md` and leaves
+   `AGENTS.md` unread; a project set up for Gemini CLI needs the same line in `GEMINI.md`.
+   Facts that are already in `CLAUDE.md` stay there and are not repeated.
 2. Note which of the facts are already there. Ask the user for the missing ones, a few at
    a time. A fact the user does not know yet is left out, not guessed; say that the skill
    that needs it will ask again.

@@ -24,11 +24,20 @@ A template that already exists and was not written by this skill is never overwr
 
 | Agent | Reads | Read at |
 |---|---|---|
-| Claude Code | `CLAUDE.md` (and `.claude/rules/*.md`); `AGENTS.md` only when `CLAUDE.md` imports it with a line `@AGENTS.md` | https://code.claude.com/docs/en/memory |
-| Codex | `AGENTS.md` | not read at the product's own documentation; taken from a comparison by a third party (https://hidekazu-konishi.com/entry/agents_md_and_instruction_files_across_coding_agents.html). Check before relying on it |
-| Gemini CLI | `GEMINI.md` by default | the same third-party comparison; check before relying on it |
+| Claude Code | `AGENTS.md` where the folder and the folders above it have no `CLAUDE.md`, `.claude/CLAUDE.md` or `CLAUDE.local.md`; with one of those it reads that file and leaves `AGENTS.md` unread, unless the file takes it in with a line `@AGENTS.md`. Also `.claude/rules/*.md`. Reading `AGENTS.md` by itself needs version 2.1.277 or later | https://code.claude.com/docs/en/memory |
+| Codex | `AGENTS.md` | https://developers.openai.com/codex/guides/agents-md |
+| Gemini CLI | `GEMINI.md` by default; another name, `AGENTS.md` among them, when `context.fileName` in `.gemini/settings.json` names it. A `GEMINI.md` can take a file in with a line `@AGENTS.md` | https://geminicli.com/docs/cli/gemini-md/ |
 | Antigravity | `AGENTS.md` or `GEMINI.md`, and `.agents/rules/*.md` | https://antigravity.google/docs/rules/ |
 
-Use the file the project already has, the same one `init-dev-docs` wrote the project facts
-into. When the team uses several agents, one `AGENTS.md` with `CLAUDE.md` importing it
-keeps one copy of the rules; propose it, and let the user decide.
+The block goes into `AGENTS.md`: it is the one file every agent above can be brought to
+read, so the rules exist once. Do not create a `CLAUDE.md` or a `GEMINI.md` for the block.
+
+- A folder that has a `CLAUDE.md` needs the line `@AGENTS.md` in it, or Claude Code does not
+  get the block. Every render and `rules.py agents --write` say when the line is missing.
+  Show the user the line and add it when they agree; the file is theirs.
+- A folder set up for Gemini CLI needs either the line `@AGENTS.md` in `GEMINI.md` or
+  `AGENTS.md` under `context.fileName` in `.gemini/settings.json`. The same two say when
+  neither is there.
+- A project whose block is already in `CLAUDE.md` and that has no `AGENTS.md` works for
+  Claude Code as it is. Leave it unless the user wants other agents to read the rules too;
+  then write the block into `AGENTS.md`, take it out of `CLAUDE.md` and add the line.
