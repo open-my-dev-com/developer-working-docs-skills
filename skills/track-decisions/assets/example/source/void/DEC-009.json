@@ -1,0 +1,11 @@
+{
+  "id": "DEC-009",
+  "status": "void",
+  "void": {
+    "on": "2026-12-09",
+    "by": "Kim",
+    "about": "Which editor each developer uses",
+    "wrong": "It differs from person to person, and was asked as one decision for the project.",
+    "right": "Each person sets it on their own computer. Nothing is recorded in the project."
+  }
+}

@@ -85,5 +85,11 @@
   "sort": "Ordine",
   "sort_newest": "Più recenti prima",
   "sort_oldest": "Più vecchi prima",
-  "sort_needed": "Scadenza di risposta più vicina"
+  "sort_needed": "Scadenza di risposta più vicina",
+  "status_void": "Annullato",
+  "void_about": "Di cosa si trattava",
+  "void_wrong": "Perché non doveva essere una voce",
+  "void_right": "Che cosa si fa invece",
+  "void_instead": "Richiesto di nuovo come",
+  "void_note": "Questo numero è annullato. Non è mai stato una domanda né una decisione del progetto, e nulla di ciò che è scritto qui è base di qualcosa."
 }

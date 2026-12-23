@@ -14,6 +14,13 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
+## Next
+
+- **Void numbers in the decision register.** New: `--void` of `track-decisions`. Do: look through the withdrawn
+  items of the register with the user for ones that were never a question for the project (a title such as
+  "void" or "cancelled number", a bundle of values to approve, a matter of one person). Ask which of them are to
+  be made void, and make those void with the command; the texts are written anew, with the user.
+
 ## 1.1.0
 
 - **The rules reach every agent.** Changed: the blocks of the rules and the project facts go into `AGENTS.md`; a

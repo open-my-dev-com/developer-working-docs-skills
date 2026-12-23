@@ -85,5 +85,11 @@
   "sort": "並び順",
   "sort_newest": "新しい順",
   "sort_oldest": "古い順",
-  "sort_needed": "回答期限が近い順"
+  "sort_needed": "回答期限が近い順",
+  "status_void": "欠番",
+  "void_about": "何についてだったか",
+  "void_wrong": "項目にすべきでなかった理由",
+  "void_right": "正しい方法",
+  "void_instead": "改めて尋ねた項目",
+  "void_note": "この番号は欠番です。プロジェクトの質問でも決定でもなく、ここに書かれた内容は何の根拠にもなりません。"
 }

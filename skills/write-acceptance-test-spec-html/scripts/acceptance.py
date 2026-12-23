@@ -24,7 +24,7 @@ sys.dont_write_bytecode = True                  # leave no cache files in the pl
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import render_spec as rs  # noqa: E402
 
-OUT_OF_FORCE = ("retired", "removed", "rejected", "withdrawn")
+OUT_OF_FORCE = ("retired", "removed", "rejected", "withdrawn", "void")
 
 
 def find_root(start: Path) -> Path | None:

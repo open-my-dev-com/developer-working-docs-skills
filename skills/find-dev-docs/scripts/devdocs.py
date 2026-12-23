@@ -201,7 +201,7 @@ def register(root: Path) -> list[Item]:
     for path in sorted(source.rglob("DEC-*.json"), key=lambda path: path.name) if source.is_dir() else []:
         data = load_json(path)
         if isinstance(data, dict) and data.get("id"):
-            items.append(Item("needed", str(data["id"]), str(data.get("title") or ""),
+            items.append(Item("needed", str(data["id"]), str(data.get("title") or ("void number" if data.get("status") == "void" else "")),
                               path.relative_to(root).as_posix(), str(data.get("status") or ""), flatten(data),
                               {"kind": data.get("kind"), "waiting_on": data.get("waiting_on") or []}))
     return items
@@ -1601,7 +1601,14 @@ def build_index(root: Path) -> str:
               "the same turn and say its id with it. That holds for a remark in passing and for the list of open points at "
               "the end of a piece of work alike. What the user answers on the spot needs no item: ask, and record the "
               "answer. Do not call a thing open and leave it only in the conversation; the user looks for it in the "
-              "register and it is not there."]
+              "register and it is not there.",
+              "",
+              "An item is one question that the project has to settle and that only a person can settle. So: one matter to "
+              "an item, never a list of values to approve in one go; what a requirement already answers is designed, not "
+              "asked; what differs from person to person or from computer to computer (a name, an account, a setting of "
+              "one's own) is not a decision of the project and is never an item; and an item holds no name of a person and "
+              "nothing personal beyond who has to answer. An item that should not have been one is made void with the "
+              "skill, on the user's word; a void number is never a basis for anything."]
     lines += ["", "## How an entry of a change history is worded", "",
               "The `change` of a history entry, in every document, says what is different in the document now. It does not tell "
               "what you did. Write the thing that changed and the result as a short phrase without a verb of doing, in the "
@@ -2266,7 +2273,8 @@ def decisions_now(root: Path) -> dict[str, dict]:
         if isinstance(data, dict) and data.get("id"):
             items[str(data["id"])] = {"title": str(data.get("title") or ""), "status": str(data.get("status") or ""), "path": path.relative_to(root).as_posix(),
                                       "supersedes": [str(other) for other in data.get("supersedes") or []] if isinstance(data.get("supersedes"), list) else [],
-                                      "gone": f"was {data['status']}" if data.get("status") in ("rejected", "withdrawn") else ""}
+                                      "gone": f"was {data['status']}" if data.get("status") in ("rejected", "withdrawn") else
+                                              "is a void number: it was never a decision, and nothing may rest on it" if data.get("status") == "void" else ""}
     for ident, item in items.items():
         if item["status"] in ("approved", "answered"):
             for old in item["supersedes"]:

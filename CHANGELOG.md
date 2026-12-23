@@ -3,6 +3,16 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## Next
+
+- A number of the decision register can be void (`--void`). An item that should not have been one (a list of
+  values to approve in one go, a matter of one person) was withdrawn or deleted: withdrawn left the wrong
+  question standing, deleting left a hole in the numbers. A void number keeps its number and three texts written
+  anew (what it was about, why it was wrong, what is done instead) and loses everything that was asked. It is
+  not counted, and every document that cites it is warned.
+- What may be an item is said: one matter to an item, not what a requirement answers, not what differs from
+  person to person, no name of a person in it. In the skill and in the standing rules.
+
 ## 1.1.0
 
 - The rules and the project facts go into `AGENTS.md`, whichever agent writes them. Which file to use was left to

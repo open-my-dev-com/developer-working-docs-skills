@@ -85,5 +85,11 @@
   "sort": "Thứ tự",
   "sort_newest": "Mới nhất trước",
   "sort_oldest": "Cũ nhất trước",
-  "sort_needed": "Hạn trả lời gần nhất trước"
+  "sort_needed": "Hạn trả lời gần nhất trước",
+  "status_void": "Số bỏ",
+  "void_about": "Nội dung liên quan",
+  "void_wrong": "Vì sao không nên là một mục",
+  "void_right": "Cách làm đúng",
+  "void_instead": "Hỏi lại ở mục",
+  "void_note": "Số này đã bị bỏ. Nó chưa từng là câu hỏi hay quyết định của dự án, và không nội dung nào ở đây là căn cứ cho bất cứ điều gì."
 }
