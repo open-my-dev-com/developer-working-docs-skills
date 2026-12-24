@@ -13,6 +13,8 @@ receive a change when the version changes.
   number, its name or its path. The four kinds of test stand in the order they are run in.
 
 
+## 1.1.2
+
 - The long SKILL.md files are split. The steps, the standing rules and the pointers stay in SKILL.md; what a
   step needs (the fields of the source, the layout, what to do when a requirement changed) is in a file under
   `references/` that the step names. The 28 SKILL.md together went from 593,000 to 336,000 characters. An agent

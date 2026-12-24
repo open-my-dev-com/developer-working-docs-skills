@@ -20,6 +20,8 @@ project that stops in between still is.
   nothing; the page is written again with the index.
 
 
+## 1.1.2
+
 - **An agreed requirement with a question waiting on it.** Changed: the requirements no longer render while a
   requirement has the status `agreed` and a question of the decision register still waits on it. Find: render the
   requirements with `--check`; each such requirement is named with the items that wait. Do: for each one, look
