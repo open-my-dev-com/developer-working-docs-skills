@@ -1712,6 +1712,9 @@ def build_index(root: Path) -> str:
 
 NAV = Path("docs") / "index.html"
 NAV_MARK = "<!-- dev-docs:navigation -->"
+# The pages of one document fold in the menu. A list longer than this starts folded.
+NAV_FOLD = 8
+NAV_TESTS = ("unit", "integration", "system", "acceptance")
 NAV_ORDER = ("plan", "requirements", "decisions", "rules", "design", "test", "meetings")
 NAV_PAGE = """<!DOCTYPE html>
 <html lang="__LANG__">
@@ -1733,6 +1736,18 @@ nav a.sub{padding-left:30px;font-size:13px;color:var(--muted)}
 nav a:hover{background:var(--group)}
 nav a.on{border-left-color:var(--accent);background:var(--head);color:var(--ink);font-weight:600}
 nav a.on2{border-left-color:var(--muted);background:var(--group)}
+nav input{display:block;width:calc(100% - 32px);margin:0 16px 4px;padding:5px 8px;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px}
+nav input:focus{outline:0;border-color:var(--accent)}
+nav details>summary{display:flex;gap:6px;align-items:baseline;padding:4px 16px 4px 30px;font-size:12px;color:var(--muted);cursor:pointer;list-style:none;user-select:none}
+nav details>summary::-webkit-details-marker{display:none}
+nav details>summary::before{content:"\\25B8";flex:none;width:10px}
+nav details[open]>summary::before{content:"\\25BE"}
+nav details>summary:hover{background:var(--group)}
+nav details>summary i{font-style:normal;margin-left:auto;font-variant-numeric:tabular-nums}
+nav details.has>summary{color:var(--ink);font-weight:600}
+nav details a.sub{padding-left:46px}
+nav [hidden]{display:none}
+nav p{margin:8px 16px;font-size:13px;color:var(--muted)}
 main{flex:1;display:flex;min-width:0}
 section{flex:1;display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--line)}
 section:first-child{border-left:0}
@@ -1750,6 +1765,8 @@ iframe{flex:1;width:100%;border:0;background:var(--paper)}
 <body>
 <nav>
 <h1>__TITLE__</h1>
+<input type="search" id="find" placeholder="&#8981;" aria-label="Find a document by its number, its name or its path" autocomplete="off">
+<p id="none" hidden>&#8709;</p>
 __LINKS__
 </nav>
 <main>
@@ -1761,11 +1778,69 @@ __LINKS__
   var links = Array.prototype.slice.call(document.querySelectorAll("nav a"));
   var panes = [document.getElementById("p0"), document.getElementById("p1")];
   var shown = ["", ""], active = 0;
+  // A document with many pages (one page a screen, a test specification, a meeting) has them in a list that folds, so
+  // that a hundred pages of one kind do not push every other document out of sight. A long list starts folded. What the
+  // reader opened or closed is kept for this browser; the list that holds the page on show opens by itself.
+  var folds = Array.prototype.slice.call(document.querySelectorAll("nav details"));
+  var kept = {}, store = "devdocs-nav:" + location.pathname;
+  try { kept = JSON.parse(localStorage.getItem(store) || "{}") || {}; } catch (error) { kept = {}; }
+  folds.forEach(function (fold) {
+    if (typeof kept[fold.dataset.key] === "boolean") { fold.open = kept[fold.dataset.key]; }
+    fold.addEventListener("toggle", function () {
+      // The event comes after the change, so a change made here is told apart by its mark, not by the moment.
+      if (fold.dataset.self === String(fold.open)) { delete fold.dataset.self; return; }
+      delete fold.dataset.self;
+      delete fold.dataset.forPage;
+      if (find.value) { return; }
+      kept[fold.dataset.key] = fold.open;
+      try { localStorage.setItem(store, JSON.stringify(kept)); } catch (error) { /* a browser that keeps nothing */ }
+    });
+  });
+  function set(fold, open) { if (fold.open !== open) { fold.dataset.self = String(open); fold.open = open; } }
+  var find = document.getElementById("find"), before = null;
+  function sift() {
+    var words = find.value.toLowerCase().split(/\\s+/).filter(Boolean), any = false;
+    if (words.length && !before) { before = folds.map(function (fold) { return fold.open; }); }
+    links.forEach(function (a) {
+      var text = (a.textContent + " " + decodeURI(a.getAttribute("href"))).toLowerCase();
+      a.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+      any = any || !a.hidden;
+    });
+    folds.forEach(function (fold, i) {
+      var left = !!fold.querySelector("a:not([hidden])");
+      fold.hidden = !left;
+      if (words.length) { set(fold, left); } else if (before) { set(fold, before[i]); }
+    });
+    // The reader may have opened another page while searching: its list opens again once the search is cleared.
+    if (!words.length) { before = null; paint(); }
+    Array.prototype.forEach.call(document.querySelectorAll("nav h2"), function (head) {
+      var node = head.nextElementSibling, left = false;
+      while (node && node.tagName !== "H2") {
+        left = left || (node.tagName === "A" ? !node.hidden : (node.tagName === "DETAILS" && !node.hidden));
+        node = node.nextElementSibling;
+      }
+      head.hidden = !left;
+    });
+    document.getElementById("none").hidden = any;
+  }
+  find.addEventListener("input", sift);
+  find.addEventListener("keydown", function (event) { if (event.key === "Escape") { find.value = ""; sift(); } });
   function known(path) { return links.some(function (a) { return a.getAttribute("href") === path; }); }
   function paint() {
     links.forEach(function (a) {
       var path = a.getAttribute("href");
       a.className = (a.dataset.sub ? "sub " : "") + (path === shown[active] ? "on" : (!panes[1].hidden && path === shown[1 - active] ? "on2" : ""));
+    });
+    folds.forEach(function (fold) {
+      var inside = Array.prototype.map.call(fold.querySelectorAll("a.on, a.on2"), function (a) { return a.getAttribute("href"); }).join("|");
+      var holds = !!inside;
+      fold.classList.toggle("has", holds);
+      if (find.value) { return; }
+      // The list that holds the page on show opens for it, and folds again when the reader goes elsewhere, unless the
+      // reader opened it by hand. A list the reader folded while its page is on show stays folded.
+      if (holds && !fold.open && fold.dataset.held !== inside) { set(fold, true); fold.dataset.forPage = "1"; }
+      if (!holds && fold.open && fold.dataset.forPage) { set(fold, false); delete fold.dataset.forPage; }
+      if (holds) { fold.dataset.held = inside; } else { delete fold.dataset.held; }
     });
     panes.forEach(function (pane, i) { pane.className = i === active && !panes[1].hidden ? "active" : (panes[1].hidden ? "active" : ""); });
     location.replace("#" + encodeURI(shown[0]) + (panes[1].hidden || !shown[1] ? "" : "|" + encodeURI(shown[1])));
@@ -1825,6 +1900,8 @@ __LINKS__
     show(0, known(start[0]) ? start[0] : links[0].getAttribute("href"));
     if (start[1] && known(start[1])) { panes[1].hidden = false; show(1, start[1]); }
     paint();
+    var first = document.querySelector("nav a.on");
+    if (first && first.scrollIntoView) { first.scrollIntoView({block: "nearest"}); }
   }
 }());
 </script>
@@ -1847,7 +1924,9 @@ def nav_documents(root: Path) -> list[tuple[str, str, str, bool]]:
     # The pages of a document (one screen, one test specification) stand right under their document, not after the last
     # document of the group. A document is the folder two levels down (design/screens) or, at the top, one (requirements).
     owner = lambda row: "/".join(row[1].split("/")[:2 if row[1].count("/") >= 2 else 1])
-    return sorted(found, key=lambda row: (order.get(row[0], len(order)), row[0], owner(row), row[3], row[1]))
+    # The four kinds of test stand in the order they are run in, not in that of the alphabet.
+    stage = lambda row: NAV_TESTS.index(owner(row).split("/")[-1]) if owner(row).split("/")[-1] in NAV_TESTS else 0
+    return sorted(found, key=lambda row: (order.get(row[0], len(order)), row[0], stage(row), owner(row), row[3], row[1]))
 
 
 def build_nav(root: Path) -> str:
@@ -1858,13 +1937,34 @@ def build_nav(root: Path) -> str:
     settings = load_json(root / "docs" / "devdocs.json")
     project = load_json(root / "docs" / "requirements" / "source" / "project.json")
     name = (project.get("name") or project.get("title") or "") if isinstance(project, dict) else ""
-    links, group = [], None
+    links, group, fold = [], None, None
+
+    def close() -> None:
+        nonlocal fold
+        if fold:
+            key, pages = fold
+            start = " open" if len(pages) <= NAV_FOLD else ""
+            links.append(f'<details data-key="{escape(key, quote=True)}"{start}><summary>{escape(key.split("/")[-1])}'
+                         f"<i>{len(pages)}</i></summary>")
+            links.extend(pages)
+            links.append("</details>")
+        fold = None
+
     for folder, path, title, nested in documents:
+        owner = "/".join(path.split("/")[:2 if path.count("/") >= 2 else 1])
+        if fold and (not nested or fold[0] != owner):
+            close()
         if folder != group:
             links.append(f"<h2>{escape(folder)}</h2>")
             group = folder
         sub = ' data-sub="1" class="sub"' if nested else ""
-        links.append(f'<a href="{escape(quote(path), quote=True)}"{sub} title="{escape(path, quote=True)}">{escape(title)}</a>')
+        link = f'<a href="{escape(quote(path), quote=True)}"{sub} title="{escape(path, quote=True)}">{escape(title)}</a>'
+        if nested:
+            fold = fold or (owner, [])
+            fold[1].append(link)
+        else:
+            links.append(link)
+    close()
     lang = settings.get("lang") if isinstance(settings, dict) and isinstance(settings.get("lang"), str) else "en"
     return (NAV_PAGE.replace("__MARK__", NAV_MARK).replace("__LANG__", escape(lang, quote=True))
             .replace("__TITLE__", escape(str(name) or root.name)).replace("__LINKS__", "\n".join(links)))
@@ -2170,6 +2270,7 @@ def link_ids(root: Path) -> int:
     # left alone, and so are the meetings, which record what was said.
     homes = [REQUIREMENTS, DATABASE, CODES, RULES, PROCESSES, ARCHITECTURE, REGISTER, PLAN, UI, SCREENS, ENVIRONMENT, OPERATION, API, MODULES, *SPECS.values()]
     pages = {path for home in homes if (root / home).is_dir() for path in (root / home).rglob("*.html")}
+    pages -= {root / SPECS[kind] / f"{kind}.html" for kind in LIST_KINDS}  # the lists of the specifications
     for path in sorted(pages):
         parts = path.relative_to(root).parts
         if "mock" in parts or "assets" in parts or "source" in parts or "archive" in parts:
@@ -2226,8 +2327,166 @@ def link_ids(root: Path) -> int:
     return written
 
 
+# One page for each kind of test that lists its specifications: what each one verifies, how many cases it has, when it
+# last changed. The menu holds a name only, and with a hundred specifications nobody reads a hundred names.
+# The acceptance test has its overview already (acceptance.html, written by its own skill).
+LIST_KINDS = ("unit", "integration", "system")
+LIST_MARK = "<!-- dev-docs:test-list -->"
+LIST_SOURCE = re.compile(r'<script type="application/json" id="spec-source">\s*(.*?)\s*</script>', re.S)
+LIST_WORDS = {
+    "en": {"unit": "Unit test specifications", "integration": "Integration test specifications",
+           "system": "System test specifications",
+           "id": "ID", "name": "Specification", "cases": "Cases", "changed": "Last changed", "by": "By",
+           "count": "{n} specifications", "find": "Find by number, name or what it verifies", "none": "Nothing matches."},
+    "ko": {"unit": "단위 테스트 명세 목록", "integration": "통합 테스트 명세 목록",
+           "system": "시스템 테스트 명세 목록",
+           "id": "번호", "name": "명세", "cases": "케이스", "changed": "마지막 변경", "by": "작성자",
+           "count": "명세 {n}개", "find": "번호, 이름, 검증 내용으로 찾기", "none": "맞는 명세가 없습니다."},
+    "ja": {"unit": "単体テスト仕様書一覧", "integration": "結合テスト仕様書一覧",
+           "system": "システムテスト仕様書一覧",
+           "id": "番号", "name": "仕様書", "cases": "ケース", "changed": "最終変更", "by": "作成者",
+           "count": "仕様書 {n}件", "find": "番号、名称、検証内容で探す", "none": "該当する仕様書がありません。"},
+}
+LIST_PAGE = """<!DOCTYPE html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+__MARK__
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root{--ink:#18222d;--muted:#5d6b78;--line:#cdd6dc;--head:#e8eef0;--group:#f3f6f7;--paper:#fff;--accent:#0b6b5d}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 32px 48px;font:14px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans KR","Noto Sans JP",sans-serif;color:var(--ink);background:var(--paper)}
+h1{font-size:22px;margin:0 0 4px}
+p.count{margin:0 0 16px;color:var(--muted)}
+input{display:block;width:100%;max-width:420px;margin:0 0 14px;padding:7px 10px;font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:4px}
+input:focus{outline:0;border-color:var(--accent)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--head);font-weight:600;white-space:nowrap;cursor:pointer;user-select:none}
+th[aria-sort=ascending]::after{content:" \\25B4"}
+th[aria-sort=descending]::after{content:" \\25BE"}
+td.id{white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.d{white-space:nowrap}
+td b{display:block}
+td span{color:var(--muted)}
+a{color:var(--accent)}
+tr[hidden]{display:none}
+p.none{color:var(--muted)}
+@media print{input{display:none}}
+</style>
+</head>
+<body>
+<h1>__TITLE__</h1>
+<p class="count">__COUNT__</p>
+<input type="search" id="find" placeholder="__FIND__" aria-label="__FIND__" autocomplete="off">
+<table>
+<thead><tr><th data-kind="text">__ID__</th><th data-kind="text">__NAME__</th><th data-kind="number">__CASES__</th><th data-kind="text">__CHANGED__</th><th data-kind="text">__BY__</th></tr></thead>
+<tbody>
+__ROWS__
+</tbody>
+</table>
+<p class="none" id="none" hidden>__NONE__</p>
+<script>
+(function () {
+  var body = document.querySelector("tbody"), rows = Array.prototype.slice.call(body.rows);
+  var find = document.getElementById("find");
+  find.addEventListener("input", function () {
+    var words = find.value.toLowerCase().split(/\\s+/).filter(Boolean), any = false;
+    rows.forEach(function (row) {
+      var text = row.textContent.toLowerCase();
+      row.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+      any = any || !row.hidden;
+    });
+    document.getElementById("none").hidden = any;
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("th"), function (head, column) {
+    head.addEventListener("click", function () {
+      var down = head.getAttribute("aria-sort") === "ascending", number = head.dataset.kind === "number";
+      Array.prototype.forEach.call(document.querySelectorAll("th"), function (other) { other.removeAttribute("aria-sort"); });
+      head.setAttribute("aria-sort", down ? "descending" : "ascending");
+      rows.sort(function (a, b) {
+        var x = a.cells[column].dataset.sort || a.cells[column].textContent, y = b.cells[column].dataset.sort || b.cells[column].textContent;
+        var order = number ? Number(x) - Number(y) : x.localeCompare(y);
+        return down ? -order : order;
+      });
+      rows.forEach(function (row) { body.appendChild(row); });
+    });
+  });
+}());
+</script>
+__FRAME__
+</body>
+</html>
+"""
+
+
+def test_list_rows(folder: Path) -> list[dict]:
+    """What the list says of each specification under one kind of test, read from the source each page carries."""
+    rows = []
+    for page in sorted(folder.glob("*/*.html")):
+        if page.stem != page.parent.name:
+            continue
+        match = LIST_SOURCE.search(read(page))
+        try:
+            spec = json.loads(match.group(1).replace("<\\/", "</")) if match else None
+        except ValueError:
+            spec = None
+        if not isinstance(spec, dict):
+            continue
+        scenarios = spec.get("scenarios")
+        if isinstance(scenarios, list):
+            cases = sum(len(one.get("cases") or []) for one in scenarios if isinstance(one, dict))
+        else:
+            cases = len(spec.get("cases") or [])
+        changed = str(spec.get("updated") or "") or str(spec.get("date") or "")
+        rows.append({"code": str(spec.get("code") or page.stem), "href": f"{page.parent.name}/{page.name}",
+                     "title": str(spec.get("title") or ""), "summary": str(spec.get("summary") or ""), "cases": cases,
+                     "changed": changed, "by": str((spec.get("updated") and spec.get("updated_by")) or spec.get("author") or "")})
+    return rows
+
+
+def write_test_lists(root: Path) -> list[Path]:
+    """Write docs/test/<kind>/<kind>.html for the unit, integration and system tests that have specifications, and take away the list of a
+    kind that has none left. A page of that name which is not this one is left alone."""
+    settings = load_json(root / "docs" / "devdocs.json")
+    lang = settings.get("lang") if isinstance(settings, dict) and isinstance(settings.get("lang"), str) else "en"
+    words = LIST_WORDS.get(lang, LIST_WORDS["en"])
+    written = []
+    for kind in LIST_KINDS:
+        home = SPECS[kind]
+        path = root / home / f"{kind}.html"
+        old = read(path)
+        if old and LIST_MARK not in old:
+            continue
+        rows = test_list_rows(root / home) if (root / home).is_dir() else []
+        if not rows:
+            if old:
+                path.unlink()
+            continue
+        cells = "\n".join(
+            f'<tr><td class="id"><a href="{escape(quote(row["href"]), quote=True)}">{escape(row["code"])}</a></td>'
+            f'<td><b>{escape(row["title"])}</b><span>{escape(row["summary"])}</span></td>'
+            f'<td class="n" data-sort="{row["cases"]}">{row["cases"]}</td><td class="d">{escape(row["changed"])}</td>'
+            f'<td>{escape(row["by"])}</td></tr>' for row in rows)
+        text = LIST_PAGE
+        for key, value in (("MARK", LIST_MARK), ("LANG", escape(lang, quote=True)), ("TITLE", escape(words[kind])),
+                           ("COUNT", escape(words["count"].replace("{n}", str(len(rows))))), ("FIND", escape(words["find"], quote=True)),
+                           ("ID", escape(words["id"])), ("NAME", escape(words["name"])), ("CASES", escape(words["cases"])),
+                           ("CHANGED", escape(words["changed"])), ("BY", escape(words["by"])), ("NONE", escape(words["none"])),
+                           ("FRAME", ID_FRAME), ("ROWS", cells)):
+            text = text.replace(f"__{key}__", value)
+        if text != old:
+            path.write_text(text, encoding="utf-8")
+            written.append(path)
+    return written
+
+
 def write_index(root: Path) -> bool:
     """Write the index if it changed. Returns True when the file was written."""
+    write_test_lists(root)
     write_nav(root)
     write_readme(root)
     link_ids(root)

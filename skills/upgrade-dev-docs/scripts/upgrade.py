@@ -263,7 +263,9 @@ def cmd_apply(args: argparse.Namespace) -> int:
     if index.is_file():
         subprocess.run([sys.executable, "-B", str(index), "index", "--root", str(root)], capture_output=True, text=True, check=False)
     (root / WORK).unlink()
-    tests = sum(1 for _ in (root / "docs" / "test").rglob("*.html")) if (root / "docs" / "test").is_dir() else 0
+    # A page right under the folder of a kind is the list or the overview of its specifications, not one of them.
+    tests = (sum(1 for page in (root / "docs" / "test").rglob("*.html") if len(page.relative_to(root / "docs" / "test").parts) > 2)
+             if (root / "docs" / "test").is_dir() else 0)
     if tests:
         print(f"{tests} test specification page(s) were not rendered again: each takes the new form when it is next edited")
     print(f"recorded in {SETTINGS.as_posix()}: the documents are at {now}, with what was done and what was skipped. Nothing was "
