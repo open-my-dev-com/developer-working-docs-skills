@@ -2,6 +2,13 @@
 
 What each file under `docs/design/api/source/` holds, field by field. Read this before you write or change one of them; `SKILL.md` says when.
 
+## Contents
+
+- project.json
+- common.json
+- externals.json
+- apis/API-ORD-021.json
+
 ## project.json
 
 `title`, `lang`, `summary`, `version` (of the API, for the OpenAPI file), `status` (`draft`,

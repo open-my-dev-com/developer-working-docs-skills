@@ -2,6 +2,13 @@
 
 Read with step 5, and again whenever a question is registered, moved or settled.
 
+## Contents
+
+- Where a statement comes from
+- Where open questions are kept
+- Who a question goes to
+- While a question is open
+
 ## Where a statement comes from
 
 Everything the document states is either from the material or marked as not yet settled.

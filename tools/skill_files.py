@@ -3,7 +3,8 @@
 
 A skill's SKILL.md stays in the conversation for as long as the session lasts and comes back after every summary of
 it, so it holds the steps and what applies throughout; what belongs to one step or one situation is in a file under
-references/ that is read at that step. That only works when SKILL.md says the file exists.
+references/ that is read at that step. That only works when SKILL.md says the file exists: a file that is only
+named in another reference file may be read in part. A long reference file lists what it holds at its top.
 
     python3 tools/skill_files.py            the check
     python3 tools/skill_files.py --sizes    also print the size of every SKILL.md, largest first
@@ -24,6 +25,10 @@ def main() -> int:
         for path in sorted((skill / "references").glob("*.md")) if (skill / "references").is_dir() else []:
             if f"references/{path.name}" not in text:
                 problems.append(f"{skill.name}: references/{path.name} is not named in SKILL.md, so nothing leads to it")
+            body = path.read_text(encoding="utf-8")
+            if body.count("\n") > 100 and "## Contents" not in body and body.count("\n## ") > 1 and path.name != "upgrade-notes.md":
+                problems.append(f"{skill.name}: references/{path.name} has over 100 lines and no '## Contents' at its top; a reader who "
+                                "looks at the start of it does not see what it holds")
     if "--sizes" in sys.argv:
         for size, lines, name in sorted(sizes, reverse=True):
             print(f"{size:>7,} chars {lines:>4} lines  {name}")

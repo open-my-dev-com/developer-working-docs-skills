@@ -26,6 +26,14 @@ docs/requirements/
 
 `assets/example/` holds a complete example of this tree with its rendered output.
 
+## Contents
+
+- Ids
+- A requirement file
+- Sources
+- Project files
+- Language
+
 ## Ids
 
 `REQ-<AREA>-<NNN>`: the area code (2 to 4 uppercase letters or digits) and a three digit

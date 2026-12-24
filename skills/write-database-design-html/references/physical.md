@@ -2,6 +2,11 @@
 
 Read before writing a physical definition.
 
+## Contents
+
+- What differs between products
+- How many rows
+
 ## What differs between products
 
 The renderer knows very little about any product, on purpose: what it knew would be out of
