@@ -92,83 +92,14 @@ A **scenario** is one piece of the customer's work ("Taking an order by telephon
 
 ### Codes
 
-- **Spec code** `UAT-<AREA>`: the code of the requirement area (`UAT-ORD` for the area
-  `order(ORD)`). One specification per area. The renderer refuses a code that is not an area.
-- **Case code**: the spec code plus a two digit number from `01`, through the whole spec.
+The codes of a spec, a scenario and a case are described in `references/spec-json.md`, with the file they are written in.
 
 ## 3. Write the spec JSON
 
-See `assets/example.json` for a complete file and `assets/example.html` for what it renders to.
-
-```json
-{
-  "lang": "en",
-  "code": "UAT-ORD",
-  "title": "Order handling",
-  "date": "2026-12-11",
-  "author": "",
-  "updated": "",
-  "updated_by": "",
-  "history": [ { "date": "2026-12-11", "author": "", "changes": ["Initial version"] } ],
-  "summary": "Who judges what in this area.",
-  "scope": ["The requirements of the area Order handling.", "Not included: the other areas."],
-  "environment": ["Which environment, with what data.", "Whose accounts."],
-  "entry_criteria": ["What has to be finished before the customer starts."],
-  "exit_criteria": ["What has to hold for the acceptance of this area to be complete."],
-  "signoff": { "verdict": "", "by": "", "on": "", "conditions": [] },
-  "scenarios": [
-    { "title": "Taking an order by telephone",
-      "description": "A clerk takes an order while the customer is on the line.",
-      "preconditions": ["You are logged in with your own account"],
-      "cases": [
-        { "code": "UAT-ORD-01",
-          "title": "An order for goods in stock",
-          "purpose": "The everyday case: the order is saved and the stock goes down.",
-          "covers": [ { "requirement": "REQ-ORD-001", "criteria": [1, 2] } ],
-          "steps": [
-            { "action": "Open [Orders] > [New order], enter an order for 2 pieces of `P-100` and click [Save].",
-              "checks": [
-                { "expected": "The order is saved and shows the status `Received`.",
-                  "result": "", "executed_on": "", "executed_by": "" }
-              ] }
-          ] }
-      ]}
-  ]
-}
-```
-
-- `covers` is required on every case: the requirement and the numbers of its acceptance
-  criteria the case shows, counted from 1 in the order the requirement lists them. The
-  renderer refuses a requirement that does not exist or was retired and a number the
-  requirement does not have, and prints the text of each criterion in the case so the
-  customer reads what they are judging.
-- `scope`, `environment` and `exit_criteria` are required, `entry_criteria` is expected.
-  They replace a separate test plan. Take them from the user or the contract; when you
-  propose them, say so. What counts as accepted is the customer's to decide.
-- `signoff` stays empty until the customer has judged the area (see below).
-- `date`, `author`: who first wrote the spec and when. Never change them when editing.
-- Leave `result`, `executed_on` and `executed_by` empty when writing a spec.
-- Screen labels go in square brackets exactly as shown, literal values in backticks.
-
-Rules for scenarios and cases:
-
-- A scenario's `description` says what piece of work it is, in the customer's words.
-- Preconditions state what must be true before step 1. What holds for every case of a
-  scenario goes into the scenario's `preconditions`.
-- A step is one thing the customer does; its `checks` are what they should then see, one
-  observation each. State each expected result as what appears where. Every case needs at
-  least one check.
-- Keep steps at the level of the work. "Enter an order for 2 pieces of `P-100`" is enough
-  for someone who was shown the screens; field by field instructions belong to the
-  integration test.
-
-### Labels
-
-The fixed words of the page come from `labels/<lang>.json`. If a file exists for the language
-(list the folder; a regional code such as `pt-BR` falls back to `pt`), setting `lang` is all
-that is needed. For any other language, read `labels/en.json` and add a `labels` object to
-the spec JSON that translates every key; the script refuses to render while one is missing.
-`labels` in the spec also overrides single keys when the user prefers different wording.
+**Read `references/spec-json.md` before you write or change the spec**: every field of the file, how each text is
+written so that the person who runs the test can follow it without having seen the code, and the labels.
+`assets/example.json` is a complete file and `assets/example.html` what it renders to. Do not write a field from
+memory.
 
 ## 4. Render
 
@@ -208,78 +139,9 @@ have nothing to judge them by, and which conditions in the head you proposed you
 
 ## Updating an existing spec
 
-The rendered HTML carries its own source, including any results saved in the browser, so
-always start from the file in the folder rather than from an older JSON:
-
-```bash
-python3 <skill-dir>/scripts/render_spec.py --extract "docs/test/acceptance/order(ORD)/UAT-ORD.html" -o spec.json
-```
-
-Edit the JSON, then render into the same base folder. The Markdown is regenerated, so never
-edit the `.md` files by hand.
-
-**Changing the specification** (cases, steps, expected results):
-
-- Set `updated` and `updated_by`, and add what changed to `history`, one short sentence per
-  change, naming the case codes. If an entry with today's date and the same author exists,
-  append to its `changes`. Never edit or remove earlier entries.
-- New cases take the next unused number, wherever in the document they are placed. Never
-  renumber existing cases. A removed case's code is retired and not reused.
-- When a step or one of its expected results changes, clear the `result`, `executed_on`,
-  `executed_by` and `measured` of the checks it affects: a result recorded against the old
-  wording no longer says anything.
-
-**Recording a test run**
-
-The customer can record a run without you: in the browser, each expected result has a result
-selector, a date field and a name field (and a field for the measured value where a target
-is set), and the Save button writes the file (on browsers that cannot write in place, it
-downloads a copy to put back in the folder). After that the Markdown is out of date. When
-the user says results were saved in the HTML, bring the folder back in step with it:
-
-```bash
-python3 <skill-dir>/scripts/render_spec.py --sync "docs/test/acceptance/order(ORD)/UAT-ORD.html"
-```
-
-When the user instead tells you the results, set each check's `result` to `OK` or `NG` with
-`executed_on` and `executed_by`. Record only what the user reports. Never fill in a result
-yourself. Recording results is not a change to the specification: do not touch `updated`,
-`updated_by`, or `history`.
-
-**Running the test again (another round)**
-
-A test is run more than once: after a fix, and again before a release to see that nothing
-that worked has stopped working. The record of the earlier run is evidence and must not be
-overwritten. Before a new run starts:
-
-```bash
-python3 <skill-dir>/scripts/render_spec.py --extract "docs/test/acceptance/order(ORD)/UAT-ORD.html" -o spec.json
-python3 <skill-dir>/scripts/render_spec.py spec.json --new-round
-python3 <skill-dir>/scripts/render_spec.py spec.json --out-dir docs/test/acceptance
-```
-
-`--new-round` moves every recorded result, with its date, tester and measured value, into
-the `earlier` list of its check and empties the record. The page shows the current run in
-the record cells and the earlier runs folded under each expected result. Start a new round
-only when the user says a new run begins; a single case repeated after a fix inside the same
-run is recorded by changing its result. Never edit or remove an entry of `earlier`.
-
-**Recording the verdict**
-
-When the customer has judged the area, record it in `signoff`, then render and run
-`acceptance.py`:
-
-```json
-"signoff": { "verdict": "conditional", "by": "Name and role of the person on the customer's side", "on": "2026-12-20",
-             "conditions": ["UAT-ORD-02 is run again after the fix, by 2027-01-10."] }
-```
-
-- `verdict`: `accepted`, `conditional` (accepted with conditions) or `rejected`.
-- `by` and `on` are required: the person on the customer's side who gave it and the date.
-- `accepted` is refused while a case is not OK. Accepting with something open is
-  `conditional`, with each condition written out.
-- Record only a verdict the user reports the customer gave. Never set one yourself, and
-  never infer it from the results being all OK.
+The rendered HTML carries its own source, including any results saved in the browser. **Read
+`references/updating.md` before you change a spec that exists**: how the source is taken out of the page, what is
+kept, and how the change is recorded.
 
 ## When the customer has its own format
 

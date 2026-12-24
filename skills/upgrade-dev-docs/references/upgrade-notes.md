@@ -14,6 +14,19 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
+## 1.1.2
+
+- **An agreed requirement with a question waiting on it.** Changed: the requirements no longer render while a
+  requirement has the status `agreed` and a question of the decision register still waits on it. Find: render the
+  requirements with `--check`; each such requirement is named with the items that wait. Do: for each one, look
+  at the waiting item with the user. If it is still open, set the requirement to `reviewing` with a history entry
+  that says so. If it was answered and the register was not brought up to date, settle the item with
+  `track-decisions`. Do not take the item out of `decisions` to make the render pass.
+- **Values the design can set.** Changed: they are not items of the decision register. Do: look through the
+  waiting proposals with the user for ones that only ask to approve such a value (rows on a page, a date format,
+  a default order, a time limit). For each the user agrees with, write the value into the design it belongs to
+  and withdraw the item, or make it void if it was never a question for the project.
+
 ## 1.1.1
 
 - **Void numbers in the decision register.** New: `--void` of `track-decisions`. Do: look through the withdrawn

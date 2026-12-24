@@ -23,6 +23,23 @@ systems, network, domains and certificates, servers and middleware, data stores,
 services, build and release tooling, monitoring and logs, developers' working environment,
 licences and contracts.
 
+## Contents
+
+- Before any area: naming
+- Accounts and organisation (`accounts`)
+- Accounts of people (`people`)
+- Authentication between systems (`service_auth`)
+- Network (`network`)
+- Domains and certificates (`domain`)
+- Servers and middleware (`compute`)
+- Data stores (`data`)
+- External services (`external`)
+- Build and release tooling (`delivery`)
+- Monitoring and logs (`monitoring`)
+- Developers' working environment (`workstation`)
+- Licences and contracts (`licence`)
+- How the code is set up (when the infrastructure is code)
+
 ## Before any area: naming
 
 - Is there a naming standard? If not: the pattern for names, what marks the environment,

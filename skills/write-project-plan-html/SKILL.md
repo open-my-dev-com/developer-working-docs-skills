@@ -43,65 +43,9 @@ Nothing is in the plan because projects usually have it.
 
 ## How the effort is estimated
 
-Effort is in person-months, in steps the user is comfortable with (0.5, 0.2). One
-person-month is one person working one month. The buffer is in the same unit. The document
-writes the unit beside every figure and in every column heading.
-
-The work is done together with AI coding tools, and the estimates are made on that footing
-from the start. State this once, as a premise of the plan. Do not put a conventional
-estimate beside it and do not write how much was saved.
-
-An estimate is your proposal, and the user decides.
-
-1. Read what exists for the task: the requirements, their acceptance criteria, the process,
-   the architecture, the database design. Count what can be counted (screens, tables,
-   interfaces, steps).
-2. Propose a figure and say what it rests on. Lean to the generous side; a plan that is too
-   tight does more harm than one with room in it.
-3. When the user is sure, write `months`. When they are not, write `min` and `max`; the
-   schedule uses the high end.
-4. **When the user cannot say either**, do not stop and do not guess in silence. Talk it
-   through: what is known, what it resembles, what would make it larger. Agree on a figure
-   for now, write it with `"provisional": true`, and write in `revisit` when it is looked at
-   again (after which design, at which milestone). The document lists these separately.
-5. When the estimate depends on an answer nobody present has (a provider not chosen, a rule
-   not decided), register a question and put its id under `decisions`. Give a range that
-   covers both answers when you can; the task then shows as waiting.
-
-Never write a figure from memory of what such work "normally" takes without saying that
-this is where it comes from.
-
-### Buffer
-
-Slack is one visible line per phase, never hidden inside the tasks. The user sets how much:
-ask, and write `buffer` with `percent` or `months` and the `reason`. There is no default.
-A plan cannot be confirmed until every phase says how much it holds; 0 is an answer.
-
-### People
-
-How long the plan takes depends on who works on it. Each phase has a `team`: the roles, how
-many people in each (0.5 for half of someone's time), and the names when they are known. A
-bare head count is not enough; the reader has to see who the plan counts on.
-
-Read the team from `AGENTS.md` or `CLAUDE.md` when it is there, show it to the user, and
-ask whether it holds for this plan. Write who confirmed it and when in `team_basis`. Do not
-name the file in the plan: the document may go to the customer, and a file name tells them
-nothing. The same goes for `premises`, `basis` and `reason`.
-
-A task takes one person unless it says otherwise; the renderer never puts more people to
-work at once than the team has.
-
-When the team is not decided yet, do the same as with an estimate nobody is sure of:
-
-1. **Settle it for now.** Talk it through with the user and agree on a team to plan with.
-   Write it with `"provisional": true` and `revisit` in `team_basis` (after the contract, at
-   kickoff). The dates are worked out from it and the document marks the team as provisional.
-2. **Somebody else decides** (the company, the customer). Register the question and list
-   its id under the phase's `decisions`, next to the provisional team. The plan cannot be
-   confirmed until the answer is in.
-3. **No team can even be assumed.** Leave `team` out and list the question's id under
-   `decisions`. The effort of the phase stands; its dates, and those of every phase after
-   it, are shown as waiting for the team. Do not put in a number just to get dates.
+Read `references/estimating.md` before you estimate or change an estimate: the unit, what an estimate rests on and how
+it is recorded, the buffer as one visible line per phase, and how the people of a phase turn effort into time.
+No estimate is made smaller to fit a date.
 
 ## Workflow
 
@@ -117,7 +61,7 @@ When the team is not decided yet, do the same as with an estimate nobody is sure
    requirements this project has.
 4. **Order.** Write `after` only where one task truly needs another finished. Leave the
    rest to the renderer.
-5. **Estimate** each task as described above, one at a time, with the user.
+5. **Estimate** each task as `references/estimating.md` describes, one at a time, with the user.
 6. **Milestones.** Ask which dates were promised to whom, and what has to be there on that
    day. A milestone follows tasks or the end of a phase; a promised date goes in `date`.
 7. **Render and look.** Run the renderer and read its warnings: a requirement no task
@@ -144,104 +88,9 @@ docs/plan/
 └── plan.md          generated
 ```
 
-### project.json
-
-```json
-{
-  "title": "Online shop: project plan",
-  "lang": "en",
-  "status": "draft",
-  "summary": "The first, rough plan: two phases, their large tasks and effort.",
-  "start": "2027-01-11",
-  "estimate_basis": "Worked out with Kim in the discussion of 2026-12-08.",
-  "premises": [
-    "The work is done together with AI coding tools, and the effort is estimated on that footing.",
-    "Two developers work on it full time."
-  ],
-  "not_planned": [ { "id": "REQ-ADM-002", "reason": "Moved to the next contract (meeting of 2026-12-03)." } ],
-  "history": [ { "date": "2026-12-08", "summary": "First plan.", "by": "Kim" } ]
-}
-```
-
-- `start`: leave it out while it is not known. The time line then counts months from the
-  start ("Month 3") and fixed dates cannot be checked.
-- `premises`: required. What the plan assumes, each a sentence the customer could read.
-- `not_planned`: requirements left out on purpose, with the reason. Any other requirement
-  without a task is reported.
-- `requirements_root`, `decisions_root`: only when those documents are not under
-  `docs/requirements` and `docs/decisions`.
-- `labels`: label texts for a language that has no file under `labels/`.
-
-### phases.json
-
-```json
-[
-  { "key": "phase1", "name": "Phase 1: members and orders",
-    "goal": "Members can sign up, order and cancel.",
-    "team": [ { "role": "Backend developer", "name": "Kim", "people": 1 },
-              { "role": "Frontend developer", "name": "Lee", "people": 1 } ],
-    "team_basis": { "by": "Kim", "on": "2026-12-08" },
-    "buffer": { "percent": 20, "reason": "Set by Kim on 2026-12-08." } }
-]
-```
-
-`team_basis` takes `"provisional": true` with `revisit` for a team agreed only for now.
-`decisions` lists register items the phase waits for.
-
-Phases follow one another in the order written. `start_month` (months from the start of
-the project) places a phase elsewhere, for instance to overlap with the one before.
-
-### wbs.json
-
-```json
-[
-  { "id": "W-5", "name": "Orders", "phase": "phase1", "kind": "build",
-    "requirements": ["REQ-ORD-001"],
-    "children": [
-      { "id": "W-5-1", "name": "Ordering and payment",
-        "requirements": ["REQ-ORD-001"], "after": ["W-3-1"], "decisions": ["DEC-021"],
-        "estimate": { "min": 0.6, "max": 0.9,
-                      "basis": "The payment provider is not chosen. The high end is for one without a test environment." } },
-      { "id": "W-5-2", "name": "Order cancellation",
-        "requirements": ["REQ-ORD-002"], "after": ["W-5-1"],
-        "estimate": { "months": 0.3, "basis": "Half of W-5-1: the same screens, no payment call." } }
-    ] }
-]
-```
-
-- `id`: `W-1`, and `W-1-2`, `W-1-2-3` beneath it, joined with hyphens. An id is never reused.
-- `kind`: `design`, `build`, `test`, `environment`, `management`, `release`, `other`.
-  A task under another takes its `phase` and `kind` unless it gives its own.
-- `requirements` for `design` and `build`; `reason` for the others.
-- `estimate`: only on tasks with nothing under them. `months`, or `min` and `max`; `basis`;
-  `provisional` with `revisit`.
-- `people`: how many work on it at once (default 1). The task lasts effort divided by people.
-- `after`: ids of tasks that must be finished first.
-- `span`: `"phase"` for work done alongside everything else for the length of the phase,
-  such as management. It takes nobody away from the other tasks.
-- `decisions`: ids of register items the task waits for.
-
-### milestones.json
-
-```json
-[
-  { "key": "open1", "name": "Phase 1 go-live", "end_of": "phase1",
-    "with": "Customer: purchasing team",
-    "date": "2027-04-01", "date_basis": "Asked for at the kickoff meeting, 2026-12-03",
-    "deliverables": ["Members and orders in production", "Integration test results"] }
-]
-```
-
-`after` (task ids) or `end_of` (a phase) says what the milestone follows. `date` is only for
-a date somebody committed to; the document shows it beside the date the plan reaches.
-
-## A detailed WBS
-
-Only when the user asks for it. Break a task into the tasks beneath it (three levels at
-most), move the estimate down to them, and let the upper task become their sum. Keep the
-ids of the first cut; they may already be cited elsewhere. If the sum differs from the
-first estimate, say so and let the user decide which stands; do not adjust the parts to
-match.
+**Before you write or change a file of the source, read `references/source.md`**: every field of `project.json`,
+`phases.json`, `wbs.json` and `milestones.json` with an example, and the detailed WBS, which is written only when the
+user asks for it. Do not write a field from memory.
 
 ## Render
 
