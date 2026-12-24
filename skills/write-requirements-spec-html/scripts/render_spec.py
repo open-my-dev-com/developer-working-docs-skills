@@ -438,7 +438,7 @@ def attach_register(root: Path, data: dict) -> None:
             if entry is None:
                 data["problems"].append(f"{ident}: {key} is not in the decision register")
             elif entry.get("status") == "waiting":
-                asked.append({"id": key, "text": str(entry.get("question") or entry.get("summary") or ""),
+                asked.append({"id": key, "kind": str(entry.get("kind") or "question"), "text": str(entry.get("question") or entry.get("summary") or ""),
                               "question": f'{key} ' + str(entry.get("question") or entry.get("summary") or ""),
                               "waiting_on": entry.get("waiting_on") or [], "progress": entry.get("progress") or []})
         item["open_questions"] = asked
@@ -632,8 +632,16 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             warnings.append(f"{ident}: status 'reviewing' with no waiting item of the decision register listed under 'decisions': "
                             "say what is being decided and who is asked, or the status is 'unreviewed'")
         if item.get("status") == "agreed":
-            if item.get("open_questions"):
-                warnings.append(f"{ident}: agreed but still has open questions")
+            asked = [q["id"] for q in item.get("open_questions", []) if q.get("kind") == "question"]
+            proposed = [q["id"] for q in item.get("open_questions", []) if q.get("kind") != "question"]
+            if asked:
+                errors.append(f"{ident}: status 'agreed', but {', '.join(asked)} of the decision register still "
+                              f"{'waits' if len(asked) == 1 else 'wait'} on it. A requirement with a question waiting on it is "
+                              "'reviewing', also when the people who decide said they want it: set the status to 'reviewing' "
+                              "and write in the history what they said; it becomes 'agreed' when its questions are answered")
+            if proposed:
+                warnings.append(f"{ident}: agreed, and {', '.join(proposed)} of the decision register "
+                                f"{'proposes' if len(proposed) == 1 else 'propose'} a change to it that nobody has answered yet")
             if not item.get("acceptance"):
                 warnings.append(f"{ident}: agreed but has no acceptance criteria")
         if item.get("status") == "retired" and item.get("open_questions"):

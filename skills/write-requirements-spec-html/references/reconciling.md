@@ -40,8 +40,9 @@ it into the settled requirement as "and possibly a phone number" either, because
 requirement can no longer be agreed or tested.
 
 When the answer arrives, the requirement moves on with a history entry based on the new
-material: to `agreed` if wanted, to `retired` if not. Either way its questions are settled
-in the register, since nothing is left to ask.
+material: to `agreed` if wanted and no other question waits on it, to `retired` if not. An
+answer to one question does not make a requirement agreed while another question still waits
+on it: it stays `reviewing`, and the history says what was answered.
 
 Choose the status by what is actually happening:
 
@@ -50,5 +51,6 @@ Choose the status by what is actually happening:
 | Found in the material, nobody has discussed it yet | `unreviewed` |
 | Someone has to decide or answer, and it is in progress | `reviewing` |
 | Decided to set it aside for now, with no one working on it | `on_hold` |
-| Asked for or accepted by the people who decide, in whatever words | `agreed` |
+| Asked for or accepted by the people who decide, in whatever words, and no question waits on it | `agreed` |
+| Asked for or accepted, and a question of the decision register still waits on it | `reviewing` |
 | Decided against, or replaced | `retired` |

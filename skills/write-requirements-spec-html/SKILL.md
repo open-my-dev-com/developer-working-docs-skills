@@ -86,8 +86,10 @@ Extract the need behind it, and confirm that reading in step 5 if it is not obvi
 seldom given as orders: "I'd like it to...", "it would be good if...", "it should..." is how
 they are said. When the user who decides the matter says one, write it as a requirement with
 status `agreed`; do not leave it `unreviewed` or `reviewing`, and do not ask them to confirm
-that they meant it. What stays open is only what they left open in it (a number, a case
-they did not speak to): that part is a question, the rest is agreed.
+that they meant it. What they left open in it (a number, a case they did not speak to) is a
+question in the decision register, and while a question waits on a requirement its status is
+`reviewing`: write in the history that they want it, and set `agreed` when the last question
+on it is answered. The renderer refuses an agreed requirement with a question waiting on it.
 
 ## 3. Place each requirement
 
@@ -113,7 +115,7 @@ from (the tool's question dialog when it has one). Ask about:
 
 Never fill a gap with an assumption. What the user cannot answer yet is recorded as an open
 question (`references/questions.md`, "Where open questions are kept"). A requirement with a question waiting on it has the status
-`reviewing`; one nobody has looked at yet, with nothing asked, is `unreviewed`.
+`reviewing`, also when the people who decide said they want it; one nobody has looked at yet, with nothing asked, is `unreviewed`.
 
 Four things look like help and are the same filling of a gap:
 

@@ -56,8 +56,19 @@ What follows from that:
 
 - **One matter to an item.** Never a list of values with "approve these". A dozen values
   in one item cannot be answered: most of them you can set from the requirements, and the
-  few that needed a person are lost among the rest. Set what the requirements settle,
-  write it into the design, and add one item for each matter that is left.
+  few that needed a person are lost among the rest. Set what the requirements settle
+  and what the design can set (next point), write it into the design, and add one item
+  for each matter that still needs a person.
+- **Not a value the design can set.** That no requirement states a value does not make it
+  a matter for a person. Rows on a page, the format a date is shown in, the default order
+  of a list, how long a request waits before it is given up: whichever value is chosen,
+  what the customer gets is the same, and changing it later costs one line. The designer
+  sets such a value and writes it into the design. An item is for a value whose answer
+  changes what the customer gets, the cost, the schedule or the work of another team. The
+  test: "if this value turns out wrong, is it put right by changing one line of the
+  design?" If yes, it is not an item. The same holds when the user says they want values
+  approved: say which ones went into the design, and add an item only for one that passes
+  the test.
 - **Not what a requirement already answers.** That is designed, not asked.
 - **Not what differs from person to person or from computer to computer.** Which name
   someone signs with, which account, a setting of their own tool: each person sets it for
