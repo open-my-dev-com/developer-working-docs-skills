@@ -3,7 +3,7 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
-## Next
+## 1.1.2
 
 - The long SKILL.md files are split. The steps, the standing rules and the pointers stay in SKILL.md; what a
   step needs (the fields of the source, the layout, what to do when a requirement changed) is in a file under

@@ -14,7 +14,7 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
-## Next
+## 1.1.2
 
 - **An agreed requirement with a question waiting on it.** Changed: the requirements no longer render while a
   requirement has the status `agreed` and a question of the decision register still waits on it. Find: render the
