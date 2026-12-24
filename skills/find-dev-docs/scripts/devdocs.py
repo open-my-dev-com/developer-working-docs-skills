@@ -1712,6 +1712,9 @@ def build_index(root: Path) -> str:
 
 NAV = Path("docs") / "index.html"
 NAV_MARK = "<!-- dev-docs:navigation -->"
+# The pages of one document fold in the menu. A list longer than this starts folded.
+NAV_FOLD = 8
+NAV_TESTS = ("unit", "integration", "system", "acceptance")
 NAV_ORDER = ("plan", "requirements", "decisions", "rules", "design", "test", "meetings")
 NAV_PAGE = """<!DOCTYPE html>
 <html lang="__LANG__">
@@ -1733,6 +1736,18 @@ nav a.sub{padding-left:30px;font-size:13px;color:var(--muted)}
 nav a:hover{background:var(--group)}
 nav a.on{border-left-color:var(--accent);background:var(--head);color:var(--ink);font-weight:600}
 nav a.on2{border-left-color:var(--muted);background:var(--group)}
+nav input{display:block;width:calc(100% - 32px);margin:0 16px 4px;padding:5px 8px;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px}
+nav input:focus{outline:0;border-color:var(--accent)}
+nav details>summary{display:flex;gap:6px;align-items:baseline;padding:4px 16px 4px 30px;font-size:12px;color:var(--muted);cursor:pointer;list-style:none;user-select:none}
+nav details>summary::-webkit-details-marker{display:none}
+nav details>summary::before{content:"\\25B8";flex:none;width:10px}
+nav details[open]>summary::before{content:"\\25BE"}
+nav details>summary:hover{background:var(--group)}
+nav details>summary i{font-style:normal;margin-left:auto;font-variant-numeric:tabular-nums}
+nav details.has>summary{color:var(--ink);font-weight:600}
+nav details a.sub{padding-left:46px}
+nav [hidden]{display:none}
+nav p{margin:8px 16px;font-size:13px;color:var(--muted)}
 main{flex:1;display:flex;min-width:0}
 section{flex:1;display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--line)}
 section:first-child{border-left:0}
@@ -1750,6 +1765,8 @@ iframe{flex:1;width:100%;border:0;background:var(--paper)}
 <body>
 <nav>
 <h1>__TITLE__</h1>
+<input type="search" id="find" placeholder="&#8981;" aria-label="Find a document by its number, its name or its path" autocomplete="off">
+<p id="none" hidden>&#8709;</p>
 __LINKS__
 </nav>
 <main>
@@ -1761,11 +1778,67 @@ __LINKS__
   var links = Array.prototype.slice.call(document.querySelectorAll("nav a"));
   var panes = [document.getElementById("p0"), document.getElementById("p1")];
   var shown = ["", ""], active = 0;
+  // A document with many pages (one page a screen, a test specification, a meeting) has them in a list that folds, so
+  // that a hundred pages of one kind do not push every other document out of sight. A long list starts folded. What the
+  // reader opened or closed is kept for this browser; the list that holds the page on show opens by itself.
+  var folds = Array.prototype.slice.call(document.querySelectorAll("nav details"));
+  var kept = {}, store = "devdocs-nav:" + location.pathname;
+  try { kept = JSON.parse(localStorage.getItem(store) || "{}") || {}; } catch (error) { kept = {}; }
+  folds.forEach(function (fold) {
+    if (typeof kept[fold.dataset.key] === "boolean") { fold.open = kept[fold.dataset.key]; }
+    fold.addEventListener("toggle", function () {
+      // The event comes after the change, so a change made here is told apart by its mark, not by the moment.
+      if (fold.dataset.self === String(fold.open)) { delete fold.dataset.self; return; }
+      delete fold.dataset.self;
+      delete fold.dataset.forPage;
+      if (find.value) { return; }
+      kept[fold.dataset.key] = fold.open;
+      try { localStorage.setItem(store, JSON.stringify(kept)); } catch (error) { /* a browser that keeps nothing */ }
+    });
+  });
+  function set(fold, open) { if (fold.open !== open) { fold.dataset.self = String(open); fold.open = open; } }
+  var find = document.getElementById("find"), before = null;
+  function sift() {
+    var words = find.value.toLowerCase().split(/\\s+/).filter(Boolean), any = false;
+    if (words.length && !before) { before = folds.map(function (fold) { return fold.open; }); }
+    links.forEach(function (a) {
+      var text = (a.textContent + " " + decodeURI(a.getAttribute("href"))).toLowerCase();
+      a.hidden = !words.every(function (word) { return text.indexOf(word) >= 0; });
+      any = any || !a.hidden;
+    });
+    folds.forEach(function (fold, i) {
+      var left = !!fold.querySelector("a:not([hidden])");
+      fold.hidden = !left;
+      if (words.length) { set(fold, left); } else if (before) { set(fold, before[i]); }
+    });
+    if (!words.length) { before = null; }
+    Array.prototype.forEach.call(document.querySelectorAll("nav h2"), function (head) {
+      var node = head.nextElementSibling, left = false;
+      while (node && node.tagName !== "H2") {
+        left = left || (node.tagName === "A" ? !node.hidden : (node.tagName === "DETAILS" && !node.hidden));
+        node = node.nextElementSibling;
+      }
+      head.hidden = !left;
+    });
+    document.getElementById("none").hidden = any;
+  }
+  find.addEventListener("input", sift);
+  find.addEventListener("keydown", function (event) { if (event.key === "Escape") { find.value = ""; sift(); } });
   function known(path) { return links.some(function (a) { return a.getAttribute("href") === path; }); }
   function paint() {
     links.forEach(function (a) {
       var path = a.getAttribute("href");
       a.className = (a.dataset.sub ? "sub " : "") + (path === shown[active] ? "on" : (!panes[1].hidden && path === shown[1 - active] ? "on2" : ""));
+    });
+    folds.forEach(function (fold) {
+      var holds = !!fold.querySelector("a.on, a.on2");
+      fold.classList.toggle("has", holds);
+      if (find.value) { return; }
+      // The list that holds the page on show opens for it, and folds again when the reader goes elsewhere, unless the
+      // reader opened it by hand. A list the reader folded while its page is on show stays folded.
+      if (holds && !fold.open && fold.dataset.held !== shown.join("|")) { set(fold, true); fold.dataset.forPage = "1"; }
+      if (!holds && fold.open && fold.dataset.forPage) { set(fold, false); delete fold.dataset.forPage; }
+      if (holds) { fold.dataset.held = shown.join("|"); } else { delete fold.dataset.held; }
     });
     panes.forEach(function (pane, i) { pane.className = i === active && !panes[1].hidden ? "active" : (panes[1].hidden ? "active" : ""); });
     location.replace("#" + encodeURI(shown[0]) + (panes[1].hidden || !shown[1] ? "" : "|" + encodeURI(shown[1])));
@@ -1825,6 +1898,8 @@ __LINKS__
     show(0, known(start[0]) ? start[0] : links[0].getAttribute("href"));
     if (start[1] && known(start[1])) { panes[1].hidden = false; show(1, start[1]); }
     paint();
+    var first = document.querySelector("nav a.on");
+    if (first && first.scrollIntoView) { first.scrollIntoView({block: "nearest"}); }
   }
 }());
 </script>
@@ -1847,7 +1922,9 @@ def nav_documents(root: Path) -> list[tuple[str, str, str, bool]]:
     # The pages of a document (one screen, one test specification) stand right under their document, not after the last
     # document of the group. A document is the folder two levels down (design/screens) or, at the top, one (requirements).
     owner = lambda row: "/".join(row[1].split("/")[:2 if row[1].count("/") >= 2 else 1])
-    return sorted(found, key=lambda row: (order.get(row[0], len(order)), row[0], owner(row), row[3], row[1]))
+    # The four kinds of test stand in the order they are run in, not in that of the alphabet.
+    stage = lambda row: NAV_TESTS.index(owner(row).split("/")[-1]) if owner(row).split("/")[-1] in NAV_TESTS else 0
+    return sorted(found, key=lambda row: (order.get(row[0], len(order)), row[0], stage(row), owner(row), row[3], row[1]))
 
 
 def build_nav(root: Path) -> str:
@@ -1858,13 +1935,34 @@ def build_nav(root: Path) -> str:
     settings = load_json(root / "docs" / "devdocs.json")
     project = load_json(root / "docs" / "requirements" / "source" / "project.json")
     name = (project.get("name") or project.get("title") or "") if isinstance(project, dict) else ""
-    links, group = [], None
+    links, group, fold = [], None, None
+
+    def close() -> None:
+        nonlocal fold
+        if fold:
+            key, pages = fold
+            start = " open" if len(pages) <= NAV_FOLD else ""
+            links.append(f'<details data-key="{escape(key, quote=True)}"{start}><summary>{escape(key.split("/")[-1])}'
+                         f"<i>{len(pages)}</i></summary>")
+            links.extend(pages)
+            links.append("</details>")
+        fold = None
+
     for folder, path, title, nested in documents:
+        owner = "/".join(path.split("/")[:2 if path.count("/") >= 2 else 1])
+        if fold and (not nested or fold[0] != owner):
+            close()
         if folder != group:
             links.append(f"<h2>{escape(folder)}</h2>")
             group = folder
         sub = ' data-sub="1" class="sub"' if nested else ""
-        links.append(f'<a href="{escape(quote(path), quote=True)}"{sub} title="{escape(path, quote=True)}">{escape(title)}</a>')
+        link = f'<a href="{escape(quote(path), quote=True)}"{sub} title="{escape(path, quote=True)}">{escape(title)}</a>'
+        if nested:
+            fold = fold or (owner, [])
+            fold[1].append(link)
+        else:
+            links.append(link)
+    close()
     lang = settings.get("lang") if isinstance(settings, dict) and isinstance(settings.get("lang"), str) else "en"
     return (NAV_PAGE.replace("__MARK__", NAV_MARK).replace("__LANG__", escape(lang, quote=True))
             .replace("__TITLE__", escape(str(name) or root.name)).replace("__LINKS__", "\n".join(links)))

@@ -3,7 +3,15 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
-## 1.1.2
+## Next
+
+- The menu of the document page folds the pages of one document. A project with a hundred test specifications had
+  a hundred lines in the menu, one under the other, and every document after them was out of sight. Now the pages
+  of a document (the screens, the specifications of one kind of test, the processes) are one line with their
+  number that opens on a click. A list of more than 8 starts folded; the list that holds the page on show opens
+  for it; what the reader opened or closed is kept in the browser. A box above the menu finds a document by its
+  number, its name or its path. The four kinds of test stand in the order they are run in.
+
 
 - The long SKILL.md files are split. The steps, the standing rules and the pointers stay in SKILL.md; what a
   step needs (the fields of the source, the layout, what to do when a requirement changed) is in a file under
