@@ -21,5 +21,9 @@
   "unknown": "Tidak dicantumkan",
   "none": "Belum ada",
   "condition_summary": "Ringkasan kondisi",
-  "html_version": "Versi HTML"
+  "html_version": "Versi HTML",
+  "purpose": "Tujuan",
+  "setup": "Yang disiapkan",
+  "case_list": "Kasus",
+  "one_of": "salah satu"
 }

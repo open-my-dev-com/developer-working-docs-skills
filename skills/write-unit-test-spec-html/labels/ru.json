@@ -21,5 +21,9 @@
   "unknown": "Не указано",
   "none": "Нет",
   "condition_summary": "Сводка условий",
-  "html_version": "HTML-версия"
+  "html_version": "HTML-версия",
+  "purpose": "Цель",
+  "setup": "Что настраивается",
+  "case_list": "Кейсы",
+  "one_of": "одно из"
 }

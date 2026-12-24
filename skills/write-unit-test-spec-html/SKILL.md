@@ -42,7 +42,8 @@ calls to collaborators, stored state).
 When the unit is a module of the module design (`docs/design/modules/`), its operation is
 the specification: the cases come from its `takes` (each rule and its boundary), its
 `steps` (each `only_if`, both ways), its `fails` (each one reached) and its `keeps` (each
-still true after every case). Name the module and the operation as the thing under test.
+still true after every case). Name the module and the operation as the thing under test, in
+`target`; the title says what is verified, in the words of the people who use it.
 
 Include only what this specification is asked to verify. If the user wants the response body
 checked and says nothing about logs, leave logs out.
@@ -68,8 +69,9 @@ Work through these in order and stop adding cases once each one is covered:
   Otherwise vary one input per case and hold the rest at a normal value, which keeps the
   number of columns readable.
 
-Each case should have one reason to exist. If two cases produce the same marks in every row,
-drop one or add the row that tells them apart.
+Each case should have one reason to exist, and that reason is its title: a few words that
+tell it from the case beside it. If two cases produce the same marks in every row, drop one
+or add the row that tells them apart.
 
 Do not guess expected results. When the material does not say what should happen for a case,
 ask the user, naming the case code and the condition in question. A blank cell is a claim
@@ -82,7 +84,8 @@ The codes of a spec, a scenario and a case are described in `references/spec-jso
 ## 3. Write the spec JSON
 
 **Read `references/spec-json.md` before you write or change the spec**: every field of the file, how each text is
-written so that the person who runs the test can follow it without having seen the code, and the labels.
+written so that the person who runs the test can follow it without having seen the code (data as structure:
+an object a group, an attribute a row with its value; never a list of objects in one sentence), and the labels.
 `assets/example.json` is a complete file and `assets/example.html` what it renders to. Do not write a field from
 memory.
 
@@ -111,10 +114,14 @@ spec JSON is a working file: keep it outside `docs/`, since the HTML already car
 
 The script validates the JSON, writes the files, and prints each case as a list of its true
 conditions and expectations. Errors stop the render and name the row to fix. Warnings (a case
-with no mark in a section, an input group with zero or several values marked for a case) are
-often real mistakes, so resolve each one or be able to say why it is intended.
+with no mark in a section, a choice with several values marked for a case, a row that holds
+several values in one text, a case without a title) are
+often real mistakes, so resolve each one or be able to say why it is intended. Do not change
+the shape of the data to make a warning go away: a warning that only goes away by putting
+several values into one row, or by adding a row that says something is absent, is answered
+by saying why it is intended.
 
-In a case file, a group whose rows are alternative values (every case marks exactly one) is
+In a case file, a group whose rows are alternative values (a choice) is
 shortened to `name: value`. Every other row is a checkbox, checked when it holds for the case
 and unchecked when it must not, so a blank cell of the table is never lost.
 

@@ -21,5 +21,9 @@
   "unknown": "Non indicato",
   "none": "Nessuna revisione",
   "condition_summary": "Riepilogo delle condizioni",
-  "html_version": "Versione HTML"
+  "html_version": "Versione HTML",
+  "purpose": "Scopo",
+  "setup": "Cosa si prepara",
+  "case_list": "Casi",
+  "one_of": "uno tra"
 }

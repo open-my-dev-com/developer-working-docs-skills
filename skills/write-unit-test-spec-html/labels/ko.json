@@ -21,5 +21,9 @@
   "unknown": "미기재",
   "none": "없음",
   "condition_summary": "조건 요약",
-  "html_version": "HTML 버전"
+  "html_version": "HTML 버전",
+  "purpose": "테스트 목적",
+  "setup": "테스트 설정 항목",
+  "case_list": "케이스",
+  "one_of": "택일"
 }

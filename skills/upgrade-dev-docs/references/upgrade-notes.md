@@ -22,7 +22,13 @@ project that stops in between still is.
   and `docs/test/system/system.html`, written with the index when there are specifications. Find: a file of one of
   these names that the project already has. Do: tell the user that it is left as it is and that the list of that
   kind is therefore not written; they decide whether to rename their file.
-
+- **Unit test specifications.** Changed: the source has `target`, `purpose`, `setup`, a title for each case,
+  rows with `value` and groups with `choice`; the summary and plain case codes still render. Find: the
+  specifications under `docs/test/unit/`; render one and read the warnings (no title, no purpose, no target, a row
+  that holds several values). Do: ask the user whether to bring them to the present form now or as each one is
+  next changed. Bringing one over is the work described in the skill's `references/updating.md`, "A spec written
+  in the earlier form": the marks stay, the rows are taken apart. Do not do it without the user's word; a
+  specification with many cases takes a while.
 
 ## 1.1.2
 
