@@ -18,6 +18,7 @@ Only the Python standard library is used.
 from __future__ import annotations
 
 import argparse
+import difflib
 import html
 import json
 import re
@@ -350,6 +351,10 @@ CATEGORIES = ("business", "functional", "nonfunctional", "interface", "domain", 
 STATUSES = ("unreviewed", "reviewing", "agreed", "on_hold", "retired")
 PRIORITIES = ("must", "should", "could", "wont", "unset")
 RELATIONS = ("depends", "conflicts", "related")
+# Every field a requirement file may hold. A field outside this list is not read, so what was written in it
+# would be missing from the page without anyone noticing: the render says so.
+ITEM_FIELDS = ("id", "title", "actor", "statement", "reason", "category", "quality", "priority", "phase", "built",
+               "status", "acceptance", "decisions", "design_notes", "related", "supersedes", "history")
 # Non-functional checklist: the ISO/IEC 25010:2023 product quality characteristics other than
 # functional suitability, plus three areas the IPA non-functional requirements grades add.
 QUALITIES = (
@@ -654,7 +659,20 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                               "one requirement is written once")
             statements[text] = ident
     for item in data["items"]:
-        for link in item.get("related", []):
+        for key in item:
+            if key.startswith("_") or key in ITEM_FIELDS or key == "open_questions":
+                continue
+            near = difflib.get_close_matches(key, ITEM_FIELDS, n=1, cutoff=0.6)
+            warnings.append(f"{item.get('id')}: field '{key}' is not a field of a requirement and is not shown"
+                            + (f"; did you mean '{near[0]}'?" if near else "")
+                            + f". The fields are: {', '.join(ITEM_FIELDS)} (references/source.md)")
+        links = item.get("related", [])
+        if not isinstance(links, list) or any(not isinstance(link, dict) for link in links):
+            errors.append(f"{item.get('id')}: 'related' is a list of objects, each "
+                          f'{{"id": "REQ-...", "relation": "{RELATIONS[0]}"}} with a relation of {", ".join(RELATIONS)}')
+            item["related"] = []
+            continue
+        for link in links:
             if link.get("id") not in seen or link.get("relation") not in RELATIONS:
                 errors.append(f"{item.get('id')}: related entry {link!r} needs an existing 'id' and a "
                               f"'relation' of {', '.join(RELATIONS)}")

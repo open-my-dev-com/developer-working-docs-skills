@@ -19,6 +19,9 @@ receive a change when the version changes.
   order, a time limit. The rule against a list of values to approve said "one item for each matter that is
   left", and an agent then added one proposal for each value. The test is in the skill and in the standing
   rules: if a wrong value is put right by changing one line of the design, it is not an item.
+- The requirements render names a field it does not read ("field 'acceptance_criteria' is not a field of a
+  requirement and is not shown; did you mean 'acceptance'?"). Such a field was skipped without a word. A
+  `related` written as a list of ids ended in a traceback; it is refused with a message that shows the form.
 - `tools/skill_files.py` checks that every file under `references/` is named in its SKILL.md and that a long one
   has a table of contents.
 
