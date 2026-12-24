@@ -14,6 +14,16 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
+## Next
+
+- **The menu of the document page.** Changed: the pages of one document fold, and a box finds a document. Do:
+  nothing; the page is written again with the index.
+- **Lists of the test specifications.** New: `docs/test/unit/unit.html`, `docs/test/integration/integration.html`
+  and `docs/test/system/system.html`, written with the index when there are specifications. Find: a file of one of
+  these names that the project already has. Do: tell the user that it is left as it is and that the list of that
+  kind is therefore not written; they decide whether to rename their file.
+
+
 ## 1.1.2
 
 - **An agreed requirement with a question waiting on it.** Changed: the requirements no longer render while a

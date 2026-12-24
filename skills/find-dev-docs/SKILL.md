@@ -25,7 +25,15 @@ when two are to be read together (requirements next to the decisions, for exampl
 every rendered page except mock-ups, under the title the page has. After a document was
 rendered for the first time, run `index` so that it appears there, and give the user
 `docs/index.html` as the place to open. A file of that name that this skill did not write is
-left alone.
+left alone. In the list, the pages of one document (its screens, the specifications of one
+kind of test) are one line that opens on a click, and a box finds a page by its number or
+name.
+
+`index` also writes the list of the unit, integration and system test specifications,
+`docs/test/<kind>/<kind>.html`: one row per specification with what it verifies, its number
+of cases and its last change, read from the pages themselves. Do not write or edit it; it is
+written again at every `index`, and it goes away when the last specification of its kind
+does.
 
 It also tells the session about a job an earlier session started and did not finish (see
 "A job that may stop at any moment" in the index, and `devdocs.py work list`). The plans
@@ -161,5 +169,5 @@ the user's word.
 
 - Do not edit any document from this skill. Changes go through the skill that owns the
   document.
-- Do not edit `docs/INDEX.md` or `docs/index.html` by hand.
+- Do not edit `docs/INDEX.md`, `docs/index.html` or a list `docs/test/<kind>/<kind>.html` by hand.
 - Do not read whole generated files to answer a question the lookup can answer.
