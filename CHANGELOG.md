@@ -3,7 +3,7 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
-## Next
+## 1.1.3
 
 - The menu of the document page folds the pages of one document. A project with a hundred test specifications had
   a hundred lines in the menu, one under the other, and every document after them was out of sight. Now the pages
