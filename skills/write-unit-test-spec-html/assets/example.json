@@ -1,45 +1,317 @@
 {
   "lang": "en",
-  "code": "UT-RESP",
-  "title": "Response generation by input value",
+  "code": "UT-ORDT",
+  "title": "Amount to pay for an order",
   "date": "2026-12-07",
   "author": "Example Author",
   "updated": "",
   "updated_by": "",
   "history": [
-    { "date": "2026-12-07", "author": "Example Author", "changes": ["Initial version"] }
+    {
+      "date": "2026-12-07",
+      "author": "Example Author",
+      "changes": [
+        "Initial version"
+      ]
+    }
   ],
-  "summary": "Verifies the response body format and field values, the response header, and whether the log `response.sent` is output when the input x is 2 or 3.",
-  "cases": ["UT-RESP-01", "UT-RESP-02"],
+  "target": [
+    {
+      "name": "Module",
+      "value": "MOD-ORD-002 Order amount"
+    },
+    {
+      "name": "Operation",
+      "value": "`calculateTotal(order)`"
+    }
+  ],
+  "purpose": [
+    "The item total is the sum of unit price times quantity over the items.",
+    "The discount follows the kind of coupon: a fixed amount or a percentage of the item total.",
+    "Delivery is free when the item total before the discount is 50,000 or more.",
+    "An item with a quantity of 0 or less, and an order with no items, are refused with an error."
+  ],
+  "setup": [
+    "The items of the order (unit price and quantity of each)",
+    "The coupon (its kind, and its amount or its rate)"
+  ],
+  "cases": [
+    {
+      "code": "UT-ORDT-01",
+      "title": "An order without a coupon"
+    },
+    {
+      "code": "UT-ORDT-02",
+      "title": "A coupon of a fixed amount"
+    },
+    {
+      "code": "UT-ORDT-03",
+      "title": "A coupon of a percentage"
+    },
+    {
+      "code": "UT-ORDT-04",
+      "title": "The item total is exactly the amount for free delivery"
+    },
+    {
+      "code": "UT-ORDT-05",
+      "title": "An item with quantity 0"
+    },
+    {
+      "code": "UT-ORDT-06",
+      "title": "An order with no items"
+    }
+  ],
   "conditions": [
     {
-      "title": "Value of x",
+      "title": "Order",
       "children": [
-        { "text": "2", "cases": ["UT-RESP-01"] },
-        { "text": "3", "cases": ["UT-RESP-02"] }
+        {
+          "title": "Items",
+          "children": [
+            {
+              "title": "[0] Notebook",
+              "children": [
+                {
+                  "text": "Unit price",
+                  "value": "5,000",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-02",
+                    "UT-ORDT-03",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05"
+                  ]
+                },
+                {
+                  "text": "Quantity",
+                  "value": "3",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-02",
+                    "UT-ORDT-03",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05"
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "[1] Pen set",
+              "children": [
+                {
+                  "text": "Unit price",
+                  "value": "10,000",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-02",
+                    "UT-ORDT-03",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05"
+                  ]
+                },
+                {
+                  "text": "Quantity",
+                  "value": "2",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-02",
+                    "UT-ORDT-03",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05"
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "[2] Pencil case",
+              "children": [
+                {
+                  "text": "Unit price",
+                  "value": "15,000",
+                  "cases": [
+                    "UT-ORDT-04"
+                  ]
+                },
+                {
+                  "text": "Quantity",
+                  "value": "1",
+                  "cases": [
+                    "UT-ORDT-04"
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "[2] Eraser",
+              "children": [
+                {
+                  "text": "Unit price",
+                  "value": "1,000",
+                  "cases": [
+                    "UT-ORDT-05"
+                  ]
+                },
+                {
+                  "text": "Quantity",
+                  "value": "0",
+                  "cases": [
+                    "UT-ORDT-05"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "No items (an empty list)",
+              "cases": [
+                "UT-ORDT-06"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Coupon",
+          "children": [
+            {
+              "title": "Kind",
+              "choice": true,
+              "children": [
+                {
+                  "text": "None",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05",
+                    "UT-ORDT-06"
+                  ]
+                },
+                {
+                  "text": "Fixed amount",
+                  "cases": [
+                    "UT-ORDT-02"
+                  ]
+                },
+                {
+                  "text": "Percentage",
+                  "cases": [
+                    "UT-ORDT-03"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Amount",
+              "value": "5,000",
+              "cases": [
+                "UT-ORDT-02"
+              ]
+            },
+            {
+              "text": "Rate",
+              "value": "10%",
+              "cases": [
+                "UT-ORDT-03"
+              ]
+            }
+          ]
+        }
       ]
     }
   ],
   "expectations": [
     {
-      "title": "Response body",
+      "title": "Returned value",
       "children": [
-        { "text": "The format is JSON", "cases": ["UT-RESP-01", "UT-RESP-02"] },
         {
-          "title": "JSON",
+          "title": "Item total",
+          "choice": true,
           "children": [
             {
-              "title": "a",
-              "children": [
-                { "text": "2", "cases": ["UT-RESP-01"] },
-                { "text": "3", "cases": ["UT-RESP-02"] }
+              "text": "35,000",
+              "cases": [
+                "UT-ORDT-01",
+                "UT-ORDT-02",
+                "UT-ORDT-03"
               ]
             },
             {
-              "title": "b",
-              "children": [
-                { "text": "\"A\"", "cases": ["UT-RESP-01"] },
-                { "text": "\"B\"", "cases": ["UT-RESP-02"] }
+              "text": "50,000",
+              "cases": [
+                "UT-ORDT-04"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Discount",
+          "choice": true,
+          "children": [
+            {
+              "text": "0",
+              "cases": [
+                "UT-ORDT-01",
+                "UT-ORDT-04"
+              ]
+            },
+            {
+              "text": "5,000",
+              "cases": [
+                "UT-ORDT-02"
+              ]
+            },
+            {
+              "text": "3,500",
+              "cases": [
+                "UT-ORDT-03"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Delivery fee",
+          "choice": true,
+          "children": [
+            {
+              "text": "3,000",
+              "cases": [
+                "UT-ORDT-01",
+                "UT-ORDT-02",
+                "UT-ORDT-03"
+              ]
+            },
+            {
+              "text": "0",
+              "cases": [
+                "UT-ORDT-04"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Amount to pay",
+          "choice": true,
+          "children": [
+            {
+              "text": "38,000",
+              "cases": [
+                "UT-ORDT-01"
+              ]
+            },
+            {
+              "text": "33,000",
+              "cases": [
+                "UT-ORDT-02"
+              ]
+            },
+            {
+              "text": "34,500",
+              "cases": [
+                "UT-ORDT-03"
+              ]
+            },
+            {
+              "text": "50,000",
+              "cases": [
+                "UT-ORDT-04"
               ]
             }
           ]
@@ -47,15 +319,33 @@
       ]
     },
     {
-      "title": "Response header",
+      "title": "Error",
       "children": [
-        { "text": "`Content-Type` is `application/json`", "cases": ["UT-RESP-01", "UT-RESP-02"] }
-      ]
-    },
-    {
-      "title": "Log",
-      "children": [
-        { "text": "The log `response.sent` is output", "cases": ["UT-RESP-01"] }
+        {
+          "text": "The error `INVALID_QUANTITY` is raised",
+          "cases": [
+            "UT-ORDT-05"
+          ]
+        },
+        {
+          "text": "`itemIndex` of the error is `2`",
+          "cases": [
+            "UT-ORDT-05"
+          ]
+        },
+        {
+          "text": "The error `EMPTY_ORDER` is raised",
+          "cases": [
+            "UT-ORDT-06"
+          ]
+        },
+        {
+          "text": "No value is returned",
+          "cases": [
+            "UT-ORDT-05",
+            "UT-ORDT-06"
+          ]
+        }
       ]
     }
   ]

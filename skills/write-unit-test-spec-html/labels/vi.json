@@ -21,5 +21,9 @@
   "unknown": "Chưa ghi",
   "none": "Chưa có",
   "condition_summary": "Tóm tắt điều kiện",
-  "html_version": "Bản HTML"
+  "html_version": "Bản HTML",
+  "purpose": "Mục đích",
+  "setup": "Nội dung thiết lập",
+  "case_list": "Trường hợp",
+  "one_of": "một trong"
 }

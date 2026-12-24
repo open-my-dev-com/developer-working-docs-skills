@@ -21,5 +21,9 @@
   "unknown": "Nicht angegeben",
   "none": "Keine",
   "condition_summary": "Bedingungen im Überblick",
-  "html_version": "HTML-Version"
+  "html_version": "HTML-Version",
+  "purpose": "Zweck",
+  "setup": "Was eingerichtet wird",
+  "case_list": "Fälle",
+  "one_of": "eines davon"
 }

@@ -34,3 +34,14 @@ Markdown because the user opted out earlier, keep using `--no-md`.
 
 If `--extract` reports no embedded source (a file not made by this skill), rebuild the JSON by
 reading the table, and confirm the result with the user before changing anything.
+
+## A spec written in the earlier form
+
+A spec from before has its cases as plain codes, a `summary` in place of `purpose`, and may
+hold a whole list of objects in the text of one row. It still renders, with warnings. When
+you change such a spec for another reason, bring it to the present form in the same change,
+and say so in the history: give each case a title, write `target`, `purpose` and `setup`,
+and take every row that holds several values apart into groups and attribute rows
+(`spec-json.md`, "How the table is written"). The marks do not change: each new row is
+marked for the cases the old row was marked for. Rows added before only to satisfy a
+warning ("not placed", a group around a single row) go.

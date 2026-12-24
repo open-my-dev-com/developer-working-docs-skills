@@ -21,5 +21,9 @@
   "unknown": "Não informado",
   "none": "Sem revisão",
   "condition_summary": "Resumo das condições",
-  "html_version": "Versão HTML"
+  "html_version": "Versão HTML",
+  "purpose": "Objetivo",
+  "setup": "O que é preparado",
+  "case_list": "Casos",
+  "one_of": "um de"
 }

@@ -21,5 +21,9 @@
   "unknown": "未填写",
   "none": "无",
   "condition_summary": "条件摘要",
-  "html_version": "HTML 版"
+  "html_version": "HTML 版",
+  "purpose": "测试目的",
+  "setup": "测试设置项",
+  "case_list": "用例",
+  "one_of": "择一"
 }
