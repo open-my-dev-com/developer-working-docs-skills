@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UT-RESP Response generation by input value</title>
+<title>UT-ORDT Amount to pay for an order</title>
 <style>
 :root{
   --ink:#18222d; --muted:#5d6b78; --line:#cdd6dc; --head:#e8eef0;
@@ -110,18 +110,28 @@ td.group code{background:var(--paper)}
   .table-wrap{overflow:visible}
   tr{break-inside:avoid}
 }
+td.item .name{display:inline-block;min-width:8em;padding-right:12px;color:var(--muted)}
+td.item .pick{margin-left:8px;font-size:11px;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 5px}
+dd.content .part{margin:0 0 12px}
+dd.content .part:last-child{margin-bottom:0}
+dd.content h3{font-size:13px;margin:0 0 3px;font-weight:600}
+dd.content ul{margin:0;padding-left:18px}
+table.caselist{width:auto;margin:4px 0 0;border-collapse:collapse}
+table.caselist td{border:1px solid var(--line);padding:4px 12px;text-align:left}
+table.caselist td.cc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;white-space:nowrap}
 </style>
 </head>
 <body>
 <main class="sheet">
-<p class="kind">Unit Test Specification<span class="code">UT-RESP</span></p>
-<h1>Response generation by input value</h1>
+<p class="kind">Unit Test Specification<span class="code">UT-ORDT</span></p>
+<h1>Amount to pay for an order</h1>
 <dl class="meta">
 <dt>Date</dt><dd>2026-12-07</dd>
 <dt>Author</dt><dd>Example Author</dd>
 <dt>Updated</dt><dd><span class="empty">None</span></dd>
 <dt>Updated by</dt><dd><span class="empty">None</span></dd>
-<dt>Scope</dt><dd class="wide">Verifies the response body format and field values, the response header, and whether the log <code>response.sent</code> is output when the input x is 2 or 3.</dd>
+<dt>Module</dt><dd>MOD-ORD-002 Order amount</dd><dt>Operation</dt><dd><code>calculateTotal(order)</code></dd>
+<dt>Scope</dt><dd class="wide content"><div class="part"><h3>Purpose</h3><ul><li>The item total is the sum of unit price times quantity over the items.</li><li>The discount follows the kind of coupon: a fixed amount or a percentage of the item total.</li><li>Delivery is free when the item total before the discount is 50,000 or more.</li><li>An item with a quantity of 0 or less, and an order with no items, are refused with an error.</li></ul></div><div class="part"><h3>What is set up</h3><ul><li>The items of the order (unit price and quantity of each)</li><li>The coupon (its kind, and its amount or its rate)</li></ul></div><div class="part"><h3>Cases</h3><table class="caselist"><tbody><tr><td class="cc">UT-ORDT-01</td><td>An order without a coupon</td></tr><tr><td class="cc">UT-ORDT-02</td><td>A coupon of a fixed amount</td></tr><tr><td class="cc">UT-ORDT-03</td><td>A coupon of a percentage</td></tr><tr><td class="cc">UT-ORDT-04</td><td>The item total is exactly the amount for free delivery</td></tr><tr><td class="cc">UT-ORDT-05</td><td>An item with quantity 0</td></tr><tr><td class="cc">UT-ORDT-06</td><td>An order with no items</td></tr></tbody></table></div></dd>
 </dl>
 <details class="history"><summary>History<span class="count">1</span></summary><div class="table-wrap"><table><colgroup><col class="c-date"><col class="c-author"><col></colgroup><thead><tr><th>Date</th><th>Author</th><th>Changes</th></tr></thead><tbody>
 <tr><td class="h-key">2026-12-07</td><td class="h-key">Example Author</td><td>Initial version</td></tr>
@@ -132,25 +142,52 @@ td.group code{background:var(--paper)}
 </div>
 <div class="table-wrap">
 <table>
-<colgroup><col class="c-section"><col class="c-gutter"><col class="c-gutter"><col class="c-gutter"><col class="c-item"><col class="c-case"><col class="c-case"></colgroup>
-<thead><tr><th rowspan="2">Section</th><th rowspan="2" colspan="4">Item</th><th colspan="2">Case code</th></tr><tr><th class="case"><span>UT<i class="hy">-</i>RESP<i class="hy">-</i>01</span></th><th class="case"><span>UT<i class="hy">-</i>RESP<i class="hy">-</i>02</span></th></tr></thead>
+<colgroup><col class="c-section"><col class="c-gutter"><col class="c-gutter"><col class="c-gutter"><col class="c-item"><col class="c-case"><col class="c-case"><col class="c-case"><col class="c-case"><col class="c-case"><col class="c-case"></colgroup>
+<thead><tr><th rowspan="2">Section</th><th rowspan="2" colspan="4">Item</th><th colspan="6">Case code</th></tr><tr><th class="case" title="An order without a coupon"><span>UT<i class="hy">-</i>ORDT<i class="hy">-</i>01</span></th><th class="case" title="A coupon of a fixed amount"><span>UT<i class="hy">-</i>ORDT<i class="hy">-</i>02</span></th><th class="case" title="A coupon of a percentage"><span>UT<i class="hy">-</i>ORDT<i class="hy">-</i>03</span></th><th class="case" title="The item total is exactly the amount for free delivery"><span>UT<i class="hy">-</i>ORDT<i class="hy">-</i>04</span></th><th class="case" title="An item with quantity 0"><span>UT<i class="hy">-</i>ORDT<i class="hy">-</i>05</span></th><th class="case" title="An order with no items"><span>UT<i class="hy">-</i>ORDT<i class="hy">-</i>06</span></th></tr></thead>
 <tbody>
-<tr><td class="section" rowspan="3">Conditions</td><td class="item group" colspan="4">Value of x</td><td class="cases-empty" colspan="2"></td></tr>
-<tr><td class="gutter" rowspan="2"></td><td class="item" colspan="3">2</td><td class="mark">O</td><td class="mark"></td></tr>
-<tr><td class="item" colspan="3">3</td><td class="mark"></td><td class="mark">O</td></tr>
-<tr><td class="section" rowspan="13">Expected results</td><td class="item group" colspan="4">Response body</td><td class="cases-empty" colspan="2"></td></tr>
-<tr><td class="gutter" rowspan="8"></td><td class="item" colspan="3">The format is JSON</td><td class="mark">O</td><td class="mark">O</td></tr>
-<tr><td class="item group" colspan="3">JSON</td><td class="cases-empty" colspan="2"></td></tr>
-<tr><td class="gutter" rowspan="6"></td><td class="item group" colspan="2">a</td><td class="cases-empty" colspan="2"></td></tr>
-<tr><td class="gutter" rowspan="2"></td><td class="item">2</td><td class="mark">O</td><td class="mark"></td></tr>
-<tr><td class="item">3</td><td class="mark"></td><td class="mark">O</td></tr>
-<tr><td class="item group" colspan="2">b</td><td class="cases-empty" colspan="2"></td></tr>
-<tr><td class="gutter" rowspan="2"></td><td class="item">&quot;A&quot;</td><td class="mark">O</td><td class="mark"></td></tr>
-<tr><td class="item">&quot;B&quot;</td><td class="mark"></td><td class="mark">O</td></tr>
-<tr><td class="item group" colspan="4">Response header</td><td class="cases-empty" colspan="2"></td></tr>
-<tr><td class="gutter" rowspan="1"></td><td class="item" colspan="3"><code>Content-Type</code> is <code>application/json</code></td><td class="mark">O</td><td class="mark">O</td></tr>
-<tr><td class="item group" colspan="4">Log</td><td class="cases-empty" colspan="2"></td></tr>
-<tr><td class="gutter" rowspan="1"></td><td class="item" colspan="3">The log <code>response.sent</code> is output</td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="section" rowspan="22">Conditions</td><td class="item group" colspan="4">Order</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="21"></td><td class="item group" colspan="3">Items</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="13"></td><td class="item group" colspan="2">[0] Notebook</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item"><span class="name">Unit price</span><span class="value">5,000</span></td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item"><span class="name">Quantity</span><span class="value">3</span></td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item group" colspan="2">[1] Pen set</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item"><span class="name">Unit price</span><span class="value">10,000</span></td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item"><span class="name">Quantity</span><span class="value">2</span></td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item group" colspan="2">[2] Pencil case</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item"><span class="name">Unit price</span><span class="value">15,000</span></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item"><span class="name">Quantity</span><span class="value">1</span></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item group" colspan="2">[2] Eraser</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item"><span class="name">Unit price</span><span class="value">1,000</span></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item"><span class="name">Quantity</span><span class="value">0</span></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2">No items (an empty list)</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td></tr>
+<tr><td class="item group" colspan="3">Coupon</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="6"></td><td class="item group" colspan="2">Kind <span class="pick">one of</span></td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="3"></td><td class="item">None</td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td></tr>
+<tr><td class="item">Fixed amount</td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item">Percentage</td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2"><span class="name">Amount</span><span class="value">5,000</span></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2"><span class="name">Rate</span><span class="value">10%</span></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="section" rowspan="21">Expected results</td><td class="item group" colspan="4">Returned value</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="15"></td><td class="item group" colspan="3">Item total <span class="pick">one of</span></td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item" colspan="2">35,000</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2">50,000</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item group" colspan="3">Discount <span class="pick">one of</span></td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="3"></td><td class="item" colspan="2">0</td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2">5,000</td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2">3,500</td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item group" colspan="3">Delivery fee <span class="pick">one of</span></td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="2"></td><td class="item" colspan="2">3,000</td><td class="mark">O</td><td class="mark">O</td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2">0</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item group" colspan="3">Amount to pay <span class="pick">one of</span></td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="4"></td><td class="item" colspan="2">38,000</td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2">33,000</td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2">34,500</td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item" colspan="2">50,000</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td><td class="mark"></td></tr>
+<tr><td class="item group" colspan="4">Error</td><td class="cases-empty" colspan="6"></td></tr>
+<tr><td class="gutter" rowspan="4"></td><td class="item" colspan="3">The error <code>INVALID_QUANTITY</code> is raised</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item" colspan="3"><code>itemIndex</code> of the error is <code>2</code></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark"></td></tr>
+<tr><td class="item" colspan="3">The error <code>EMPTY_ORDER</code> is raised</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td></tr>
+<tr><td class="item" colspan="3">No value is returned</td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark"></td><td class="mark">O</td><td class="mark">O</td></tr>
 </tbody>
 </table>
 </div>
@@ -158,8 +195,8 @@ td.group code{background:var(--paper)}
 <script type="application/json" id="spec-source">
 {
   "lang": "en",
-  "code": "UT-RESP",
-  "title": "Response generation by input value",
+  "code": "UT-ORDT",
+  "title": "Amount to pay for an order",
   "date": "2026-12-07",
   "author": "Example Author",
   "updated": "",
@@ -173,25 +210,203 @@ td.group code{background:var(--paper)}
       ]
     }
   ],
-  "summary": "Verifies the response body format and field values, the response header, and whether the log `response.sent` is output when the input x is 2 or 3.",
+  "target": [
+    {
+      "name": "Module",
+      "value": "MOD-ORD-002 Order amount"
+    },
+    {
+      "name": "Operation",
+      "value": "`calculateTotal(order)`"
+    }
+  ],
+  "purpose": [
+    "The item total is the sum of unit price times quantity over the items.",
+    "The discount follows the kind of coupon: a fixed amount or a percentage of the item total.",
+    "Delivery is free when the item total before the discount is 50,000 or more.",
+    "An item with a quantity of 0 or less, and an order with no items, are refused with an error."
+  ],
+  "setup": [
+    "The items of the order (unit price and quantity of each)",
+    "The coupon (its kind, and its amount or its rate)"
+  ],
   "cases": [
-    "UT-RESP-01",
-    "UT-RESP-02"
+    {
+      "code": "UT-ORDT-01",
+      "title": "An order without a coupon"
+    },
+    {
+      "code": "UT-ORDT-02",
+      "title": "A coupon of a fixed amount"
+    },
+    {
+      "code": "UT-ORDT-03",
+      "title": "A coupon of a percentage"
+    },
+    {
+      "code": "UT-ORDT-04",
+      "title": "The item total is exactly the amount for free delivery"
+    },
+    {
+      "code": "UT-ORDT-05",
+      "title": "An item with quantity 0"
+    },
+    {
+      "code": "UT-ORDT-06",
+      "title": "An order with no items"
+    }
   ],
   "conditions": [
     {
-      "title": "Value of x",
+      "title": "Order",
       "children": [
         {
-          "text": "2",
-          "cases": [
-            "UT-RESP-01"
+          "title": "Items",
+          "children": [
+            {
+              "title": "[0] Notebook",
+              "children": [
+                {
+                  "text": "Unit price",
+                  "value": "5,000",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-02",
+                    "UT-ORDT-03",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05"
+                  ]
+                },
+                {
+                  "text": "Quantity",
+                  "value": "3",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-02",
+                    "UT-ORDT-03",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05"
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "[1] Pen set",
+              "children": [
+                {
+                  "text": "Unit price",
+                  "value": "10,000",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-02",
+                    "UT-ORDT-03",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05"
+                  ]
+                },
+                {
+                  "text": "Quantity",
+                  "value": "2",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-02",
+                    "UT-ORDT-03",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05"
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "[2] Pencil case",
+              "children": [
+                {
+                  "text": "Unit price",
+                  "value": "15,000",
+                  "cases": [
+                    "UT-ORDT-04"
+                  ]
+                },
+                {
+                  "text": "Quantity",
+                  "value": "1",
+                  "cases": [
+                    "UT-ORDT-04"
+                  ]
+                }
+              ]
+            },
+            {
+              "title": "[2] Eraser",
+              "children": [
+                {
+                  "text": "Unit price",
+                  "value": "1,000",
+                  "cases": [
+                    "UT-ORDT-05"
+                  ]
+                },
+                {
+                  "text": "Quantity",
+                  "value": "0",
+                  "cases": [
+                    "UT-ORDT-05"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "No items (an empty list)",
+              "cases": [
+                "UT-ORDT-06"
+              ]
+            }
           ]
         },
         {
-          "text": "3",
-          "cases": [
-            "UT-RESP-02"
+          "title": "Coupon",
+          "children": [
+            {
+              "title": "Kind",
+              "choice": true,
+              "children": [
+                {
+                  "text": "None",
+                  "cases": [
+                    "UT-ORDT-01",
+                    "UT-ORDT-04",
+                    "UT-ORDT-05",
+                    "UT-ORDT-06"
+                  ]
+                },
+                {
+                  "text": "Fixed amount",
+                  "cases": [
+                    "UT-ORDT-02"
+                  ]
+                },
+                {
+                  "text": "Percentage",
+                  "cases": [
+                    "UT-ORDT-03"
+                  ]
+                }
+              ]
+            },
+            {
+              "text": "Amount",
+              "value": "5,000",
+              "cases": [
+                "UT-ORDT-02"
+              ]
+            },
+            {
+              "text": "Rate",
+              "value": "10%",
+              "cases": [
+                "UT-ORDT-03"
+              ]
+            }
           ]
         }
       ]
@@ -199,50 +414,99 @@ td.group code{background:var(--paper)}
   ],
   "expectations": [
     {
-      "title": "Response body",
+      "title": "Returned value",
       "children": [
         {
-          "text": "The format is JSON",
-          "cases": [
-            "UT-RESP-01",
-            "UT-RESP-02"
-          ]
-        },
-        {
-          "title": "JSON",
+          "title": "Item total",
+          "choice": true,
           "children": [
             {
-              "title": "a",
-              "children": [
-                {
-                  "text": "2",
-                  "cases": [
-                    "UT-RESP-01"
-                  ]
-                },
-                {
-                  "text": "3",
-                  "cases": [
-                    "UT-RESP-02"
-                  ]
-                }
+              "text": "35,000",
+              "cases": [
+                "UT-ORDT-01",
+                "UT-ORDT-02",
+                "UT-ORDT-03"
               ]
             },
             {
-              "title": "b",
-              "children": [
-                {
-                  "text": "\"A\"",
-                  "cases": [
-                    "UT-RESP-01"
-                  ]
-                },
-                {
-                  "text": "\"B\"",
-                  "cases": [
-                    "UT-RESP-02"
-                  ]
-                }
+              "text": "50,000",
+              "cases": [
+                "UT-ORDT-04"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Discount",
+          "choice": true,
+          "children": [
+            {
+              "text": "0",
+              "cases": [
+                "UT-ORDT-01",
+                "UT-ORDT-04"
+              ]
+            },
+            {
+              "text": "5,000",
+              "cases": [
+                "UT-ORDT-02"
+              ]
+            },
+            {
+              "text": "3,500",
+              "cases": [
+                "UT-ORDT-03"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Delivery fee",
+          "choice": true,
+          "children": [
+            {
+              "text": "3,000",
+              "cases": [
+                "UT-ORDT-01",
+                "UT-ORDT-02",
+                "UT-ORDT-03"
+              ]
+            },
+            {
+              "text": "0",
+              "cases": [
+                "UT-ORDT-04"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Amount to pay",
+          "choice": true,
+          "children": [
+            {
+              "text": "38,000",
+              "cases": [
+                "UT-ORDT-01"
+              ]
+            },
+            {
+              "text": "33,000",
+              "cases": [
+                "UT-ORDT-02"
+              ]
+            },
+            {
+              "text": "34,500",
+              "cases": [
+                "UT-ORDT-03"
+              ]
+            },
+            {
+              "text": "50,000",
+              "cases": [
+                "UT-ORDT-04"
               ]
             }
           ]
@@ -250,24 +514,31 @@ td.group code{background:var(--paper)}
       ]
     },
     {
-      "title": "Response header",
+      "title": "Error",
       "children": [
         {
-          "text": "`Content-Type` is `application/json`",
+          "text": "The error `INVALID_QUANTITY` is raised",
           "cases": [
-            "UT-RESP-01",
-            "UT-RESP-02"
+            "UT-ORDT-05"
           ]
-        }
-      ]
-    },
-    {
-      "title": "Log",
-      "children": [
+        },
         {
-          "text": "The log `response.sent` is output",
+          "text": "`itemIndex` of the error is `2`",
           "cases": [
-            "UT-RESP-01"
+            "UT-ORDT-05"
+          ]
+        },
+        {
+          "text": "The error `EMPTY_ORDER` is raised",
+          "cases": [
+            "UT-ORDT-06"
+          ]
+        },
+        {
+          "text": "No value is returned",
+          "cases": [
+            "UT-ORDT-05",
+            "UT-ORDT-06"
           ]
         }
       ]

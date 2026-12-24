@@ -160,6 +160,15 @@ td.group code{background:var(--paper)}
   .table-wrap{overflow:visible}
   tr{break-inside:avoid}
 }
+td.item .name{display:inline-block;min-width:8em;padding-right:12px;color:var(--muted)}
+td.item .pick{margin-left:8px;font-size:11px;font-weight:400;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:0 5px}
+dd.content .part{margin:0 0 12px}
+dd.content .part:last-child{margin-bottom:0}
+dd.content h3{font-size:13px;margin:0 0 3px;font-weight:600}
+dd.content ul{margin:0;padding-left:18px}
+table.caselist{width:auto;margin:4px 0 0;border-collapse:collapse}
+table.caselist td{border:1px solid var(--line);padding:4px 12px;text-align:left}
+table.caselist td.cc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;white-space:nowrap}
 """
 
 
@@ -182,6 +191,28 @@ def inline(text: str) -> str:
         else:
             out.append("`" + escaped)  # unmatched backtick stays literal
     return "".join(out)
+
+
+# Words of the page that came after the first label sets. A spec that brings its own 'labels' for a language without a
+# file was written before them, so for these the English word stands in until that spec is next edited.
+LATER_LABELS = ("purpose", "setup", "case_list", "one_of")
+
+
+def prepare(raw: dict) -> dict:
+    """The spec as the rest of the script reads it: 'cases' as the list of codes, the name of each case beside it. The
+    file as it was written is kept, because that is what the page carries."""
+    spec = dict(raw)
+    spec["_source"] = raw
+    cases = raw.get("cases")
+    if isinstance(cases, list):
+        spec["cases"] = [case.get("code") if isinstance(case, dict) else case for case in cases]
+        spec["_case_titles"] = {case.get("code"): str(case.get("title") or "") for case in cases if isinstance(case, dict)}
+    return spec
+
+
+def row_text(node: dict) -> str:
+    """A row as one line: its statement, or the name of an attribute with its value."""
+    return f"{node['text']}: {node['value']}" if node.get("value") not in (None, "") else str(node["text"])
 
 
 def is_group(node: dict) -> bool:
@@ -242,6 +273,10 @@ def render_history(history: list, labels: dict) -> str:
     )
 
 
+PACKED_LENGTH = 120
+SENTENCE_END = re.compile(r"[.!?。！？](?=\s+\S)")
+
+
 def validate(spec: dict) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -253,7 +288,8 @@ def validate(spec: dict) -> tuple[list[str], list[str]]:
         errors.append("'labels' must be an object")
     else:
         base = load_labels(lang) or {}
-        missing = [key for key in load_labels("en") if not (custom.get(key) or base.get(key))]
+        missing = [key for key in load_labels("en") if not (custom.get(key) or base.get(key))
+                   and not (key in LATER_LABELS and not base)]
         if missing:
             where = f"labels/{lang}.json is incomplete" if base else f"there is no labels/{lang}.json"
             errors.append(f"{where}; translate these keys in the spec's 'labels': " + ", ".join(missing))
@@ -264,7 +300,24 @@ def validate(spec: dict) -> tuple[list[str], list[str]]:
         spec_code = None
     cases = spec.get("cases")
     if not isinstance(cases, list) or not cases:
-        return ["'cases' must be a non-empty list of case codes"], warnings
+        return ["'cases' must be a non-empty list: each case an object with 'code' and 'title'"], warnings
+    titles = spec.get("_case_titles") or {}
+    unnamed = [str(code) for code in cases if not titles.get(code)]
+    if unnamed:
+        warnings.append(f"{', '.join(unnamed)}: no 'title'. A reader of the table sees a code and cannot tell what the case is "
+                        "there for: write each case as {\"code\": ..., \"title\": what it tests, in a few words}")
+    if not isinstance(spec.get("purpose"), list) or not spec.get("purpose"):
+        warnings.append("no 'purpose': list what this specification verifies, one point an entry (it takes the place of 'summary')")
+    elif any(not isinstance(one, str) or not one.strip() for one in spec["purpose"]):
+        errors.append("'purpose' is a list of sentences")
+    if "setup" in spec and (not isinstance(spec["setup"], list) or any(not isinstance(one, str) or not one.strip() for one in spec["setup"])):
+        errors.append("'setup' is a list of what is set up for the test, a name an entry; the values are in the table")
+    target = spec.get("target")
+    if target is None:
+        warnings.append("no 'target': name what is under test apart from the title, for example "
+                        "[{\"name\": \"Module\", \"value\": \"MOD-ORD-002\"}, {\"name\": \"Function\", \"value\": \"`calculateTotal`\"}]")
+    elif not isinstance(target, list) or any(not isinstance(one, dict) or not one.get("name") or not one.get("value") for one in target):
+        errors.append("'target' is a list of {\"name\": ..., \"value\": ...}")
     for code in cases:
         if not isinstance(code, str) or not CASE_CODE.match(code):
             errors.append(f"case code {code!r} must look like UT-XXXX-01 "
@@ -314,12 +367,21 @@ def validate(spec: dict) -> tuple[list[str], list[str]]:
                 if "cases" in node:
                     errors.append(f"{' > '.join(path + [str(title)])}: a group is a heading and "
                                   "cannot carry 'cases'; add a separate row for anything to verify")
+                if "choice" in node and not isinstance(node["choice"], bool):
+                    errors.append(f"{' > '.join(path + [str(title)])}: 'choice' is true or false")
                 walk(node["children"], path + [str(title)], section)
             else:
                 text = node.get("text")
                 here = " > ".join(path + [str(text)])
                 if not text:
                     errors.append(f"{' > '.join(path) or section}: a row needs 'text'")
+                elif "value" in node and (not isinstance(node["value"], (str, int, float)) or node["value"] == ""):
+                    errors.append(f"{here}: 'value' is the one value of the attribute named in 'text'")
+                elif "value" not in node and (
+                        len(str(text)) > PACKED_LENGTH or len(SENTENCE_END.findall(str(text))) >= 1):
+                    warnings.append(f"{here[:60]}...: this row holds several values or statements in one text. Data is "
+                                    "written as structure: a group for each object, a row for each attribute ('text' its "
+                                    "name, 'value' its value), so that each value can be found and marked by itself")
                 if not isinstance(node.get("cases"), list):
                     errors.append(f"{here}: 'cases' must be a list (use [] when true for no case)")
                     continue
@@ -350,16 +412,20 @@ def validate(spec: dict) -> tuple[list[str], list[str]]:
         for node in nodes or []:
             if isinstance(node, dict) and is_group(node):
                 children = node["children"] if isinstance(node["children"], list) else []
-                if children and all(isinstance(c, dict) and not is_group(c)
-                                    and isinstance(c.get("cases"), list) for c in children):
-                    for code in cases:
-                        hits = sum(code in c["cases"] for c in children)
-                        if hits != 1:
-                            warnings.append(f"{' > '.join(path + [str(node.get('title'))])}: "
-                                            f"{code} has {hits} values marked (usually exactly 1)")
+                here = " > ".join(path + [str(node.get("title"))])
+                rows = [c for c in children if isinstance(c, dict) and not is_group(c) and isinstance(c.get("cases"), list)]
+                if node.get("choice") is True:
+                    if len(rows) != len(children) or len(rows) < 2:
+                        warnings.append(f"{here}: 'choice' is for a group of two or more rows of which a case takes one")
+                    else:
+                        for code in cases:
+                            hits = sum(code in c["cases"] for c in rows)
+                            if hits > 1:
+                                warnings.append(f"{here}: {code} has {hits} of the values marked; of a choice a case takes one")
                 exclusive(children, path + [str(node.get("title"))])
 
     exclusive(spec.get("conditions"), [])
+    exclusive(spec.get("expectations"), [])
     return errors, warnings
 
 
@@ -368,7 +434,7 @@ def vertical_code(code: str) -> str:
     return html.escape(code).replace("-", '<i class="hy">-</i>')
 
 
-def render_section(label: str, nodes: list[dict], depth_total: int, cases: list[str]) -> list[str]:
+def render_section(label: str, nodes: list[dict], depth_total: int, cases: list[str], one_of: str = "") -> list[str]:
     rows: list[str] = []
     total = sum(row_count(node) for node in nodes)
 
@@ -378,8 +444,9 @@ def render_section(label: str, nodes: list[dict], depth_total: int, cases: list[
     def emit(node: dict, depth: int, lead: list[str]) -> None:
         span = depth_total - depth + 1
         if is_group(node):
+            choice = f' <span class="pick">{html.escape(one_of)}</span>' if node.get("choice") is True else ""
             cells = lead + [
-                f'<td class="item group"{span_attr(span)}>{inline(node["title"])}</td>',
+                f'<td class="item group"{span_attr(span)}>{inline(node["title"])}{choice}</td>',
                 f'<td class="cases-empty"{span_attr(len(cases))}></td>',
             ]
             rows.append("<tr>" + "".join(cells) + "</tr>")
@@ -389,7 +456,11 @@ def render_section(label: str, nodes: list[dict], depth_total: int, cases: list[
                 emit(child, depth + 1, gutter)
         else:
             marked = set(node["cases"])
-            cells = lead + [f'<td class="item"{span_attr(span)}>{inline(node["text"])}</td>']
+            if node.get("value") not in (None, ""):
+                shown = f'<span class="name">{inline(node["text"])}</span><span class="value">{inline(node["value"])}</span>'
+            else:
+                shown = inline(node["text"])
+            cells = lead + [f'<td class="item"{span_attr(span)}>{shown}</td>']
             cells += [f'<td class="mark">{"O" if code in marked else ""}</td>' for code in cases]
             rows.append("<tr>" + "".join(cells) + "</tr>")
 
@@ -404,6 +475,9 @@ def render(spec: dict) -> str:
     labels = dict(load_labels(lang) or {})
     labels.update(spec.get("labels") or {})
     cases = spec["cases"]
+    names = spec.get("_case_titles") or {}
+    for key in LATER_LABELS:
+        labels.setdefault(key, load_labels("en")[key])
     depth_total = max(max_depth(spec["conditions"]), max_depth(spec["expectations"]))
 
     cols = ['<col class="c-section">'] + ['<col class="c-gutter">'] * depth_total
@@ -414,13 +488,14 @@ def render(spec: dict) -> str:
         f'<th rowspan="2" colspan="{depth_total + 1}">{html.escape(labels["item"])}</th>'
         f'<th colspan="{len(cases)}">{html.escape(labels["case_code"])}</th>'
         "</tr><tr>"
-        + "".join(f'<th class="case"><span>{vertical_code(code)}</span></th>' for code in cases)
+        + "".join(f'<th class="case" title="{html.escape(names.get(code, ""), quote=True)}"><span>{vertical_code(code)}</span></th>'
+                  for code in cases)
         + "</tr>"
     )
-    body = render_section(labels["conditions"], spec["conditions"], depth_total, cases)
-    body += render_section(labels["expectations"], spec["expectations"], depth_total, cases)
+    body = render_section(labels["conditions"], spec["conditions"], depth_total, cases, labels["one_of"])
+    body += render_section(labels["expectations"], spec["expectations"], depth_total, cases, labels["one_of"])
 
-    source = json.dumps(spec, ensure_ascii=False, indent=2).replace("</", "<\\/")
+    source = json.dumps(spec.get("_source", spec), ensure_ascii=False, indent=2).replace("</", "<\\/")
     title = html.escape(str(spec.get("title", "")))
     author = html.escape(str(spec.get("author") or labels["unknown"]))
     spec_code = html.escape(spec["code"])
@@ -431,7 +506,19 @@ def render(spec: dict) -> str:
     else:
         updated_by = html.escape(labels["unknown"]) if spec.get("updated") else empty
     date = html.escape(str(spec.get("date", "")))
-    summary = inline(spec.get("summary", ""))
+    def part(name: str, body: str) -> str:
+        return f'<div class="part"><h3>{html.escape(name)}</h3>{body}</div>' if body else ""
+
+    def points(items) -> str:
+        return "<ul>" + "".join(f"<li>{inline(one)}</li>" for one in items) + "</ul>" if items else ""
+
+    case_rows = "".join(f'<tr><td class="cc">{html.escape(code)}</td><td>{inline(names[code])}</td></tr>'
+                        for code in cases if names.get(code))
+    summary = (part(labels["purpose"], points(spec.get("purpose"))) + part(labels["setup"], points(spec.get("setup")))
+               + part(labels["case_list"], f'<table class="caselist"><tbody>{case_rows}</tbody></table>' if case_rows else ""))
+    if not spec.get("purpose"):
+        summary = inline(spec.get("summary", "")) + summary
+    target = "".join(f"<dt>{inline(one['name'])}</dt><dd>{inline(one['value'])}</dd>" for one in spec.get("target") or [])
     newline = "\n"
 
     return f"""<!DOCTYPE html>
@@ -451,7 +538,8 @@ def render(spec: dict) -> str:
 <dt>{html.escape(labels["author"])}</dt><dd>{author}</dd>
 <dt>{html.escape(labels["updated"])}</dt><dd>{updated}</dd>
 <dt>{html.escape(labels["updated_by"])}</dt><dd>{updated_by}</dd>
-<dt>{html.escape(labels["summary"])}</dt><dd class="wide">{summary}</dd>
+{target}
+<dt>{html.escape(labels["summary"])}</dt><dd class="wide content">{summary}</dd>
 </dl>
 {render_history(spec["history"], labels)}
 <div class="bar">
@@ -483,7 +571,7 @@ def case_summary(spec: dict) -> str:
             if is_group(node):
                 collect(node["children"], path + [str(node["title"])], code, out)
             elif code in node["cases"]:
-                out.append(" > ".join(path + [str(node["text"])]))
+                out.append(" > ".join(path + [row_text(node)]))
 
     lines = []
     for code in spec["cases"]:
@@ -491,7 +579,7 @@ def case_summary(spec: dict) -> str:
         then: list[str] = []
         collect(spec["conditions"], [], code, given)
         collect(spec["expectations"], [], code, then)
-        lines.append(code)
+        lines.append(f"{code}  {(spec.get('_case_titles') or {}).get(code, '')}".rstrip())
         lines += [f"  given  {item}" for item in given] or ["  given  (nothing marked)"]
         lines += [f"  expect {item}" for item in then] or ["  expect (nothing marked)"]
     return "\n".join(lines)
@@ -522,9 +610,11 @@ def single_choice(node: dict, code: str, all_cases: list[str]) -> str | None:
     children = node["children"]
     if len(children) < 2 or any(is_group(child) for child in children):
         return None
+    if node.get("choice") is True:
+        return next((row_text(child) for child in children if code in child["cases"]), None)
     if any(sum(case in child["cases"] for child in children) != 1 for case in all_cases):
         return None
-    return next(str(child["text"]) for child in children if code in child["cases"])
+    return next(row_text(child) for child in children if code in child["cases"])
 
 
 def md_tree(nodes: list[dict], code: str, all_cases: list[str], depth: int = 0) -> list[str]:
@@ -540,11 +630,11 @@ def md_tree(nodes: list[dict], code: str, all_cases: list[str], depth: int = 0) 
                 lines += md_tree(node["children"], code, all_cases, depth + 1)
         else:
             mark = "x" if code in node["cases"] else " "
-            lines.append(f"{pad}- [{mark}] {node['text']}")
+            lines.append(f"{pad}- [{mark}] {row_text(node)}")
     return lines
 
 
-def condition_summary(nodes: list[dict], code: str, all_cases: list[str]) -> list[str]:
+def condition_summary(nodes: list[dict], code: str, all_cases: list[str], owner: str = "") -> list[str]:
     parts: list[str] = []
     for node in nodes:
         if is_group(node):
@@ -552,15 +642,18 @@ def condition_summary(nodes: list[dict], code: str, all_cases: list[str]) -> lis
             if choice is not None:
                 parts.append(f"{node['title']} = {choice}")
             else:
-                parts += condition_summary(node["children"], code, all_cases)
+                parts += condition_summary(node["children"], code, all_cases, str(node["title"]))
         elif code in node["cases"]:
-            parts.append(str(node["text"]))
+            # An attribute alone ("Quantity: 3") does not say whose it is.
+            parts.append(f"{owner} {row_text(node)}" if owner and node.get("value") not in (None, "") else row_text(node))
     return parts
 
 
 def spec_labels(spec: dict) -> dict:
     labels = dict(load_labels(spec["lang"]) or {})
     labels.update(spec.get("labels") or {})
+    for key in LATER_LABELS:
+        labels.setdefault(key, load_labels("en")[key])
     return labels
 
 
@@ -582,8 +675,11 @@ def render_md_index(spec: dict) -> str:
         f"| {md_cell(spec.get('date', ''))} | {md_cell(spec.get('author') or labels['unknown'])} "
         f"| {md_cell(updated)} | {md_cell(updated_by)} |",
         "",
-        f"**{labels['summary']}**: {spec.get('summary', '')}",
-        "",
+        *([f"**{labels['summary']}**: {spec.get('summary', '')}", ""] if not spec.get("purpose") else []),
+        *[f"- **{one['name']}**: {one['value']}" for one in spec.get("target") or []],
+        *([""] if spec.get("target") else []),
+        *([f"## {labels['purpose']}", "", *[f"- {one}" for one in spec["purpose"]], ""] if spec.get("purpose") else []),
+        *([f"## {labels['setup']}", "", *[f"- {one}" for one in spec["setup"]], ""] if spec.get("setup") else []),
         f"## {labels['cases']}",
         "",
         f"| {labels['case_code']} | {labels['condition_summary']} |",
@@ -591,7 +687,8 @@ def render_md_index(spec: dict) -> str:
     ]
     for case in spec["cases"]:
         summary = ", ".join(condition_summary(spec["conditions"], case, spec["cases"]))
-        lines.append(f"| [{case}](md-case/{case}.md) | {md_cell(summary)} |")
+        name = (spec.get("_case_titles") or {}).get(case, "")
+        lines.append(f"| [{case}](md-case/{case}.md){' ' + md_cell(name) if name else ''} | {md_cell(summary)} |")
     lines += [
         "",
         f"## {labels['history']}",
@@ -608,8 +705,9 @@ def render_md_index(spec: dict) -> str:
 def render_md_case(spec: dict, case: str) -> str:
     labels = spec_labels(spec)
     code = spec["code"]
+    name = (spec.get("_case_titles") or {}).get(case, "")
     lines = [
-        f"# {case}",
+        f"# {case}{' ' + name if name else ''}",
         "",
         f"[{code} {spec.get('title', '')}](../{code}.md)",
         "",
@@ -727,7 +825,7 @@ def main() -> None:
     if bool(args.out_dir) == bool(args.output):
         parser.error("give exactly one of --out-dir or -o")
 
-    spec = json.loads(args.input.read_text(encoding="utf-8"))
+    spec = prepare(json.loads(args.input.read_text(encoding="utf-8")))
     errors, warnings = validate(spec)
     if errors:
         fail(errors)

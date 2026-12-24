@@ -21,5 +21,9 @@
   "unknown": "Not stated",
   "none": "None",
   "condition_summary": "Condition summary",
-  "html_version": "HTML version"
+  "html_version": "HTML version",
+  "purpose": "Purpose",
+  "setup": "What is set up",
+  "case_list": "Cases",
+  "one_of": "one of"
 }

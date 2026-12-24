@@ -3,6 +3,31 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## 1.1.3
+
+- The menu of the document page folds the pages of one document. A project with a hundred test specifications had
+  a hundred lines in the menu, one under the other, and every document after them was out of sight. Now the pages
+  of a document (the screens, the specifications of one kind of test, the processes) are one line with their
+  number that opens on a click. A list of more than 8 starts folded; the list that holds the page on show opens
+  for it; what the reader opened or closed is kept in the browser. A box above the menu finds a document by its
+  number, its name or its path. The four kinds of test stand in the order they are run in.
+- A list of the specifications for the unit, the integration and the system test, `docs/test/<kind>/<kind>.html`:
+  one row per specification with what it verifies, its number of cases, its last change and who made it. It can be
+  searched and sorted. The menu showed names only, so with many specifications there was no place to look them
+  over. The index writes it from the pages; nobody keeps it. The acceptance test has its overview already.
+- A unit test specification holds its data as structure. An object is a group with a row for each attribute (its
+  name and its value side by side), a list a group with a group for each item, and what several cases share is
+  written once. Until now the render warned for every case when a group had more than one row marked, which is
+  what a group of attributes always has, the skill said to resolve every warning, and its rules said that the
+  values of an input are rows of which a case marks one and that a long sentence is still one row. An agent
+  therefore put a whole list of objects into one row, and a second row repeated it with two more objects.
+  - Only a group marked `"choice": true` is checked for one value a case, and the page marks it.
+  - A row that holds several values or statements in one text is what is warned about now.
+  - Each case has a title that says what it is there for, shown in a list and on the head of its column.
+  - `target` names what is under test apart from the title; `purpose` and `setup` take the place of the summary.
+  - The example is an order with items and a coupon. A specification in the earlier form still renders, and
+    the render says what it lacks.
+
 ## 1.1.2
 
 - The long SKILL.md files are split. The steps, the standing rules and the pointers stay in SKILL.md; what a
