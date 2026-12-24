@@ -1811,7 +1811,8 @@ __LINKS__
       fold.hidden = !left;
       if (words.length) { set(fold, left); } else if (before) { set(fold, before[i]); }
     });
-    if (!words.length) { before = null; }
+    // The reader may have opened another page while searching: its list opens again once the search is cleared.
+    if (!words.length) { before = null; paint(); }
     Array.prototype.forEach.call(document.querySelectorAll("nav h2"), function (head) {
       var node = head.nextElementSibling, left = false;
       while (node && node.tagName !== "H2") {
@@ -1831,14 +1832,15 @@ __LINKS__
       a.className = (a.dataset.sub ? "sub " : "") + (path === shown[active] ? "on" : (!panes[1].hidden && path === shown[1 - active] ? "on2" : ""));
     });
     folds.forEach(function (fold) {
-      var holds = !!fold.querySelector("a.on, a.on2");
+      var inside = Array.prototype.map.call(fold.querySelectorAll("a.on, a.on2"), function (a) { return a.getAttribute("href"); }).join("|");
+      var holds = !!inside;
       fold.classList.toggle("has", holds);
       if (find.value) { return; }
       // The list that holds the page on show opens for it, and folds again when the reader goes elsewhere, unless the
       // reader opened it by hand. A list the reader folded while its page is on show stays folded.
-      if (holds && !fold.open && fold.dataset.held !== shown.join("|")) { set(fold, true); fold.dataset.forPage = "1"; }
+      if (holds && !fold.open && fold.dataset.held !== inside) { set(fold, true); fold.dataset.forPage = "1"; }
       if (!holds && fold.open && fold.dataset.forPage) { set(fold, false); delete fold.dataset.forPage; }
-      if (holds) { fold.dataset.held = shown.join("|"); } else { delete fold.dataset.held; }
+      if (holds) { fold.dataset.held = inside; } else { delete fold.dataset.held; }
     });
     panes.forEach(function (pane, i) { pane.className = i === active && !panes[1].hidden ? "active" : (panes[1].hidden ? "active" : ""); });
     location.replace("#" + encodeURI(shown[0]) + (panes[1].hidden || !shown[1] ? "" : "|" + encodeURI(shown[1])));
