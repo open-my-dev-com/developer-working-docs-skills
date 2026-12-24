@@ -82,55 +82,10 @@ python3 <skill-dir>/scripts/devdocs.py who --fix           # put the name where 
 
 ## The work log
 
-A session can end without warning, and the next one knows nothing of what was said. When
-the person working here chose to keep a work log, a hook of the coding tool appends every
-turn of their sessions, word for word, to one file a day under `.ai/work-log/`. Nobody
-opens or closes it, and it is never committed. The session start tells you whether one is
-kept, or that the person was not asked yet (then ask once, and record the answer).
-
-```bash
-python3 <skill-dir>/scripts/worklog.py set --keep yes --days 14    # 0 keeps it for good
-python3 <skill-dir>/scripts/worklog.py set --keep yes --mb 200     # the room the whole log may take; 50 MB unless named, 0 for no limit
-python3 <skill-dir>/scripts/worklog.py set --keep no
-python3 <skill-dir>/scripts/worklog.py status
-python3 <skill-dir>/scripts/worklog.py show --grep refund          # the turns that hold a word, with the turn before and after
-python3 <skill-dir>/scripts/worklog.py show --day 2026-12-18 --last 10
-```
-
-- **Look there when you lack what was said**: the user speaks of something from an earlier
-  session, or a job was cut off and its plan does not tell enough. Search by a word or read
-  the end of a day; do not read whole days without a reason.
-- **It is an aid to memory, not a record of the project.** What was decided lives in the
-  requirements and the decision register. When the log shows something the user decided
-  that is in neither, write it there now, with the conversation of that day as its source,
-  and tell the user.
-- **It is private.** It holds everything that was typed. No document names it as a source,
-  and nothing is copied from it into a file that is committed. Each person chooses for
-  themselves whether to keep one, for how many days and how much room it may take. When a
-  session starts, days older than that are removed, and then the oldest days while the log
-  takes more room than its limit; the file of today always stays. Change the choice whenever the user asks, and remove days that
-  are there only with their word.
-- Where the coding tool runs no hooks, no log is written; say so when the user asks for
-  one there.
-
-`docs/INDEX.md` says where each kind of document is, which files are the source and which
-are generated, how to read the ids, the requirement areas with their counts, and the current
-state (requirements by status, open questions and who they wait on, the latest discussion).
-
-It is generated from the documents. Never edit it. Create or refresh it with:
-
-```bash
-python3 <skill-dir>/scripts/devdocs.py index
-```
-
-Run from the project root; `<skill-dir>` is the folder this file is in. When the tool's hooks
-are active, the index is refreshed and handed to you at the start of every session, together
-with the full lookup command, so you may already have it in context. If you do not, read
-`docs/INDEX.md`; if the file does not exist, run `index` once to create it and tell the user
-that you did.
-
-Refresh the index after documents were added or changed in this session, so the next session
-starts from the right picture.
+A session can end without warning, and the next one knows nothing of what was said. A project can keep every turn of
+its sessions in files that are never committed. Read `references/work-log.md` when the user asks about it, when you
+have to find what an earlier session said, or before you turn it on or off: the choice is the user's, and the file
+says what is kept, for how long, and how it is looked up.
 
 ## Looking something up
 
@@ -170,113 +125,17 @@ How to search well:
 
 ## What a change touches
 
-Every design document, the plan and the decision register name the requirements they rest
-on. When a requirement changes, those places may no longer be right, and nobody remembers
-all of them.
+Every design document, the plan and the decision register name the requirements they rest on. When a requirement or
+a decision changes, is retired or is about to change, read `references/change.md`: `devdocs.py impact <id>` and
+`devdocs.py stale` list what names it, and the file says how to read the lists and what to tell the user. Nothing
+is changed from this skill.
 
-```bash
-python3 <skill-dir>/scripts/devdocs.py impact REQ-ORD-001
-python3 <skill-dir>/scripts/devdocs.py impact DEC-011
-python3 <skill-dir>/scripts/devdocs.py stale
-python3 <skill-dir>/scripts/devdocs.py untested
-```
+## Ids
 
-- `impact` lists everything that names a requirement: process steps, screens, APIs, architecture parts,
-  entities and attributes, resources of the environment design, operation scenarios, plan tasks, test specifications, other requirements, and items of
-  the decision register. For each place it says whether the document is a draft
-  or was confirmed, and whether it was confirmed **before** the requirement's last change.
-- `stale` lists, for the whole project, the places in confirmed documents that name a
-  requirement which has changed since, or was retired.
-- `impact DEC-011` does the same for an item of the decision register: whether it still
-  holds (or was replaced, rejected or withdrawn, and by which item), and every file under
-  `docs/` that names it, apart from mentions in a history. `stale` also lists every place
-  that names, as a basis, an item that no longer holds; each document's own renderer
-  refuses those too. Test specifications are free text and are not searched for this.
-
-- `stale` also lists the confirmed database, screen and API designs that point to a code
-  set which is not what it was when they were confirmed, with what is different (a value
-  added or removed, a name or stored value changed, a value retired, other allowed
-  changes). Such a design still renders, with the new values, but nobody decided what the
-  screen shows for the new value or what the API does with it. `seen` records what each
-  code set held, together with the requirements, so run it when a design is confirmed and
-  again after it was looked at.
-- `untested` lists the requirements that no integration, system or acceptance test case
-  names (under `verifies`, or under `covers` in an acceptance case), with the count per
-  level, and the cases that name a requirement which is gone. A requirement in the list is
-  not necessarily a gap (it may be checked by a unit test or a review):
-  go through it with the user and do not write cases to empty the list.
-
-Use `impact` when the user is about to change a requirement ("what would this affect?"),
-and right after one changed. Use `stale` when asked whether the documents are up to date;
-the index at session start gives the count.
-
-What it tells you and what it does not:
-
-- **Confirmed before the change**: someone has to look at that place again. It may need a
-  change, or it may still be right. Listing is not the end of it: offer to carry the change
-  through now, document by document, with the skill that owns each (each has a section
-  "When a requirement changed"). When a document is confirmed again its date moves on and
-  the place drops off the list. Do not edit a document from this skill, and do not clear
-  the list by touching dates.
-- **Code**: when the requirement says where it is built, those files are listed, and whether
-  the code was last looked at before the change. (`extract-requirements` records this for
-  an existing project, `finish-implementation` at the end of new work.) Changing the code is the developer's work;
-  the test specifications are then brought up to date from the changed code with the test
-  skills. A test specification is therefore reached through the code, not listed by
-  requirement, unless it happens to name the id.
-- **In progress**: the document is still being written; point its author to the change.
-- **Waiting register items**: a question or proposal about this requirement is open. The
-  change may answer it or make it pointless; say so.
-- **Which came first** is decided exactly when the document recorded, at its confirmation,
-  how many changes each of its requirements had had (`devdocs.py seen <document>`, run by
-  the skill that confirms it). A document without that record is compared by date, and a
-  change on the very day of the confirmation is listed as one to look at, marked "order
-  not recorded": better looked at once too often than missed.
-- It follows ids, not meaning. A place that depends on a requirement without naming it is
-  not found.
-
-## Ids in a page are links
-
-After each render the index turns every id of another item in the pages of the documents
-into a link to the place of that id (a page you keep elsewhere under `docs/` and the
-meetings are left alone): a requirement named as the basis of a module leads to
-the requirement, with its reason, where it came from and its history, and from there to the
-decision it rests on. Nothing has to be written for it, and a page opened as a file works
-the same as one served. An id is linked only when its place exists (the page of that item,
-or the item in the page of its document), so an id of a document that is not written yet
-stays text. The Markdown copies are not linked.
-
-When a user asks where a requirement or a decision came from, the same path answers it:
-`devdocs.py impact <id>` for what names it, and the item itself for its sources.
-
-## When the numbers of a kind of id run out
-
-An id ends in a number with leading zeros (`REQ-ORD-001`, `DEC-014`), and the ids of one
-kind have one width. There is no largest number. When the next id no longer fits (after
-999 with three digits), the skill that gives out ids stops and names this command instead
-of handing out `1000` next to `999`:
-
-```bash
-python3 <skill-dir>/scripts/ids.py check              # the width of each kind, and what is due
-python3 <skill-dir>/scripts/ids.py widen REQ          # what would change; nothing is written
-python3 <skill-dir>/scripts/ids.py widen REQ --write  # every REQ id gets one more digit: 001 becomes 0001
-```
-
-1. Tell the user that the kind is full and what widening does. Run it without `--write` and
-   show them the list: the files renamed, the places rewritten, and the files outside the
-   documents (code, tests) that name an id in the old width.
-2. With their word, run it with `--write`. Every `.json`, `.md` and `.html` under `docs/`
-   is rewritten, the rules file and the plans too; a copy of each file as it was is kept
-   under `.ai/tmp/ids/`. `docs/local/` and `docs/meetings/` are left as they are: they
-   record what was said at the time.
-3. Files outside the documents are never changed by the command. Ask the user whether the
-   ids in the code are to be changed as well, and change them only on their word.
-4. Render the documents again with their skills, then ask for the id again: the count goes
-   on at `1000`. The commit is the user's.
-
-Commit messages and tickets keep the old form. `devdocs.py impact REQ-ORD-001` still finds
-the requirement and says how it is written now. An id is never made shorter. A kind the
-check reports with two widths is brought to the wider one with the command it names.
+An id of another item is a link in the pages of the documents, and the numbers of a kind of id have no largest
+value. Read `references/ids.md` when the user asks how the links come about, and **before you do anything when a
+skill says that the ids of a kind are full** (`ids.py widen`): every id of the kind is widened together, only on
+the user's word.
 
 ## Answering from what you find
 

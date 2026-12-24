@@ -142,21 +142,8 @@ written, and write what it decides here.
 
 ## 3. Context
 
-`context.json`: the people and outside systems the system deals with, and what passes
-between them. Each cites the requirement it comes from.
-
-```json
-{ "actors": [
-    { "key": "member", "kind": "person", "name": "Member",
-      "description": "Orders products, pays and follows the delivery.", "requirements": ["REQ-ORD-004"] },
-    { "key": "payment", "kind": "system", "name": "Payment provider",
-      "description": "Approves and refunds card payments.", "requirements": ["REQ-ORD-005"] } ],
-  "flows": [ { "from": "member", "to": "system", "label": "Orders, payment" },
-             { "from": "system", "to": "payment", "label": "Approval, refund" } ] }
-```
-
-`kind` is `person`, `team`, `organization` or `system`. `system` in a flow is the system
-being designed.
+Read `references/context.md` before you write `context.json`: the people and outside systems the system deals
+with, and what passes between them, each citing the requirement it comes from.
 
 ## 4. Decisions
 
@@ -184,161 +171,21 @@ raised from it, with their options and outcome, so the reader need not leave the
 
 ## 5. Components
 
-`components.json`: the parts the system is built from (what C4 calls containers: each is
-separately run or deployed), and how they talk.
-
-```json
-{ "components": [
-    { "key": "db", "kind": "database", "name": "Shop database",
-      "technology": { "product": "PostgreSQL", "version": "17", "support_until": "2029-11-08",
-                      "checked": { "ref": "https://www.postgresql.org/support/versioning/", "on": "2026-12-01" } },
-      "responsibility": "Members, products, orders and their history.",
-      "requirements": ["REQ-COM-004"] } ],
-  "connections": [
-    { "from": "web", "to": "api", "label": "HTTPS, JSON" },
-    { "from": "api", "to": "carrier", "label": "HTTPS, waybill", "async": true,
-      "description": "Retried when the carrier does not answer." } ] }
-```
-
-- `kind`: `web_client`, `mobile_client`, `desktop_client`, `client` (any other program a
-  person or a device runs: on a console, a terminal, a display, a machine), `gateway`,
-  `web_server`, `api`, `application`, `batch`, `worker`, `library` (code that is delivered
-  to be built into something else), `database`, `cache`, `queue`, `storage`, `search`,
-  `other`. The kind places it in a tier of the diagram; `tier` (`client`, `edge`,
-  `application`, `data`) overrides. A system need not have every tier: one program on one
-  machine is one component, and the diagram shows that.
-- Every component cites `requirements`, or lists under `decisions` the register item it
-  waits for; otherwise the renderer refuses it. A cache or a queue needs a requirement it
-  serves; "for performance" with no performance requirement is not a basis.
-- `technology` needs `product`, `version` and `checked`. A managed service that has no
-  version to choose (object storage, a queue service) says `"managed": true` in place of a
-  version; never write a word such as "managed" or "latest" as the version. While it is
-  undecided, leave it out and list the waiting register item under `decisions`.
-- A part you recommend that nothing asks for: register the proposal and list its id. It is
-  drawn dotted until the proposal is settled.
-- A connection's `label` is the protocol and what goes over it. `async` for what does not
-  wait for an answer. `from` and `to` are component keys or actor keys.
-- Stop at parts that are separately run. What is inside one of them (its modules and how
-  they work) is the module design (`write-module-design-html`); endpoints are the API
-  design and screens the screen design.
-- The database design skill reads the product and version of `database` components from
-  here for its physical stage.
+Read `references/components.md` before you write `components.json`: the parts the system is built from (each
+separately run or deployed) and how they talk. A part is there because a requirement or an approved decision
+needs it.
 
 ## 6. Infrastructure
 
-`infrastructure.json`: for each environment, where the components run. Use the provider's
-own service names, and show the networks and what may reach what.
-
-```json
-{ "environments": [
-  { "key": "prod", "name": "Production", "purpose": "What members and staff use.",
-    "nodes": [
-      { "key": "users", "kind": "internet", "name": "Members and staff" },
-      { "key": "aws", "kind": "cloud", "name": "AWS", "children": [
-        { "key": "region", "kind": "region", "name": "ap-northeast-1", "detail": "Tokyo", "children": [
-          { "key": "vpc", "kind": "network", "name": "VPC", "detail": "10.0.0.0/16", "children": [
-            { "key": "public", "kind": "subnet", "name": "Public subnets", "detail": "10.0.0.0/24, 10.0.1.0/24", "children": [
-              { "key": "alb", "kind": "load_balancer", "name": "Load balancer",
-                "service": "Application Load Balancer", "requirements": ["REQ-COM-008"], "decisions": ["DEC-001"] } ] },
-            { "key": "app", "kind": "subnet", "name": "Private subnets: application", "children": [
-              { "key": "api_task", "kind": "service", "name": "Shop API", "service": "Amazon ECS on Fargate",
-                "spec": "0.5 vCPU, 1 GB", "count": 2, "runs": ["api"], "requirements": ["REQ-COM-008"], "decisions": ["DEC-001"] } ] } ] } ] } ] } ],
-    "connections": [ { "from": "users", "to": "alb", "label": "HTTPS 443" },
-                     { "from": "alb", "to": "api_task", "label": "HTTP 8080" } ] } ] }
-```
-
-- A node with `children` is a frame: `cloud`, `region`, `datacenter`, `network`, `subnet`,
-  `zone`, `group`. Give networks their address ranges in `detail`.
-- A node without children is one thing: `service`, `server`, `database`, `storage`,
-  `load_balancer`, `cdn`, `dns`, `firewall`, `gateway`, `queue`, `cache`, `monitoring`,
-  `secrets`, `registry`, `pipeline`, `device` (what a person holds or a place has: a phone,
-  a computer, a console, a machine), `distribution` (where the software is handed out
-  from: a store, a download site, a package registry), `internet`, `user`. Give `service` (the
-  provider's name for it), `spec` (size) and `count`.
-- `runs` lists the components that run on the node. Every component runs somewhere, or is
-  marked `"hosted": "external"`.
-- A node that runs no component cites `requirements` or lists a register item under
-  `decisions`.
-- `connections` are what the network allows: from, to, protocol and port. They become the
-  firewall or security group rules.
-- Frames are laid out left to right when they hold frames, top to bottom when they hold
-  only things. `"layout": "row"` or `"column"` on a frame overrides. A node of kind `row`
-  or `column` with no name arranges what it holds without drawing a frame.
-- Describe every environment that will exist (production, staging, development), each as it
-  will really be; smaller sizes in staging are part of the design and of the cost. Ask which
-  environments there will be; do not assume three.
-- Give the same thing the same `key` in every environment. The document shows the
-  environments side by side by key, marks the rows that differ and the things an
-  environment does not have, and lets the reader switch between environments.
-- On-premises works the same way: `datacenter`, `network`, `server`.
-
-### Icons
-
-Every node and component has an icon from its kind; name another with `icon` when it says
-more (`render_spec.py --icons WORD` finds names). Never write SVG yourself, and never fetch
-icons from a website. Ask the user **once** whether they will download the cloud
-provider's official icon package; `references/icons.md` says how to add the icons they
-give you and what to record when they decline.
+Read `references/infrastructure.md` before you write `infrastructure.json`: for each environment, where the
+components run, with the provider's own service names, the networks and what may reach what. Icons are named, never
+drawn: `references/icons.md` says how icons of a provider are added.
 
 ## 7. Security and operations
 
-`concerns.json` holds two lists of topics. The lists are fixed, so that nothing is
-forgotten; the answers are not. For each topic, ask, then record one of:
-
-- `"status": "decided"` with `how` (what is done, in a sentence a newcomer understands) and
-  the `requirements` it rests on. A topic no requirement covers is never `decided`: it is
-  a proposal or a question. Do not cite a loosely related requirement to fill it;
-- `"status": "not_needed"` with `reason` and `approved_by`: leaving something out is a
-  decision too, and the user makes it;
-- no status, with `how` and a waiting proposal of the register under `decisions`: your
-  recommendation, waiting;
-- no status, with a waiting question of the register under `decisions`.
-
-```json
-{ "security": [
-    { "topic": "authentication", "status": "decided",
-      "how": "Email address and password. Passwords are stored only as Argon2id hashes.",
-      "requirements": ["REQ-MEM-001", "REQ-COM-002"] },
-    { "topic": "audit_log", "decisions": ["DEC-008"] } ],
-  "operations": [
-    { "topic": "backup", "status": "decided", "how": "Automatic daily backup of the database, kept 7 days.", "requirements": ["REQ-COM-009"], "decisions": ["DEC-003"] },
-    { "topic": "maintenance", "status": "not_needed",
-      "reason": "No operating system to patch: the application runs on a managed container service.",
-      "approved_by": "Park (customer, project owner)", "requirements": ["REQ-COM-008"], "decisions": ["DEC-001"] } ] }
-```
-
-Security topics: `authentication`, `authorization`, `transport_encryption`,
-`storage_encryption`, `secrets`, `network_access`, `admin_access`, `audit_log`,
-`vulnerabilities`, `personal_data`.
-
-Operations topics: `deployment`, `configuration` (how servers and settings are created and
-kept alike), `scaling`, `backup`, `recovery`, `logging`, `monitoring`, `error_tracking`,
-`alerting`, `incident_response`, `maintenance`.
-
-### Where an environment differs
-
-A topic has one answer, which holds for every environment. Where an environment is handled
-differently, say so under `except`, by environment key, and only there:
-
-```json
-{ "topic": "backup", "status": "decided", "how": "Automatic daily backup of the database, kept 7 days.",
-  "requirements": ["REQ-COM-009"], "decisions": ["DEC-003"],
-  "except": {
-    "stg": { "how": "Kept 1 day." },
-    "dev": { "status": "not_needed", "reason": "Only test data, recreated from a script.",
-             "approved_by": "Park (customer, project owner)" } } }
-```
-
-An exception gives `how` it differs, or leaves the topic out there (`not_needed` with
-`reason` and `approved_by`), or lists a waiting question of the register under `decisions`. For each topic ask once whether
-any environment should differ; backup, recovery, capacity, alerts, who answers an alarm and
-administrator access are the usual ones. Do not repeat the same answer for every
-environment.
-
-The document shows the question behind each topic. A topic with no entry is shown as not
-settled; that is a warning while the design is a draft and an error when it is confirmed.
-The larger choices among these (how users sign in, how it is backed up, which monitoring
-tool) have options and cost: register a proposal and list its id here.
+Read `references/concerns.md` before you write `concerns.json`: the lists of topics are fixed so that nothing is
+forgotten, each topic is asked and then recorded with its answer or with the reason it does not apply, and an
+environment that is handled differently is recorded as an exception.
 
 ## 8. Cost
 
@@ -375,23 +222,10 @@ Report where the files are, what was decided and by whom, what is proposed and w
 waiting on whom, and the expected monthly total for each scenario, in the customer's
 currency when it differs, with whether it is complete.
 
-## project.json
+## project.json and the language
 
-```json
-{ "title": "Online shop: system architecture", "system_name": "Online shop", "lang": "en",
-  "status": "draft", "requirements_root": "docs/requirements", "decisions_root": "docs/decisions",
-  "summary": "How the online shop is built and run, and what it costs a month at three levels of use.",
-  "scenarios": [ { "key": "launch", "name": "At launch", "description": "Today's phone orders, moved to the system." },
-                 { "key": "year1", "name": "After a year", "description": "Orders have doubled." },
-                 { "key": "peak", "name": "Sale week", "description": "Orders are about five times a normal week." } ],
-  "usage": [ { "name": "Orders a day", "values": { "launch": "120", "year1": "240", "peak": "1,500" },
-               "basis": "Phone orders of the last 12 months; the sale week from last year's records" } ],
-  "constraints": [ { "text": "One person on the customer's side looks after the system.", "basis": "Interview, 2026-12-02" } ],
-  "vendor_icons": "declined",
-  "not_architectural": [ { "id": "REQ-COM-003", "reason": "Browser support is a matter for the screen design." } ],
-  "history": [ { "date": "2026-12-03", "summary": "First draft.", "by": "Kim",
-                 "source": { "kind": "interview", "label": "Conversation with Kim, 2026-12-02" } } ] }
-```
+Read `references/project.md` before you write or change `project.json`, and `references/language.md` before you
+write any text of the design.
 
 ## The example
 
@@ -440,25 +274,6 @@ changes it has had). With that record, a later change is told from an earlier on
 also when both happen on the same day. Without it only the dates can be compared, and a
 change on the day of the confirmation is listed as one to look at.
 
-## Language
-
-Write the content in the language of the requirements. `lang` picks the labels; `en`, `ko`
-and `ja` are provided. For another language, give every label in a `labels` object in
-`project.json`, using `labels/en.json` as the list of keys. Keys and ids stay in ASCII.
-
-One document, one language. Everything a person reads is in the language of
-`project.json` (`lang`); ids, keys, codes, names of products and technologies, and names
-in code or in the database stay as they are. Material in another language is taken over in
-the document's language, not pasted.
-
-The renderer warns about text that is probably in another language (letters of another
-script, a sentence with no letter of the document's language). It cannot judge wording. A name that stays as it is written (a product, a brand, a term of the customer) is listed under `keep_as_written` in `project.json`, and the warning leaves it alone.
-So after writing or changing the document, read the rendered result once only for
-language, apart from checking the content: mixed languages, a term written two ways, a
-sentence translated word for word. Where the tool can start a separate agent, give this
-reading to one that did not write the document, with the rendered Markdown and the
-language; correct what it reports in the source and render again. In Claude Code the
-plugin brings this reader as the agent `dev-docs:language-reviewer`.
 
 ## When the customer has its own format
 

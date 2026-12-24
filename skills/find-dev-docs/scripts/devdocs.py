@@ -1605,7 +1605,9 @@ def build_index(root: Path) -> str:
               "",
               "An item is one question that the project has to settle and that only a person can settle. So: one matter to "
               "an item, never a list of values to approve in one go; what a requirement already answers is designed, not "
-              "asked; what differs from person to person or from computer to computer (a name, an account, a setting of "
+              "asked; a value the design can set (rows on a page, a date format, a default order, a time limit: put right "
+              "later by changing one line of the design) is set and written into the design, not asked, also when no "
+              "requirement states it; what differs from person to person or from computer to computer (a name, an account, a setting of "
               "one's own) is not a decision of the project and is never an item; and an item holds no name of a person and "
               "nothing personal beyond who has to answer. An item that should not have been one is made void with the "
               "skill, on the user's word; a void number is never a basis for anything."]

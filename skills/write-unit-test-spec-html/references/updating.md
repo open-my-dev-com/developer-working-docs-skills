@@ -1,0 +1,36 @@
+# Updating an existing spec
+
+Read this before you change a specification that exists: the page carries its own source and the results saved in it.
+
+## Updating an existing spec
+
+The rendered HTML carries its own source, so edits never start from scratch:
+
+```bash
+python3 <skill-dir>/scripts/render_spec.py --extract docs/test/unit/UT-RESP/UT-RESP.html -o spec.json
+```
+
+Edit the JSON, then record the revision before rendering again:
+
+- Set `updated` to today's date and `updated_by` to the person making the change (empty if
+  unknown). Leave `date`, `author`, and `code` as they are.
+- Add what changed to `history`, one short sentence per change, naming the case codes or rows
+  affected ("Added UT-RESP-03 for x = 0"). The history is grouped by date and author: if an
+  entry with today's date and the same author already exists, append to its `changes` instead
+  of starting a new entry. Never edit or remove earlier entries.
+
+Other people refer to cases by code in reviews, test code,
+and bug reports, so codes must stay stable:
+
+- New cases go at the right end with the next unused number. The table grows to the right.
+- Never renumber or reorder existing cases.
+- When a case is removed, its code is retired and not reused.
+- When adding a row, decide its mark for every existing case, not only for the new ones.
+
+Render into the same base folder as before. The Markdown is regenerated from the JSON, so
+never edit the `.md` files by hand; a change made there is overwritten on the next render.
+The file of a removed case is deleted from `md-case/` automatically. If the folder has no
+Markdown because the user opted out earlier, keep using `--no-md`.
+
+If `--extract` reports no embedded source (a file not made by this skill), rebuild the JSON by
+reading the table, and confirm the result with the user before changing anything.

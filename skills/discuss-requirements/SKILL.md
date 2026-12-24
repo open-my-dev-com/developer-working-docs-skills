@@ -183,30 +183,9 @@ what the render reports.
 
 ### When the conversation starts from design work
 
-Design work is where gaps in the requirements show. Someone draws a process, lays out a
-screen, designs a table or estimates a task, looks at the requirements for what it should
-do, and finds that they do not say: what happens when it fails, who may see it, whether it
-has to work on a phone. The design skills send that question here. There are two cases.
-
-**A requirement turns out to be missing or unclear.** This is the usual case, and it is a
-requirements conversation like any other: everything above applies.
-
-- Keep to what is required. The design that prompted the question is the reason for
-  asking, not the subject; do not settle the design here.
-- The requirement is written first. The design then goes on from it and cites it.
-- What nobody can answer yet waits in the decision register, with the design place named
-  (`BP-ORD-002 step pick`, the order list screen, `W-5-1`), and the design shows it as
-  waiting.
-
-**The design itself has to be decided** (which colour, which layout, which of two flows),
-and no requirement is at stake. The answer is written by the design skill into its own
-document, with the conversation as its source. Here the design is the subject; the rule
-about bringing the conversation back to what is required does not apply.
-
-One conversation often holds both. Keep them apart: a need or a rule is a requirement and
-goes to the requirements; a choice about how to build or show it goes to the design
-document. When you cannot tell which it is, ask: "must this be true whatever the design
-is, or is it how we would do it?"
+Often the conversation starts because designing or planning showed that the requirements leave something out. Read
+`references/from-design-work.md` then: what the design work hands over, where the answer is written, and how the
+work is told that it can go on.
 
 ## 4. At the end
 
@@ -218,34 +197,9 @@ the login you pasted"). Never write that line into a file.
 
 ## Writing up a meeting that took place
 
-Meeting notes are for a meeting between people. When the user reports on one ("write up
-today's meeting with the customer") and gives their notes or tells what was said:
-
-- The file is `docs/meetings/<date>-<a few words>.md` (the day of the meeting), headed
-  with the date, who took part with their party, and who reported it to you.
-- The body has three sections, **Decisions**, **Open** and **Proposals**. Each entry is a
-  heading (`#### D1. ...`, `#### O1. ...`, `#### P1. ...`) with, under it, who decided or
-  has to answer, who reported it, the detail, and the requirement it affects. Write only
-  what the user reports; do not fill in what the meeting "must have" agreed. Something the
-  user is not sure about is an Open entry.
-- Sensitive content stays out. What waits for someone is registered (`track-decisions`)
-  with `Register: DEC-<n>` on the entry, and a decision that settles a registered item
-  names it.
-- Show the notes to the user; they are confirmed when the user says they are right in any
-  words or goes on without correcting them. Then reflect them into the requirements, with
-  the notes as the source (`{ "kind": "meeting", "label": ..., "ref": "docs/meetings/..." }`).
-
-**What the user adds afterwards is not part of the meeting.** When the notes leave a gap
-and you ask the user about it:
-
-| The user's answer | Where it goes | Its source |
-|---|---|---|
-| "They also said X at the meeting" | Added to the notes, marked as reported by the user afterwards, and into the requirement | The meeting notes |
-| The user decides it themselves, now | Into the requirement | The conversation, not the meeting |
-| "I have to ask them" | A question in the decision register | |
-
-Keeping these apart is what lets the project tell later what the other side said and what
-was decided here.
+A meeting between people is written up; a conversation with you is not. When the user brings a meeting, read
+`references/meeting-notes.md` first: where the notes go, what they hold, and how what was decided there reaches the
+requirements and the decision register.
 
 ## What not to do
 

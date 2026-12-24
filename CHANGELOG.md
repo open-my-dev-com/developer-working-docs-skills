@@ -3,6 +3,28 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## Next
+
+- The long SKILL.md files are split. The steps, the standing rules and the pointers stay in SKILL.md; what a
+  step needs (the fields of the source, the layout, what to do when a requirement changed) is in a file under
+  `references/` that the step names. The 28 SKILL.md together went from 593,000 to 336,000 characters. An agent
+  keeps the SKILL.md of every skill it used for the whole session and gets them again after each compaction, so
+  a long session lost a large part of its context to them. The wording of what moved is unchanged.
+- A requirement that is agreed while a question of the decision register waits on it no longer renders. It was
+  a warning, and the skill said both "a wish of the person who decides is agreed" and "a requirement with a
+  question waiting on it is reviewing", so an agent that recorded an answer set the requirement to agreed while
+  another question was still open. Now the status is `reviewing` until the last question on it is answered. A
+  waiting proposal on an agreed requirement stays a warning: until it is answered the requirement holds as it is.
+- A value the design can set is not an item of the decision register: rows on a page, a date format, a default
+  order, a time limit. The rule against a list of values to approve said "one item for each matter that is
+  left", and an agent then added one proposal for each value. The test is in the skill and in the standing
+  rules: if a wrong value is put right by changing one line of the design, it is not an item.
+- The requirements render names a field it does not read ("field 'acceptance_criteria' is not a field of a
+  requirement and is not shown; did you mean 'acceptance'?"). Such a field was skipped without a word. A
+  `related` written as a list of ids ended in a traceback; it is refused with a message that shows the form.
+- `tools/skill_files.py` checks that every file under `references/` is named in its SKILL.md and that a long one
+  has a table of contents.
+
 ## 1.1.1
 
 - A number of the decision register can be void (`--void`). An item that should not have been one (a list of

@@ -18,6 +18,7 @@ Only the Python standard library is used.
 from __future__ import annotations
 
 import argparse
+import difflib
 import html
 import json
 import re
@@ -350,6 +351,10 @@ CATEGORIES = ("business", "functional", "nonfunctional", "interface", "domain", 
 STATUSES = ("unreviewed", "reviewing", "agreed", "on_hold", "retired")
 PRIORITIES = ("must", "should", "could", "wont", "unset")
 RELATIONS = ("depends", "conflicts", "related")
+# Every field a requirement file may hold. A field outside this list is not read, so what was written in it
+# would be missing from the page without anyone noticing: the render says so.
+ITEM_FIELDS = ("id", "title", "actor", "statement", "reason", "category", "quality", "priority", "phase", "built",
+               "status", "acceptance", "decisions", "design_notes", "related", "supersedes", "history")
 # Non-functional checklist: the ISO/IEC 25010:2023 product quality characteristics other than
 # functional suitability, plus three areas the IPA non-functional requirements grades add.
 QUALITIES = (
@@ -438,7 +443,7 @@ def attach_register(root: Path, data: dict) -> None:
             if entry is None:
                 data["problems"].append(f"{ident}: {key} is not in the decision register")
             elif entry.get("status") == "waiting":
-                asked.append({"id": key, "text": str(entry.get("question") or entry.get("summary") or ""),
+                asked.append({"id": key, "kind": str(entry.get("kind") or "question"), "text": str(entry.get("question") or entry.get("summary") or ""),
                               "question": f'{key} ' + str(entry.get("question") or entry.get("summary") or ""),
                               "waiting_on": entry.get("waiting_on") or [], "progress": entry.get("progress") or []})
         item["open_questions"] = asked
@@ -632,8 +637,16 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             warnings.append(f"{ident}: status 'reviewing' with no waiting item of the decision register listed under 'decisions': "
                             "say what is being decided and who is asked, or the status is 'unreviewed'")
         if item.get("status") == "agreed":
-            if item.get("open_questions"):
-                warnings.append(f"{ident}: agreed but still has open questions")
+            asked = [q["id"] for q in item.get("open_questions", []) if q.get("kind") == "question"]
+            proposed = [q["id"] for q in item.get("open_questions", []) if q.get("kind") != "question"]
+            if asked:
+                errors.append(f"{ident}: status 'agreed', but {', '.join(asked)} of the decision register still "
+                              f"{'waits' if len(asked) == 1 else 'wait'} on it. A requirement with a question waiting on it is "
+                              "'reviewing', also when the people who decide said they want it: set the status to 'reviewing' "
+                              "and write in the history what they said; it becomes 'agreed' when its questions are answered")
+            if proposed:
+                warnings.append(f"{ident}: agreed, and {', '.join(proposed)} of the decision register "
+                                f"{'proposes' if len(proposed) == 1 else 'propose'} a change to it that nobody has answered yet")
             if not item.get("acceptance"):
                 warnings.append(f"{ident}: agreed but has no acceptance criteria")
         if item.get("status") == "retired" and item.get("open_questions"):
@@ -646,7 +659,20 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                               "one requirement is written once")
             statements[text] = ident
     for item in data["items"]:
-        for link in item.get("related", []):
+        for key in item:
+            if key.startswith("_") or key in ITEM_FIELDS or key == "open_questions":
+                continue
+            near = difflib.get_close_matches(key, ITEM_FIELDS, n=1, cutoff=0.6)
+            warnings.append(f"{item.get('id')}: field '{key}' is not a field of a requirement and is not shown"
+                            + (f"; did you mean '{near[0]}'?" if near else "")
+                            + f". The fields are: {', '.join(ITEM_FIELDS)} (references/source.md)")
+        links = item.get("related", [])
+        if not isinstance(links, list) or any(not isinstance(link, dict) for link in links):
+            errors.append(f"{item.get('id')}: 'related' is a list of objects, each "
+                          f'{{"id": "REQ-...", "relation": "{RELATIONS[0]}"}} with a relation of {", ".join(RELATIONS)}')
+            item["related"] = []
+            continue
+        for link in links:
             if link.get("id") not in seen or link.get("relation") not in RELATIONS:
                 errors.append(f"{item.get('id')}: related entry {link!r} needs an existing 'id' and a "
                               f"'relation' of {', '.join(RELATIONS)}")
