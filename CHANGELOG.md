@@ -11,6 +11,10 @@ receive a change when the version changes.
   number that opens on a click. A list of more than 8 starts folded; the list that holds the page on show opens
   for it; what the reader opened or closed is kept in the browser. A box above the menu finds a document by its
   number, its name or its path. The four kinds of test stand in the order they are run in.
+- A list of the specifications for the unit, the integration and the system test, `docs/test/<kind>/<kind>.html`:
+  one row per specification with what it verifies, its number of cases, its last change and who made it. It can be
+  searched and sorted. The menu showed names only, so with many specifications there was no place to look them
+  over. The index writes it from the pages; nobody keeps it. The acceptance test has its overview already.
 
 
 ## 1.1.2

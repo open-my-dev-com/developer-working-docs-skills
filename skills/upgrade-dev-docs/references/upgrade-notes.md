@@ -18,6 +18,10 @@ project that stops in between still is.
 
 - **The menu of the document page.** Changed: the pages of one document fold, and a box finds a document. Do:
   nothing; the page is written again with the index.
+- **Lists of the test specifications.** New: `docs/test/unit/unit.html`, `docs/test/integration/integration.html`
+  and `docs/test/system/system.html`, written with the index when there are specifications. Find: a file of one of
+  these names that the project already has. Do: tell the user that it is left as it is and that the list of that
+  kind is therefore not written; they decide whether to rename their file.
 
 
 ## 1.1.2
