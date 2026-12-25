@@ -3,7 +3,7 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
-## Next
+## 1.1.4
 
 - The list of the unit test specifications says what each one verifies. Its column was empty for a specification
   in the present form, which has a purpose in place of a summary, and the search of the page, which says it finds
