@@ -8,6 +8,11 @@ receive a change when the version changes.
 - The list of the unit test specifications says what each one verifies. Its column was empty for a specification
   in the present form, which has a purpose in place of a summary, and the search of the page, which says it finds
   by what a specification verifies, found nothing by it. The row shows the points of the purpose now.
+- The integration, system and acceptance test specifications accept a module of the module design under
+  `verifies`, check that it exists and show it by its name. A module id was refused, so a project without screens
+  or APIs could not say which modules an integration test is about. The error for a wrong id names every kind
+  that is accepted, and an acceptance test also warns about a module or an operation scenario id written in a
+  step. (#18)
 
 ## 1.1.3
 
