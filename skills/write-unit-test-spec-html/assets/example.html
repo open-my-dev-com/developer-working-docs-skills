@@ -131,6 +131,7 @@ table.caselist td.cc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mono
 <dt>Updated</dt><dd><span class="empty">None</span></dd>
 <dt>Updated by</dt><dd><span class="empty">None</span></dd>
 <dt>Module</dt><dd>MOD-ORD-002 Order amount</dd><dt>Operation</dt><dd><code>calculateTotal(order)</code></dd>
+<dt>Module design</dt><dd class="wide">MOD-ORD-002: <code>calculateTotal</code></dd>
 <dt>Scope</dt><dd class="wide content"><div class="part"><h3>Purpose</h3><ul><li>The item total is the sum of unit price times quantity over the items.</li><li>The discount follows the kind of coupon: a fixed amount or a percentage of the item total.</li><li>Delivery is free when the item total before the discount is 50,000 or more.</li><li>An item with a quantity of 0 or less, and an order with no items, are refused with an error.</li></ul></div><div class="part"><h3>What is set up</h3><ul><li>The items of the order (unit price and quantity of each)</li><li>The coupon (its kind, and its amount or its rate)</li></ul></div><div class="part"><h3>Cases</h3><table class="caselist"><tbody><tr><td class="cc">UT-ORDT-01</td><td>An order without a coupon</td></tr><tr><td class="cc">UT-ORDT-02</td><td>A coupon of a fixed amount</td></tr><tr><td class="cc">UT-ORDT-03</td><td>A coupon of a percentage</td></tr><tr><td class="cc">UT-ORDT-04</td><td>The item total is exactly the amount for free delivery</td></tr><tr><td class="cc">UT-ORDT-05</td><td>An item with quantity 0</td></tr><tr><td class="cc">UT-ORDT-06</td><td>An order with no items</td></tr></tbody></table></div></dd>
 </dl>
 <details class="history"><summary>History<span class="count">1</span></summary><div class="table-wrap"><table><colgroup><col class="c-date"><col class="c-author"><col></colgroup><thead><tr><th>Date</th><th>Author</th><th>Changes</th></tr></thead><tbody>
@@ -218,6 +219,14 @@ table.caselist td.cc{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mono
     {
       "name": "Operation",
       "value": "`calculateTotal(order)`"
+    }
+  ],
+  "modules": [
+    {
+      "id": "MOD-ORD-002",
+      "operations": [
+        "calculateTotal"
+      ]
     }
   ],
   "purpose": [

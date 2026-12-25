@@ -31,6 +31,14 @@ project that stops in between still is.
   names content that has never been on the page. With the user, give the field the name the references of the
   skill give (the warning often says which was meant), or, when it is kept on purpose for a customer's format,
   rename it to start with `_`. Do not delete what the field holds to quiet the warning.
+- **Unit test specifications and the module design.** Changed: a specification names its modules and operations
+  under `modules`; one that names a module in `target` only renders as before with one warning. Find: the unit
+  test specifications whose render gives that warning, in a project with a module design. Do: with the user's
+  word, add `modules` with the id and the physical names (`key`) of the operations from the module design, a
+  history entry, and render; then render the module design once so that its pages list the specifications.
+  Until then `devdocs.py untested` lists the module as named by no specification. A project with its own labels
+  adds `modules` (unit test specification) and `unit_tests`, `unit_tests_none` (module design); until then the
+  English words are shown.
 
 ## 1.1.3
 

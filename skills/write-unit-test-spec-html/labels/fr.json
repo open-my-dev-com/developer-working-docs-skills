@@ -25,5 +25,6 @@
   "purpose": "Objectif",
   "setup": "Ce qui est préparé",
   "case_list": "Cas",
-  "one_of": "un seul"
+  "one_of": "un seul",
+  "modules": "Conception de module"
 }

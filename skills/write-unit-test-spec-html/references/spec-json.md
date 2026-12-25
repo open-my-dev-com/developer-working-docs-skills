@@ -41,6 +41,9 @@ See `assets/example.json` for a complete file and `assets/example.html` for what
     { "name": "Module", "value": "MOD-ORD-002 Order amount" },
     { "name": "Operation", "value": "`calculateTotal(order)`" }
   ],
+  "modules": [
+    { "id": "MOD-ORD-002", "operations": ["calculateTotal"] }
+  ],
   "purpose": ["The discount follows the kind of coupon: a fixed amount or a percentage."],
   "setup": ["The items of the order (unit price and quantity of each)", "The coupon"],
   "cases": [
@@ -83,6 +86,17 @@ See `assets/example.json` for a complete file and `assets/example.html` for what
 - `target`: what is under test, each part with its own name: the module or the class with
   its id when the project has one, and the function, the operation or the query. The names
   are yours, in the language of the document.
+- `modules`: the modules of the module design this specification tests, each with its `id`
+  and, under `operations`, the physical names (`key`) of the operations it tests, as the
+  module design has them. Leave `operations` out when the whole module is tested. Write it
+  whenever the unit is a module of the module design, beside `target`: `target` is words and
+  is compared with nothing, so a module named only there counts as tested by nothing. Leave
+  `modules` out when the project has no module design or the unit is not one of its modules.
+  Inside a project with a module design the script refuses an id that is not a module
+  there, a module that was retired and an operation the module does not have, so a wrong
+  name is found at the render and not by a reader. The header shows each module by its name
+  with its id, and the page of the module lists this specification. Outside a project
+  nothing is checked and the id is shown as written.
 - `date` and `author` record who first wrote the spec and when: today's date in `YYYY-MM-DD`
   and the user's name if you know it. Leave `author` empty when unknown; the script prints
   the "not stated" label. Never change these two when editing.

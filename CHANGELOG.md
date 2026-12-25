@@ -32,6 +32,12 @@ receive a change when the version changes.
   from the scripts themselves, so there is no list to keep. (#19)
 - The environment design shows `version_basis` of the tool. The new check found it in the example: written,
   and never shown.
+- A unit test specification names the modules and operations it tests under `modules`
+  (`[{ "id": "MOD-ORD-002", "operations": ["may_cancel"] }]`). In a project with a module design, a module that
+  is not there or was retired and an operation the module does not have are refused. `devdocs.py untested` lists,
+  after the requirements, the modules and operations that no unit test specification names. The page of a module
+  lists the specifications that name it, and the list of the unit test specifications is found by module id. A
+  specification that holds a module id in `target` only renders with one warning that says what to write. (#21)
 
 ## 1.1.3
 

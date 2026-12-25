@@ -136,7 +136,8 @@ How to search well:
 Every design document, the plan and the decision register name the requirements they rest on. When a requirement or
 a decision changes, is retired or is about to change, read `references/change.md`: `devdocs.py impact <id>` and
 `devdocs.py stale` list what names it, and the file says how to read the lists and what to tell the user. Nothing
-is changed from this skill.
+is changed from this skill. `devdocs.py untested`, described in the same file, lists what no test names: the
+requirements no test case names, and the modules and operations of the module design no unit test specification names.
 
 ## Ids
 

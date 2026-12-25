@@ -45,3 +45,14 @@ and take every row that holds several values apart into groups and attribute row
 (`spec-json.md`, "How the table is written"). The marks do not change: each new row is
 marked for the cases the old row was marked for. Rows added before only to satisfy a
 warning ("not placed", a group around a single row) go.
+
+A spec that names its module only in `target` renders with a warning that says what to
+write. Give it `modules` (`spec-json.md`) in the same change: until then the module design
+does not list the specification and `devdocs.py untested` lists the module as tested by
+nothing. Take the names of the operations from the module design, not from the code.
+
+## The module design changed
+
+When an operation was renamed or removed, or a module was retired, the next render of a
+spec that names it under `modules` stops with an error. Correct the name, or take out what
+is no longer there together with the cases that tested it, and say so in the history.

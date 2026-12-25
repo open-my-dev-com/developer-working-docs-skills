@@ -25,5 +25,6 @@
   "purpose": "테스트 목적",
   "setup": "테스트 설정 항목",
   "case_list": "케이스",
-  "one_of": "택일"
+  "one_of": "택일",
+  "modules": "모듈 설계"
 }

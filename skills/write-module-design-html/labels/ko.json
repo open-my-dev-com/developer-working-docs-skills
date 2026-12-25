@@ -113,6 +113,8 @@
   "type": "타입",
   "unexpected": "예외 처리",
   "unit": "단위",
+  "unit_tests": "유닛 테스트 사양서",
+  "unit_tests_none": "이 모듈을 대상으로 하는 유닛 테스트 사양서가 없습니다.",
   "used_by": "이 모듈을 사용하는 모듈",
   "uses": "사용 모듈",
   "value": "값",

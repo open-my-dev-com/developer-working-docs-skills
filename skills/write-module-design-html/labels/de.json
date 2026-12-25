@@ -113,6 +113,8 @@
   "type": "Typ",
   "unexpected": "Ausnahmebehandlung",
   "unit": "Einheit",
+  "unit_tests": "Unit-Test-Spezifikationen",
+  "unit_tests_none": "Keine Unit-Test-Spezifikation nennt dieses Modul.",
   "used_by": "Verwendet von",
   "uses": "Verwendete Module",
   "value": "Wert",

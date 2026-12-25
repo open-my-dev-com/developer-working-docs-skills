@@ -25,5 +25,6 @@
   "purpose": "Tujuan",
   "setup": "Yang disiapkan",
   "case_list": "Kasus",
-  "one_of": "salah satu"
+  "one_of": "salah satu",
+  "modules": "Desain modul"
 }

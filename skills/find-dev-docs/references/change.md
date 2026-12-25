@@ -40,6 +40,14 @@ python3 <skill-dir>/scripts/devdocs.py untested
   level, and the cases that name a requirement which is gone. A requirement in the list is
   not necessarily a gap (it may be checked by a unit test or a review):
   go through it with the user and do not write cases to empty the list.
+- `untested` then lists, when the project has a module design, the modules and the
+  operations that no unit test specification names under `modules`, with the count, and
+  the specifications that name a module or an operation which is gone. A specification
+  that names a module without `operations` stands for all its operations. One that names
+  its module only in words under `target` is not counted, since words are compared with
+  nothing: its render warns and says what to write. A module in the list is not
+  necessarily a gap either (one with no rule of its own may be shown to work by an
+  integration test). A project without a module design gets no second list.
 
 Use `impact` when the user is about to change a requirement ("what would this affect?"),
 and right after one changed. Use `stale` when asked whether the documents are up to date;

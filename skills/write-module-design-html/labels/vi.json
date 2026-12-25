@@ -113,6 +113,8 @@
   "type": "Kiểu",
   "unexpected": "Xử lý ngoại lệ",
   "unit": "Đơn vị",
+  "unit_tests": "Đặc tả kiểm thử đơn vị",
+  "unit_tests_none": "Không có đặc tả kiểm thử đơn vị nào nêu module này.",
   "used_by": "Được dùng bởi",
   "uses": "Module sử dụng",
   "value": "Giá trị",

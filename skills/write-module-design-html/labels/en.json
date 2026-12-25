@@ -113,6 +113,8 @@
   "type": "Type",
   "unexpected": "Exception handling",
   "unit": "Unit",
+  "unit_tests": "Unit test specifications",
+  "unit_tests_none": "No unit test specification names this module.",
   "used_by": "Used by",
   "uses": "Modules used",
   "value": "Value",
