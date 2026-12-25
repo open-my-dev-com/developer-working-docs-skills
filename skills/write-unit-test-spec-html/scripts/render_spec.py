@@ -929,6 +929,11 @@ def main() -> None:
         print(f"\nWARNING: {message}", end="")
     if warnings:
         print()
+    if spec.get("_modules") and spec.get("modules"):
+        # The page of a module is written when the module design is rendered, so it does not know of this one yet.
+        named = ", ".join(str(one.get("id")) for one in spec["modules"] if isinstance(one, dict))
+        print(f"\nNEXT: render the module design once more (render_spec.py of write-module-design-html on docs/design/modules), "
+              f"so that the page of {named} lists this specification; until then it shows the specifications it knew before.")
 
 
 if __name__ == "__main__":

@@ -120,7 +120,9 @@ The script validates the JSON, writes the files, and prints each case as a list 
 conditions and expectations. Errors stop the render and name the row to fix. Inside a project
 with a module design, a module under `modules` that is not there or was retired, and an
 operation the module does not have, are errors: a specification that tests something the
-design does not hold is corrected, or the design is. Warnings (a case
+design does not hold is corrected, or the design is. After such a render the script prints
+`NEXT`: render the module design once more, because the page of a module lists its
+specifications only as of its own last render. Warnings (a case
 with no mark in a section, a choice with several values marked for a case, a row that holds
 several values in one text, a case without a title, a module id that is in `target` only) are
 often real mistakes, so resolve each one or be able to say why it is intended. Do not change
