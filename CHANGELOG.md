@@ -13,6 +13,16 @@ receive a change when the version changes.
   or APIs could not say which modules an integration test is about. The error for a wrong id names every kind
   that is accepted, and an acceptance test also warns about a module or an operation scenario id written in a
   step. (#18)
+- The code definitions count the module design. A code set that only a module uses was shown with "No design
+  points to this set yet", and the render warned about it. The uses of a set also list each module, data
+  structure and field that points to it, with a link to the module. `devdocs.py stale` reports a confirmed
+  module when a code set it points to changed afterwards. (#17)
+- A module points to a code set with `code_set`, beside `type`, on a variable it holds, a field of a data
+  structure, an input, an output and a name made in a step. Until now a set could be named in words only, so a
+  wrong name passed and the module could be confirmed with it. A set that is not in the code definitions is
+  refused, and the page shows the set and its codes under the type. A data structure whose `source` is the key of
+  an entity of the database design is compared with it: an entity or a column that is not there, or a code set
+  that differs, is a warning. Names are compared without regard to case and separators. (#20)
 
 ## 1.1.3
 

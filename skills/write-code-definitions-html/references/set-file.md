@@ -120,7 +120,7 @@ A code value ends up in stored data, in other systems and in people's heads. So:
   new state reached and left?
 - Add an entry to the set's `history`, and to the history of `project.json` with its
   source. After a change, render this document and every design that points to the set
-  (the "used in" list says which), and tell the user which screens and APIs now behave
-  differently. A confirmed design that points to a changed set needs to be looked at again
+  (the "used in" list says which), and tell the user which screens, APIs and modules now
+  behave differently. A confirmed design that points to a changed set needs to be looked at again
   by its owner: `devdocs.py stale` of `find-dev-docs` lists those places with what is
   different, and keeps listing them until `devdocs.py seen` records that they were looked at.

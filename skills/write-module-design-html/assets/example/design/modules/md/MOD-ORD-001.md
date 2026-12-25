@@ -123,7 +123,7 @@ Defined in: The order table in the database design
 | Logical name | Physical name | Type | Required | Rule |
 |---|---|---|---|---|
 | Order number | `order_no` | `integer` | Yes | 1 or more. |
-| Order status | `status` | `OrderStatus` | Yes | One of the values in section 5.2. |
+| Order status | `status` | `OrderStatus`<br>Order status (order_status): `PAID` · `PICKING` · `SHIPPED` · `CANCELLED` | Yes | One of the values in section 5.2. |
 | Payment time | `paid_at` | `time` | Yes | The time the payment was completed. |
 | Paid amount | `amount` | `integer` | Yes | In won. 1 or more. |
 | Payment transaction number | `payment_ref` | `text` | Yes | The number given by the provider. 1 to 64 characters. |

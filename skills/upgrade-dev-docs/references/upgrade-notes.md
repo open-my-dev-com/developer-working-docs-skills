@@ -18,6 +18,14 @@ project that stops in between still is.
 
 - **The list of the unit test specifications.** Changed: the row of a specification shows the points of its
   purpose. Do: nothing; the list is written again with the index.
+- **Code sets in the module design.** Changed: a module points to a code set with `code_set`, and the code
+  definitions list modules under the uses of a set. Module designs render as before. Find: modules that name a
+  code set in words, in a `type`, a `rule` or a description. Do: with the user's word, give each such value
+  `"code_set": "<key>"`, render the module design and then the code definitions, and run
+  `devdocs.py seen module <id>` once for each confirmed module that now points to a set; until then `stale` lists
+  it as not recorded. Where a data structure is a table of the database design, `source` written as the key of the
+  entity is checked; text in words stays valid. A project with its own labels for the code definitions adds
+  `in_modules`; until then the English word is shown.
 
 ## 1.1.3
 

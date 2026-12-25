@@ -7,7 +7,7 @@
                                              it was confirmed before the requirement last changed
     devdocs.py stale [--root DIR]            confirmed documents naming a requirement that
                                              changed after they were confirmed
-    devdocs.py seen process ID | screen ID | architecture | database | plan | environment | operation | api [--root DIR]
+    devdocs.py seen process ID | screen ID | module ID | architecture | database | plan | environment | operation | api [--root DIR]
                                              run when a document is confirmed: records which
                                              state of each requirement it was confirmed against
     devdocs.py who [--fix] [--root DIR]      the name entries are recorded under on this computer; entries that
@@ -625,7 +625,7 @@ def set_difference(old: list[str], new: list[str]) -> str:
 
 
 def code_set_users(root: Path):
-    """Each source file of the database, screen and API designs that points to a code set:
+    """Each source file of the database, screen, API and module designs that points to a code set:
     (group, file, the file that records what was seen, whether it is confirmed, confirmed on)."""
     def confirmed(data) -> tuple[bool, str]:
         return (isinstance(data, dict) and data.get("status") == "confirmed"), str((data or {}).get("confirmed_on") or "") if isinstance(data, dict) else ""
@@ -641,6 +641,9 @@ def code_set_users(root: Path):
     source = root / API / "source"
     for path in sorted(source.glob("apis/API-*.json")) if source.is_dir() else []:
         yield ("api", path, source / "project.json", *confirmed(load_json(path)))
+    source = root / MODULES / "source" / "modules"
+    for path in sorted(source.glob("MOD-*.json")) if source.is_dir() else []:
+        yield ("module", path, path, *confirmed(load_json(path)))
 
 
 def stale_sets(root: Path) -> list[tuple[str, str, str, str, str]]:
@@ -2744,8 +2747,8 @@ def cmd_stale(args: argparse.Namespace) -> int:
                 print(f"\n{dict(GROUPS).get(group, group)}: {path}")
                 last = path
             print(f"  {where:<22} code set {key}: {what}")
-        print("\nLook at each place again with its owner (does the screen show the new value, does the API take or give it, is the column wide enough), "
-              "then record that it was seen: devdocs.py seen database | screen <id> | api")
+        print("\nLook at each place again with its owner (does the screen show the new value, does the API take or give it, is the column wide enough, "
+              "does a step of the module say what is done for it), then record that it was seen: devdocs.py seen database | screen <id> | api | module <id>")
         print()
     if not late:
         print("no confirmed document names a requirement that changed after it was confirmed")
@@ -2917,7 +2920,7 @@ def main() -> int:
     late.set_defaults(run=cmd_stale)
     seen = commands.add_parser("seen", help="record in a just-confirmed document which state of its requirements it saw")
     seen.add_argument("document", choices=("process", "screen", "module", "architecture", "database", "plan", "environment", "operation", "api"))
-    seen.add_argument("id", nargs="?", help="for a process or a screen: its id")
+    seen.add_argument("id", nargs="?", help="for a process, a screen or a module: its id")
     seen.add_argument("--root", default=".")
     seen.set_defaults(run=cmd_seen)
     find.set_defaults(run=cmd_find)
