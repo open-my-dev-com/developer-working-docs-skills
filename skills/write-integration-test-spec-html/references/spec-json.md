@@ -110,8 +110,11 @@ Rules for scenarios and cases:
 - **A case's `purpose` says what this one run adds**: the situation it puts the flow in and
   what must hold. Optional, but write it whenever the title alone does not make it obvious.
 - **`verifies` names what the case is there to show**: the ids of the requirements
-  (`REQ-...`), screens (`SCR-...`) and APIs (`API-...`) it checks. On a scenario it holds for
-  every case of it; a case adds its own. In a project that keeps these documents under
+  (`REQ-...`), screens (`SCR-...`), APIs (`API-...`), business processes (`BP-...`),
+  operation scenarios (`S-...`) and modules of the module design (`MOD-...`) it checks. Where
+  there is no screen or API between the parts, name the modules that work together, next to
+  the requirement. On a scenario it holds for every case of it; a case adds its own. In a
+  project that keeps these documents under
   `docs/`, every case names at least one requirement, the renderer refuses an id that does
   not exist or was retired, and the document shows each as its name with the id behind it.
   Take the ids from the documents the case was written from; do not attach a requirement

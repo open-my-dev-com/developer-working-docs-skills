@@ -521,19 +521,19 @@ def case_preconditions(scenario: dict, case: dict) -> list:
     return list(shared) + [item for item in own if item not in shared]
 
 
-VERIFIED = re.compile(r"^(REQ-[A-Z0-9]{2,4}-\d{3,}|SCR-[A-Z0-9]{2,4}-\d{2,}|API(?:-[A-Z0-9]+)*-\d{2,}|BP-[A-Z0-9]{2,4}-\d{2,}|S-\d{2,})$")
-INTERNAL_ID = re.compile(r"(?<![A-Za-z0-9_])(?:REQ|SCR|API|DEC|BP)-[A-Z0-9-]*\d{2,}(?![A-Za-z0-9_])")
+VERIFIED = re.compile(r"^(REQ-[A-Z0-9]{2,4}-\d{3,}|SCR-[A-Z0-9]{2,4}-\d{2,}|API(?:-[A-Z0-9]+)*-\d{2,}|BP-[A-Z0-9]{2,4}-\d{2,}|S-\d{2,}|MOD-[A-Z0-9]{2,4}-\d{3,})$")
+INTERNAL_ID = re.compile(r"(?<![A-Za-z0-9_])(?:(?:REQ|SCR|API|DEC|BP|MOD)-[A-Z0-9-]*\d{2,}|(?<!-)S-\d{2,})(?![A-Za-z0-9_])")
 
 
 def case_verifies(scenario: dict, case: dict) -> list[str]:
-    """What a case verifies: the requirements, screens and APIs its scenario names, then its own."""
+    """What a case verifies: what its scenario names (requirements, screens, modules and so on), then its own."""
     shared = [str(ident) for ident in scenario.get("verifies") or []] if isinstance(scenario.get("verifies"), list) else []
     own = [str(ident) for ident in case.get("verifies") or []] if isinstance(case.get("verifies"), list) else []
     return shared + [ident for ident in own if ident not in shared]
 
 
 def project_names(starts: list) -> dict | None:
-    """Titles of the requirements, screens and APIs of the project the spec belongs to, by id.
+    """Titles of the documents of the project the spec belongs to that a case can verify, by id.
 
     The project is the nearest folder, upwards from where the spec is read or written, that holds
     docs/requirements/source. None when there is none: the spec is then on its own and ids are not checked.
@@ -545,7 +545,8 @@ def project_names(starts: list) -> dict | None:
                 names = {}
                 for pattern, key in (("docs/requirements/source/**/REQ-*.json", "title"), ("docs/design/screens/source/*/SCR-*.json", "name"),
                                      ("docs/design/api/source/apis/API-*.json", "title"), ("docs/processes/source/*/BP-*.json", "name"),
-                                     ("docs/design/operation/source/scenarios/S-*.json", "title")):
+                                     ("docs/design/operation/source/scenarios/S-*.json", "title"),
+                                     ("docs/design/modules/source/modules/MOD-*.json", "name")):
                     for path in folder.glob(pattern):
                         try:
                             item = json.loads(path.read_text(encoding="utf-8"))
@@ -583,7 +584,8 @@ def check_verifies(spec: dict, names: dict | None) -> tuple[list[str], list[str]
             if listed is None:
                 continue
             if not isinstance(listed, list) or not all(isinstance(ident, str) and VERIFIED.match(ident) for ident in listed):
-                errors.append(f"{where}: 'verifies' is a list of ids of requirements (REQ-...), screens (SCR-...) and APIs (API-...)")
+                errors.append(f"{where}: 'verifies' is a list of ids of requirements (REQ-...), screens (SCR-...), APIs (API-...), "
+                              "business processes (BP-...), operation scenarios (S-...) and modules (MOD-...)")
                 continue
             for ident in listed:
                 if names is not None and ident not in names:
