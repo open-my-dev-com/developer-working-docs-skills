@@ -23,6 +23,12 @@ receive a change when the version changes.
   refused, and the page shows the set and its codes under the type. A data structure whose `source` is the key of
   an entity of the database design is compared with it: an entity or a column that is not there, or a code set
   that differs, is a warning. Names are compared without regard to case and separators. (#20)
+- A unit test specification names the modules and operations it tests under `modules`
+  (`[{ "id": "MOD-ORD-002", "operations": ["may_cancel"] }]`). In a project with a module design, a module that
+  is not there or was retired and an operation the module does not have are refused. `devdocs.py untested` lists,
+  after the requirements, the modules and operations that no unit test specification names. The page of a module
+  lists the specifications that name it, and the list of the unit test specifications is found by module id. A
+  specification that holds a module id in `target` only renders with one warning that says what to write. (#21)
 
 ## 1.1.3
 
