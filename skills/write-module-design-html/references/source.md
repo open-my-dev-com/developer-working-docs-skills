@@ -11,11 +11,11 @@ What every field holds. Read it before you write or change a module file.
 | `component` | The program this module is inside: a component of the system architecture when there is one, otherwise the same words for every module of the same program ("the buyer's app", "the order service") |
 | `responsibility` | What the module does, in two or three sentences, and what it leaves to which other module |
 | `requirements`, `decisions` | The ids it is there to meet |
-| `holds` | Module variables: `{ name, label, type, what }`. An empty list says it keeps nothing |
+| `holds` | Module variables: `{ name, label, type, code_set, what }`. An empty list says it keeps nothing |
 | `uses` | Modules it calls: `{ module, for }` |
 | `stores` | Data it reads and writes directly: `{ name, for }` |
-| `outside` | What it talks to outside the program (another system, a file, a device): `{ key, name, what, sends, receives, outcomes, limits }`. `outcomes` lists every way it can come out, the bad ones too: `{ key, label, when }` |
-| `data` | Data structures: `{ name, label, what, fields: [{ name, label, type, required, rule }], rules }`. One that another design defines gets `source` and only the fields this module reads or writes |
+| `outside` | What it talks to outside the program (another system, a file, a device): `{ key, name, what, sends, receives, outcomes, limits }`. `sends` and `receives` list `{ name, label, type, code_set, what }`. `outcomes` lists every way it can come out, the bad ones too: `{ key, label, when }` |
+| `data` | Data structures: `{ name, label, what, fields: [{ name, label, type, code_set, required, rule }], rules }`. One that another design defines gets `source` and only the fields this module reads or writes |
 | `states` | What has a state: `{ name, what, start, values: [{ key, label, what }], moves: [{ from, to, when, by }] }`. A change that is not listed is not allowed. A state is written in the module whose operations change it (`by` names an operation of this module); a change made elsewhere is listed without `by` and says where |
 | `values` | Constants: `{ key, label, value, unit, what, requirement }`. A step names the constant; it does not repeat the number |
 | `calculations` | `{ key, name, formula, terms: [{ name, label, what }], rounding, examples: [{ given, result }] }`. A worked example at an edge settles rounding better than a sentence |
@@ -35,8 +35,8 @@ What every field holds. Read it before you write or change a module file.
 | `when` | `{ kind, text }`. `kind`: `call`, `interval`, `event`, `start`, `stop`. A timed operation also says `starts` (who starts the timing, when the first run is), `stops`, and `if_fails` (what becomes of later runs) |
 | `called_by` | Ids of what calls it from outside this design (`API-...`, `SCR-...`, `BP-...`). Calls from other modules are not written here: they come from the steps of those modules |
 | `callers` | Names of callers that no design of this project describes: another system, a scheduler outside the program. Use it instead of inventing an id |
-| `takes`, `gives` | Inputs `{ name, label, type, required, rule }` and outputs `{ name, label, type, what }`. A rule says who checks it: this operation, or the caller |
-| `names` | Names made in the steps: `{ name, label, type, what }` |
+| `takes`, `gives` | Inputs `{ name, label, type, code_set, required, rule }` and outputs `{ name, label, type, code_set, what }`. A rule says who checks it: this operation, or the caller |
+| `names` | Names made in the steps: `{ name, label, type, code_set, what }` |
 | `fails` | Errors: `{ key, label, when, then }`. `then` says what the caller gets with it and what stays unchanged |
 | `steps` | See below |
 | `notes` | What a reader would ask about, one point each |
@@ -62,9 +62,30 @@ A timed operation whose timing is kept outside the program (a scheduler of the p
 has `kind` `interval`, says so in `when.starts` and names the scheduler in `callers`; no
 operation of the module starts it.
 
+`code_set` is optional and stands wherever a `type` stands. It is the key of a code set
+of the code definitions (`docs/design/codes/`, the `write-code-definitions-html` skill):
+`{ "name": "status", "label": "Order status", "type": "OrderStatus", "code_set": "order_status" }`.
+Give it to every value that is one of a closed list. `type` stays what the builder
+declares, and the page shows the set and its codes under it, the retired ones too, since
+stored data still has them. The renderer refuses a set that does not exist, and a
+`code_set` in a project without code definitions, so a wrong name cannot be confirmed.
+The code definitions list the module under the uses of the set, and `devdocs.py stale`
+reports the confirmed module when the set changes later. A set named only in words gets
+none of this.
+
 When the project has no database design, the tables a module reads and writes are
 described in `data` of the module that owns them (the one that creates the rows), and the
 other modules point to it with `source`. When it has one, name its tables and columns and do not describe them again.
+
+`source` says where a data structure is defined. Written as the key of an entity of the
+database design (`"source": "order"`), or as the name of its table, it is compared with
+that design when the project has one: the renderer reports an entity that does not exist,
+a field whose `name` is no attribute or column of the entity, and a field whose attribute
+has a code set there while the field has no `code_set` or another one. These are
+warnings, so that a design written before this check still renders. Any other text is
+taken as words and compared with nothing ("Section 5.1 of the design of the cart
+(MOD-CRT-001)"): use words for a structure of another module or of an API, and the key
+for a table, since only the key is checked.
 
 A requirement rarely says everything a builder needs: how a result is rounded, which of
 two equal items comes first, at what hour "at night" is, what a second call with the same

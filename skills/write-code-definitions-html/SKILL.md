@@ -13,7 +13,8 @@ that Python 3.9 or later is needed and stop. Do not write the result by hand ins
 
 A code set is a closed list of values a field can take: the status of an order, the type of
 a member, the reason for a cancellation. The same list is needed by the database (what is
-stored), by the screens (what is shown and offered) and by the APIs (what is exchanged).
+stored), by the screens (what is shown and offered), by the APIs (what is exchanged) and by
+the modules (what the steps compare and set).
 When each document writes the list itself, they drift: the database has `PD`, the API says
 `PAID`, one screen shows "Paid" and another "Payment complete", and a value added in one
 place is missing in the others. So the list is written once, here, and every other design
@@ -24,7 +25,9 @@ points to it:
 ```
 
 The renderers of the database, screen and API designs read the values from the set, refuse
-a set or a code that does not exist, and refuse a list written in their own document.
+a set or a code that does not exist, and refuse a list written in their own document. The
+renderer of the module design refuses a set that does not exist and shows the codes of the
+set beside the type of the value.
 
 ## What belongs here
 
@@ -45,7 +48,7 @@ a set or a code that does not exist, and refuse a list written in their own docu
   cancelled"): as soon as the requirement is agreed.
 - Otherwise at the logical stage of the database design, when an attribute of type `code`
   appears. The database skill stops there and sends you here.
-- Later, whenever a screen or an API needs a list that no set holds yet.
+- Later, whenever a screen, an API or a module needs a list that no set holds yet.
 
 ## The values are not yours to decide
 
@@ -102,6 +105,7 @@ details; in short:
 | Database (`write-database-design-html`) | attribute: `"type": "code", "code_set": "<key>"`, no `values` | stored values (or codes) with names, retired ones marked |
 | Screen (`write-screen-design-html`) | item: `"code_set": "<key>"`; `values` only for the `tone` of a code; `options` only for choices outside the set, such as All | the word shown per code; the choices offered |
 | API (`write-api-design-html`) | request or response item: `"code_set": "<key>"`; `enum` only to narrow to the codes this API uses | the codes |
+| Module (`write-module-design-html`) | wherever a `type` stands (a module variable, a field of a data structure, an input, an output, a name made in a step): `"code_set": "<key>"` beside the `type` | the codes, shown under the type |
 
 When you move an existing list here, compare the copies first. Where they differ (another
 code, another word, a value missing in one), that is a finding: show the user the
@@ -127,8 +131,8 @@ docs/design/codes/
 render and name what to fix. Never edit the generated files.
 
 The "used in" list of each set is collected from the other designs at render time. Render
-this document again after a database, screen or API design started or stopped pointing to a
-set.
+this document again after a database, screen, API or module design started or stopped
+pointing to a set.
 
 ## 5. Verify
 

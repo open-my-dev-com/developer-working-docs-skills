@@ -65,6 +65,7 @@
      "name": "status",
      "label": "Order status",
      "type": "OrderStatus",
+     "code_set": "order_status",
      "rule": "One of the values in section 5.2."
     },
     {

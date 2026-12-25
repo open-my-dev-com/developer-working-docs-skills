@@ -716,9 +716,9 @@ def use(data: dict, key, group: str, text: str, link: Path | None, anchor: str =
 
 
 def collect_uses(data: dict) -> None:
-    """Every place in the database, screen and API designs that points to a code set with 'code_set'."""
+    """Every place in the database, screen, API and module designs that points to a code set with 'code_set'."""
     root, project = data["root"], data["project"]
-    data["found"] = {"database": False, "screens": False, "api": False}
+    data["found"] = {"database": False, "screens": False, "api": False, "modules": False}
     base = find_root(root, str(project.get("database_root") or "docs/design/database"))
     if base:
         data["found"]["database"] = True
@@ -754,6 +754,30 @@ def collect_uses(data: dict) -> None:
                 for item in items if isinstance(items, list) else []:
                     if isinstance(item, dict) and item.get("code_set"):
                         use(data, item["code_set"], "api", f'{api.get("title")} ({ident}): {item.get("name")}', base / "detail" / ident / f"{ident}.html")
+    base = find_root(root, str(project.get("modules_root") or "docs/design/modules"))
+    if base:
+        data["found"]["modules"] = True
+
+        def listed(holder, field: str) -> list[dict]:
+            return [entry for entry in holder.get(field) or [] if isinstance(entry, dict)] if isinstance(holder.get(field), list) else []
+
+        def named(entry: dict, key: str = "name", label: str = "label") -> str:
+            return f'{entry.get(label)} ({entry.get(key)})' if entry.get(label) else str(entry.get(key))
+
+        for path in sorted((base / "source" / "modules").glob("MOD-*.json")):
+            module = read_json(path)
+            if not isinstance(module, dict):
+                continue
+            ident = str(module.get("id"))
+            # every place of a module that declares a value with a type, each with what it is inside
+            places = [("", entry) for entry in listed(module, "holds")]
+            places += [(named(entry), part) for entry in listed(module, "data") for part in listed(entry, "fields")]
+            places += [(named(entry, "key", "name"), part) for entry in listed(module, "outside") for field in ("sends", "receives") for part in listed(entry, field)]
+            places += [(named(entry, "key", "name"), part) for entry in listed(module, "operations") for field in ("takes", "gives", "names") for part in listed(entry, field)]
+            for inside, part in places:
+                if part.get("code_set"):
+                    use(data, part["code_set"], "modules", f'{module.get("name")} ({ident}): ' + (f"{inside}: " if inside else "") + named(part),
+                        base / "modules.html", f"#m-{ident}")
 
 
 def values_of(item: dict) -> list[dict]:
@@ -898,7 +922,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             errors.append(f"{where}: the key {key} is also in {seen[key]}")
         seen[key] = where
         if any(data["found"].values()) and key not in data["uses"]:
-            warnings.append(f"{where}: no database, screen or API design points to this set yet ('code_set': '{key}')")
+            warnings.append(f"{where}: no database, screen, API or module design points to this set yet ('code_set': '{key}')")
     known = {item.get("key") for item in data["sets"]}
     for key, places in sorted(data["uses"].items()):
         if key not in known:
@@ -930,7 +954,7 @@ def uses_html(data: dict, key: str, labels: dict) -> str:
     if not places:
         return f'<p class="none">{html.escape(labels["used_nowhere"])}</p>'
     rows = []
-    for group in ("database", "screens", "api"):
+    for group in ("database", "screens", "api", "modules"):
         own = [place for place in places if place["group"] == group]
         if own:
             cells = "<br>".join((f'<a class="ref" href="{html.escape(place["href"])}">{html.escape(place["text"])}</a>' if place["href"] else html.escape(place["text"]))
@@ -1015,9 +1039,9 @@ def render(data: dict, labels: dict) -> str:
         rows.append(f'<tr><td class="name"><a class="ref" href="#s-{item["key"]}">{inline(item["name"])}</a><span class="sub mono">{html.escape(item["key"])}</span></td>'
                     f'<td>{html.escape(areas_text(data, item))}</td>'
                     f'<td>{html.escape(labels["nature_" + item["nature"]])}</td><td class="center">{len(values_of(item))}</td>'
-                    f'<td class="center">{count("database")}</td><td class="center">{count("screens")}</td><td class="center">{count("api")}</td>'
+                    f'<td class="center">{count("database")}</td><td class="center">{count("screens")}</td><td class="center">{count("api")}</td><td class="center">{count("modules")}</td>'
                     f'<td class="center">{state_pill(labels, item.get("status", "draft"))}</td></tr>')
-    overview = table([labels["set"], labels["areas"], labels["nature"], labels["values"], labels["in_database"], labels["in_screens"], labels["in_api"], labels["status"]], rows)
+    overview = table([labels["set"], labels["areas"], labels["nature"], labels["values"], labels["in_database"], labels["in_screens"], labels["in_api"], labels["in_modules"], labels["status"]], rows)
     history = ""
     if project.get("history"):
         history = (f'<details class="fold"><summary>{html.escape(labels["history"])}<span class="count">{len(project["history"])}</span></summary>'
@@ -1185,6 +1209,8 @@ def main() -> None:
     WIDE[0] = lang in ("ko", "ja")
     labels = load_labels(lang) or {}
     labels.update(data["project"].get("labels") or {})
+    # A label that came after projects wrote their own: such a project keeps rendering, with the English word until it gives its own.
+    labels.setdefault("in_modules", (load_labels("en") or {}).get("in_modules", "Module design"))
     missing = sorted(set(load_labels("en") or {}) - set(labels))
     if missing:
         fail([f"labels for language '{lang}' lack: {', '.join(missing)}. Give them in a 'labels' object in project.json, using labels/en.json as the list of keys"])

@@ -27,13 +27,14 @@ python3 <skill-dir>/scripts/devdocs.py untested
   that names, as a basis, an item that no longer holds; each document's own renderer
   refuses those too. Test specifications are free text and are not searched for this.
 
-- `stale` also lists the confirmed database, screen and API designs that point to a code
-  set which is not what it was when they were confirmed, with what is different (a value
-  added or removed, a name or stored value changed, a value retired, other allowed
-  changes). Such a design still renders, with the new values, but nobody decided what the
-  screen shows for the new value or what the API does with it. `seen` records what each
-  code set held, together with the requirements, so run it when a design is confirmed and
-  again after it was looked at.
+- `stale` also lists the confirmed database, screen and API designs and the confirmed
+  modules that point to a code set which is not what it was when they were confirmed, with
+  what is different (a value added or removed, a name or stored value changed, a value
+  retired, other allowed changes). Such a design still renders, with the new values, but
+  nobody decided what the screen shows for the new value, what the API does with it or
+  which step of the module handles it. `seen` records what each code set held, together
+  with the requirements, so run it when a design is confirmed and again after it was
+  looked at.
 - `untested` lists the requirements that no integration, system or acceptance test case
   names (under `verifies`, or under `covers` in an acceptance case), with the count per
   level, and the cases that name a requirement which is gone. A requirement in the list is
