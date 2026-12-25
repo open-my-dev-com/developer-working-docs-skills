@@ -33,6 +33,7 @@ assignment in the names the code will use, and no more.
 | What another program calls | The API design | `called_by` names the API; the flow of the API names the module it hands over to |
 | A closed list of values, the states of a thing and the changes allowed | The code definitions | A value that takes one of the list points to its set with `code_set`, so the name of the set is checked. A step names a code in backticks |
 | The shape of what is stored | The database design | `source` of a data structure names the entity, so its fields are compared with it. A step says what it reads and writes, by the names used there |
+| The cases that show an operation does what its steps say | The unit test specifications | Nothing is written here. A specification names the module and its operations under `modules`, and the page of the module lists the specifications that name it |
 | Responsibility, what is held, the order of work, who asks whom | **Here** | |
 
 Get the requirements from the lookup of `find-dev-docs` (`devdocs.py requirements`, then
@@ -235,6 +236,15 @@ decide by themselves in designs that looked finished:
 - **A module is split or merged.** Keep the ids of what continues, give new ids to what
   is new, and correct every `uses`, `calls` and `called_by` that pointed to the old one;
   the renderer finds the ones you miss.
+- **An operation is renamed or removed, or a module goes.** The unit test specifications
+  that name it under `modules` are refused at their next render, and until then
+  `devdocs.py untested` lists them as naming something that does not exist. Tell the user
+  which specifications these are (the page of the module lists them) so that they are
+  brought up to date with the `write-unit-test-spec-html` skill.
+- **Unit test specifications were written or changed.** The page of a module lists the
+  specifications that name it, read from `docs/test/unit/` when the design is rendered, so
+  render the design again to show them. `devdocs.py untested` lists the modules and the
+  operations that no specification names; it needs no render.
 - **The code turned out differently.** If the code is right, the design is updated and
   the user is told what changed; if the design is right, the code is. Do not leave them
   apart.

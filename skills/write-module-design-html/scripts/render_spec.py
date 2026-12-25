@@ -723,6 +723,51 @@ def find_root(root: Path, base: str) -> Path | None:
 
 
 
+SPEC_SOURCE = re.compile(r'<script type="application/json" id="spec-source">\s*(.*?)\s*</script>', re.S)
+# Words of the page that came after the first label sets. A project that brings its own 'labels' for a language
+# without a file was written before them, so for these the English word stands in until its labels are next edited.
+LATER_LABELS = ("unit_tests", "unit_tests_none")
+
+
+def unit_tests(root: Path, project: dict) -> list[dict] | None:
+    """The unit test specifications of the project, each with the modules and operations it names under 'modules', read
+    from the source every page carries. None when the project has no folder of unit test specifications. The folder is
+    docs/test/unit under this document or beside one of the folders above it, or what 'unit_tests_root' says."""
+    here = root.resolve()
+    given = project.get("unit_tests_root")
+    base = str(given or "docs/test/unit")
+    folder = next((candidate for candidate in (*([Path(base)] if given else []), here / base, *(up / base for up in list(here.parents)[:4]))
+                   if candidate.is_dir()), None)
+    if folder is None:
+        return None
+    found = []
+    for page in sorted(folder.glob("*/*.html")):
+        if page.stem != page.parent.name:
+            continue
+        try:
+            match = SPEC_SOURCE.search(page.read_text(encoding="utf-8"))
+            spec = json.loads(match.group(1).replace("<\\/", "</")) if match else None
+        except (OSError, ValueError):
+            continue
+        if not isinstance(spec, dict):
+            continue
+        named = {}
+        for one in spec.get("modules") if isinstance(spec.get("modules"), list) else []:
+            if isinstance(one, dict) and one.get("id"):
+                named[str(one["id"])] = [str(key) for key in one.get("operations") or []] if isinstance(one.get("operations"), list) else []
+        found.append({"code": str(spec.get("code") or page.stem), "title": str(spec.get("title") or ""), "modules": named})
+    return found
+
+
+def tested_by(data: dict, ident: str) -> list[str] | None:
+    """The unit test specifications that name a module, each as its code, its title and the operations it names. None when
+    the project has no unit test specification at all: then there is nothing to say about any module."""
+    if not data.get("unit_tests"):
+        return None
+    return [f"{spec['code']} {spec['title']}".strip() + (f" ({', '.join(f'`{key}`' for key in spec['modules'][ident])})" if spec["modules"][ident] else "")
+            for spec in data["unit_tests"] if ident in spec["modules"]]
+
+
 def state_pill(labels: dict, state: str) -> str:
     return f'<span class="pill status-{"agreed" if state in ("confirmed", "in_use") else "retired" if state == "retired" else "reviewing"}">{html.escape(labels["status_" + state])}</span>'
 
@@ -802,6 +847,7 @@ def load(root: Path) -> dict:
                 data["db"][own] = names
                 data["db_sets"].update({f"{own}.{name}": key for name, key in given.items()})
     attach_codes(data)
+    data["unit_tests"] = unit_tests(root, project)
     return data
 
 
@@ -1935,11 +1981,15 @@ def card(data: dict, item: dict, labels: dict) -> str:
     component = (data["components"] or {}).get(str(item.get("component")), item.get("component"))
     waits = ", ".join(ref(entry["id"]) for entry in waiting(data, item))
     confirmed = f'{inline(item.get("confirmed_by"))}, {html.escape(str(item.get("confirmed_on")))}' if status == "confirmed" else ""
+    tests = tested_by(data, ident)
     head = ('<dl class="meta">'
             + (f'<dt>{html.escape(labels["component"])}</dt><dd class="wide">{inline(component)}</dd>' if component else "")
             + f'<dt>{html.escape(labels["status"])}</dt><dd class="wide">{html.escape(labels["status_" + status])}{" (" + confirmed + ")" if confirmed else ""}</dd>'
             + f'<dt>{html.escape(labels["basis"])}</dt><dd class="wide">{"<br>".join(html.escape(text) for text in basis(item)) or html.escape(labels["none"])}</dd>'
             + (f'<dt>{html.escape(labels["waiting"])}</dt><dd class="wide">{html.escape(waits)}</dd>' if waits else "")
+            + (f'<dt>{html.escape(labels["unit_tests"])}</dt><dd class="wide">'
+               + ("<br>".join(inline(text) for text in tests) or f'<span style="color:var(--muted)">{html.escape(labels["unit_tests_none"])}</span>') + "</dd>"
+               if tests is not None else "")
             + (f'<dt>{html.escape(labels["files"])}</dt><dd class="wide">{"<br>".join(f"<code>{html.escape(str(path))}</code>" for path in item["files"])}</dd>' if item.get("files") else "")
             + "</dl>")
     if item.get("history"):
@@ -2098,6 +2148,9 @@ def md_module(data: dict, item: dict, labels: dict) -> str:
     waits = ", ".join(ref(entry["id"]) for entry in waiting(data, item))
     if waits:
         lines.append(f"- {labels['waiting']}: {waits}")
+    tests = tested_by(data, ident)
+    if tests is not None:
+        lines.append(f"- {labels['unit_tests']}: {', '.join(tests) or labels['unit_tests_none']}")
     if item.get("files"):
         lines.append(f"- {labels['files']}: " + ", ".join(f"`{path}`" for path in item["files"]))
     if item.get("history"):
@@ -2281,6 +2334,8 @@ def main() -> None:
     WIDE[0] = lang in ("ko", "ja")
     labels = load_labels(lang) or {}
     labels.update(data["project"].get("labels") or {})
+    for key in LATER_LABELS:
+        labels.setdefault(key, (load_labels("en") or {}).get(key, key))
     missing = sorted(set(load_labels("en") or {}) - set(labels))
     if missing:
         fail([f"labels for language '{lang}' lack: {', '.join(missing)}. Give them in a 'labels' object in project.json, using labels/en.json as the list of keys"])

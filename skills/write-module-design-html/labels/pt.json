@@ -113,6 +113,8 @@
   "type": "Tipo",
   "unexpected": "Tratamento de exceções",
   "unit": "Unidade",
+  "unit_tests": "Especificações de testes unitários",
+  "unit_tests_none": "Nenhuma especificação de testes unitários nomeia este módulo.",
   "used_by": "Usado por",
   "uses": "Módulos utilizados",
   "value": "Valor",

@@ -113,6 +113,8 @@
   "type": "Tipe",
   "unexpected": "Penanganan pengecualian",
   "unit": "Satuan",
+  "unit_tests": "Spesifikasi uji unit",
+  "unit_tests_none": "Tidak ada spesifikasi uji unit yang menyebut modul ini.",
   "used_by": "Digunakan oleh",
   "uses": "Modul yang digunakan",
   "value": "Nilai",

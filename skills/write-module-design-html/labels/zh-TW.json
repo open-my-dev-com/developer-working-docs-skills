@@ -113,6 +113,8 @@
   "type": "型別",
   "unexpected": "例外處理",
   "unit": "單位",
+  "unit_tests": "單元測試規格書",
+  "unit_tests_none": "沒有單元測試規格書指明此模組。",
   "used_by": "使用端",
   "uses": "使用的模組",
   "value": "值",
