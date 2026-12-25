@@ -14,6 +14,11 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
+## Next
+
+- **The list of the unit test specifications.** Changed: the row of a specification shows the points of its
+  purpose. Do: nothing; the list is written again with the index.
+
 ## 1.1.3
 
 - **The menu of the document page.** Changed: the pages of one document fold, and a box finds a document. Do:
