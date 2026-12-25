@@ -3,6 +3,12 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## Next
+
+- The list of the unit test specifications says what each one verifies. Its column was empty for a specification
+  in the present form, which has a purpose in place of a summary, and the search of the page, which says it finds
+  by what a specification verifies, found nothing by it. The row shows the points of the purpose now.
+
 ## 1.1.3
 
 - The menu of the document page folds the pages of one document. A project with a hundred test specifications had
