@@ -2368,7 +2368,8 @@ def unread_fields(documents: list) -> list:
                 or difflib.get_close_matches(key, sorted(own), n=1, cutoff=0.85))
         warnings.append(f"{where}: field '{key}'" + (f" in {path}" if path else "") + " is not read by this render and is not shown"
                         + (f"; did you mean '{near[0]}'? " if near else ". ")
-                        + "What it holds is missing from the page: keep it, under the name the references of this skill give")
+                        + "What it holds is missing from the page: keep it, under the name the references of this skill give. "
+                        "A field kept on purpose for something else (a customer's own format) starts with '_' and is left alone")
     return warnings
 
 

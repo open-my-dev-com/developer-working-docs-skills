@@ -52,7 +52,7 @@ KIND = {"requirements": "write-requirements-spec-html", "decisions": "track-deci
 # Fields of a committed example that no script reads: each is a true finding that waits for a decision (draw it, or
 # take it out of the example), not a wrong warning. Remove the entry when it is settled; an entry that no longer
 # warns is an error here.
-KNOWN_UNREAD = {"write-environment-design-html": {"version_basis"}}
+KNOWN_UNREAD: dict = {}
 
 # Lowercase words that SKILL.md or a reference gives in backticks and that are not fields of the source of that skill.
 NOT_FIELDS = {

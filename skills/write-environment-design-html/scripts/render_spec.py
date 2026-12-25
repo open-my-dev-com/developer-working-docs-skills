@@ -1615,7 +1615,8 @@ def render(data: dict, labels: dict) -> str:
     overview += (f'<h2 class="sec-h">{html.escape(labels["scope"])}</h2><p class="note">{html.escape(labels["scope_note"])}</p>'
                  + table([labels["area"], labels["scope_state"], labels["scope_detail"]], rows, (300, 110, 420)))
     if code:
-        info = [(labels["tool"], f'{inline(code.get("tool"))} {esc(code.get("version") or "")} · <code>{esc(code.get("root") or "")}</code>'),
+        info = [(labels["tool"], f'{inline(code.get("tool"))} {esc(code.get("version") or "")} · <code>{esc(code.get("root") or "")}</code>'
+                 + (f'<span class="sub">{inline(code.get("version_basis"))}</span>' if code.get("version_basis") else "")),
                 (labels["providers"], "<br>".join(f'<code>{esc(entry.get("name"))}</code> {esc(entry.get("version"))}'
                                                    + ("".join(f'<span class="sub"><code>{esc(key)} = {esc(json.dumps(value, ensure_ascii=False))}</code></span>' for key, value in entry["settings"].items()) if isinstance(entry.get("settings"), dict) else "")
                                                    for entry in code.get("providers") or [] if isinstance(entry, dict)))]
@@ -1930,7 +1931,8 @@ def render_md(data: dict, labels: dict) -> str:
                 f"{cell_md(', '.join(map(str, item.get('waiting_on') or [])))} |" for ident, (item, places) in sorted(waits.items())]
     code = project.get("code") if isinstance(project.get("code"), dict) else None
     if code:
-        out += ["", f"## {labels['code_setup']}", "", f"- {labels['tool']}: {code.get('tool')} {code.get('version') or ''}, `{code.get('root') or ''}`"]
+        out += ["", f"## {labels['code_setup']}", "", f"- {labels['tool']}: {code.get('tool')} {code.get('version') or ''}, `{code.get('root') or ''}`"
+                + (f" ({code.get('version_basis')})" if code.get("version_basis") else "")]
         out += [f"- {labels['providers']}: `{entry.get('name')}` {entry.get('version')} {json.dumps(entry.get('settings') or {}, ensure_ascii=False)}" for entry in code.get("providers") or [] if isinstance(entry, dict)]
         for name in ("state", "environments", "accounts", "between_roots"):
             entry = code.get(name)
@@ -2313,7 +2315,8 @@ def unread_fields(documents: list) -> list:
                 or difflib.get_close_matches(key, sorted(own), n=1, cutoff=0.85))
         warnings.append(f"{where}: field '{key}'" + (f" in {path}" if path else "") + " is not read by this render and is not shown"
                         + (f"; did you mean '{near[0]}'? " if near else ". ")
-                        + "What it holds is missing from the page: keep it, under the name the references of this skill give")
+                        + "What it holds is missing from the page: keep it, under the name the references of this skill give. "
+                        "A field kept on purpose for something else (a customer's own format) starts with '_' and is left alone")
     return warnings
 
 

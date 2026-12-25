@@ -16,7 +16,9 @@ Three lists come out, and the user decides the second and third item by item:
    plain) at which size.
 2. **The template asks, the project does not record it.** For each place: recorded from now
    on (then it is a gap in the source: add it there with its skill, or ask through
-   `discuss-requirements` when nobody knows the answer), filled in by the customer (an
+   `discuss-requirements` when nobody knows the answer; a field that only the customer's
+   format needs and the skill's page has no place for is added under a name that starts
+   with `_`, which the renders leave alone, so that it is not reported as a misspelled field), filled in by the customer (an
    approval, a document number), or left empty.
 3. **The project records it, the template has no place.** For each: into which existing
    place and in which form, into an appendix if the customer allows one, or only in the
