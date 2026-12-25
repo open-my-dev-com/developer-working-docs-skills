@@ -3,6 +3,14 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## Next
+
+- The integration, system and acceptance test specifications accept a module of the module design under
+  `verifies`, check that it exists and show it by its name. A module id was refused, so a project without screens
+  or APIs could not say which modules an integration test is about. The error for a wrong id names every kind
+  that is accepted, and an acceptance test also warns about a module or an operation scenario id written in a
+  step. (#18)
+
 ## 1.1.3
 
 - The menu of the document page folds the pages of one document. A project with a hundred test specifications had
