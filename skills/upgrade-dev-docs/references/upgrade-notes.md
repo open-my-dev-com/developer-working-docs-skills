@@ -16,6 +16,8 @@ project that stops in between still is.
 
 ## Next
 
+- **The list of the unit test specifications.** Changed: the row of a specification shows the points of its
+  purpose. Do: nothing; the list is written again with the index.
 - **Code sets in the module design.** Changed: a module points to a code set with `code_set`, and the code
   definitions list modules under the uses of a set. Module designs render as before. Find: modules that name a
   code set in words, in a `type`, a `rule` or a description. Do: with the user's word, give each such value

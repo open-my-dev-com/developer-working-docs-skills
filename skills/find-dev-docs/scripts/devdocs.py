@@ -2374,7 +2374,7 @@ td.id{white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.d{white-space:nowrap}
 td b{display:block}
-td span{color:var(--muted)}
+td span{display:block;color:var(--muted)}
 a{color:var(--accent)}
 tr[hidden]{display:none}
 p.none{color:var(--muted)}
@@ -2426,6 +2426,17 @@ __FRAME__
 """
 
 
+def test_list_says(spec: dict) -> list[str]:
+    """What a specification verifies, as the lines its row shows: the points of its purpose, or, in a specification that
+    has none, its summary. The marks that set a name in monospace on the page are left out; here they would be read as
+    part of the text."""
+    purpose = spec.get("purpose")
+    lines = [one for one in purpose if isinstance(one, str)] if isinstance(purpose, list) else []
+    if not lines and spec.get("summary"):
+        lines = [str(spec["summary"])]
+    return [line.replace("`", "").strip() for line in lines if line.strip()]
+
+
 def test_list_rows(folder: Path) -> list[dict]:
     """What the list says of each specification under one kind of test, read from the source each page carries."""
     rows = []
@@ -2446,7 +2457,7 @@ def test_list_rows(folder: Path) -> list[dict]:
             cases = len(spec.get("cases") or [])
         changed = str(spec.get("updated") or "") or str(spec.get("date") or "")
         rows.append({"code": str(spec.get("code") or page.stem), "href": f"{page.parent.name}/{page.name}",
-                     "title": str(spec.get("title") or ""), "summary": str(spec.get("summary") or ""), "cases": cases,
+                     "title": str(spec.get("title") or ""), "summary": test_list_says(spec), "cases": cases,
                      "changed": changed, "by": str((spec.get("updated") and spec.get("updated_by")) or spec.get("author") or "")})
     return rows
 
@@ -2471,7 +2482,7 @@ def write_test_lists(root: Path) -> list[Path]:
             continue
         cells = "\n".join(
             f'<tr><td class="id"><a href="{escape(quote(row["href"]), quote=True)}">{escape(row["code"])}</a></td>'
-            f'<td><b>{escape(row["title"])}</b><span>{escape(row["summary"])}</span></td>'
+            f'<td><b>{escape(row["title"])}</b>{"".join(f"<span>{escape(line)}</span>" for line in row["summary"])}</td>'
             f'<td class="n" data-sort="{row["cases"]}">{row["cases"]}</td><td class="d">{escape(row["changed"])}</td>'
             f'<td>{escape(row["by"])}</td></tr>' for row in rows)
         text = LIST_PAGE

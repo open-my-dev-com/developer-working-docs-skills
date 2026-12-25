@@ -62,7 +62,8 @@ See `assets/example.json` for a complete file and `assets/example.html` for what
   covered twice or not at all. Take entry and exit conditions from the user or the project
   plan; propose them when nobody has stated them, and say that they are your proposal.
 - `verifies` on a scenario or a case names what it shows: business processes (`BP-...`),
-  requirements (`REQ-...`), operation scenarios (`S-...`), screens and APIs. The renderer
+  requirements (`REQ-...`), operation scenarios (`S-...`), screens (`SCR-...`), APIs
+  (`API-...`) and modules of the module design (`MOD-...`). The renderer
   refuses an id that does not exist or was retired and shows each as its name with the id
   behind it. Every case names at least one requirement or sits in a scenario that does.
 - A check with a number to reach carries `target`: the value, its unit and the condition it
