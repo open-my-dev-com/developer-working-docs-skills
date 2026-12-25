@@ -81,7 +81,9 @@ other modules point to it with `source`. When it has one, name its tables and co
 database design (`"source": "order"`), or as the name of its table, it is compared with
 that design when the project has one: the renderer reports an entity that does not exist,
 a field whose `name` is no attribute or column of the entity, and a field whose attribute
-has a code set there while the field has no `code_set` or another one. These are
+has a code set there while the field has no `code_set` or another one. Names are
+compared without regard to case and separators (`orderId` is the column `order_id`), so
+keep the name the program uses. These are
 warnings, so that a design written before this check still renders. Any other text is
 taken as words and compared with nothing ("Section 5.1 of the design of the cart
 (MOD-CRT-001)"): use words for a structure of another module or of an API, and the key

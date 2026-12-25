@@ -890,6 +890,12 @@ def type_cell(entry: dict) -> str:
 ENTITY = re.compile(r"[a-z][a-z0-9_]*")
 
 
+def same_name(name) -> str:
+    """A name as it is compared with the database design: `orderId`, `order_id` and `OrderID` are one name. A program
+    writes a name its own way, and a warning for the spelling would only get the field renamed to quiet it."""
+    return re.sub(r"[^a-z0-9]", "", str(name).lower())
+
+
 def source_checks(data: dict) -> list[str]:
     """A data structure that names an entity of the database design in 'source' is compared with it, when the project has one."""
     found, absent = [], {}
@@ -903,10 +909,12 @@ def source_checks(data: dict) -> list[str]:
                 continue
             for part in parts_of(entry, "fields"):
                 at = f"{item.get('id')} data {entry.get('name')} field {part.get('name')}"
-                if str(part.get("name")) not in data["db"][source]:
+                known = {same_name(name): name for name in data["db"][source]}
+                if same_name(part.get("name")) not in known:
                     found.append(f"{at}: 'source' {source}: entity '{source}' of the database design has no attribute or column '{part.get('name')}'")
                     continue
-                from_db = data["db_sets"].get(f"{source}.{part.get('name')}")
+                kept = {same_name(key.split(".", 1)[1]): value for key, value in data["db_sets"].items() if key.startswith(source + ".")}
+                from_db = kept.get(same_name(part.get("name")))
                 if from_db and str(part.get("code_set") or "") != from_db:
                     found.append(f"{at}: {source}.{part.get('name')} is the code set '{from_db}' in the database design; "
                                  f"give the field 'code_set': '{from_db}' so that it takes the same values")
