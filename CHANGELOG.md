@@ -23,6 +23,15 @@ receive a change when the version changes.
   refused, and the page shows the set and its codes under the type. A data structure whose `source` is the key of
   an entity of the database design is compared with it: an entity or a column that is not there, or a code set
   that differs, is a warning. Names are compared without regard to case and separators. (#20)
+- Every render names a field of its source that no script reads, with the file, the place in it and the name that
+  was probably meant: "field 'stepz' is not read by this render and is not shown; did you mean 'steps'?". Until
+  now only the requirements did; elsewhere a misspelled field passed and its content was missing from the page.
+  It is a warning and changes nothing on the page. Names the author chooses (ids, codes, arguments of a resource,
+  example bodies) and fields another skill keeps in a document are left alone, and so is a field whose name
+  starts with `_`, which is how a field kept only for a customer's format is named. The known names are taken
+  from the scripts themselves, so there is no list to keep. (#19)
+- The environment design shows `version_basis` of the tool. The new check found it in the example: written,
+  and never shown.
 - A unit test specification names the modules and operations it tests under `modules`
   (`[{ "id": "MOD-ORD-002", "operations": ["may_cancel"] }]`). In a project with a module design, a module that
   is not there or was retired and an operation the module does not have are refused. `devdocs.py untested` lists,

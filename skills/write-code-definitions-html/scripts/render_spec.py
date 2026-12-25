@@ -494,6 +494,7 @@ def md_cell(text) -> str:
 
 
 def read_json(path: Path):
+    _SOURCE_READ.append(path)
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -1191,6 +1192,136 @@ def _index_again() -> None:
         pass
 
 
+# Where a source document holds names the author chose, not fields. Under the keys of UNREAD_MAPS the names are
+# chosen and what they hold is checked; under the keys of UNREAD_FREE everything is data of the author.
+# UNREAD_NOTES are fields the references give that no script reads: a note for whoever writes the document.
+UNREAD_MAPS = ()
+UNREAD_FREE = ("labels",)
+UNREAD_NOTES = ()
+
+# --- fields that no script of this skill reads: the same lines in every render_spec.py (tools/unknown_fields_everywhere.py) ---
+_FIELD_NAME = re.compile(r"[a-z][a-z0-9_]*\Z")
+_NAMES_READ: list = []
+_SOURCE_READ: list = []
+
+
+def _names_read() -> tuple:
+    """(names, starts, ends, own, kept): every name a script can read from a source document of this skill.
+
+    Taken once per run from the text of the scripts themselves, because a list kept by hand falls behind them. `own`
+    is each lowercase word the scripts of this skill hold in quotes, and where a script of the page parses the source
+    it carries, each word after a dot as well (it reads fields as `.name`). `kept` is the same for the scripts of the
+    skills that have no document of their own: they read and write the documents of the others (the id of a drawing,
+    what a document had seen of the requirements). `names` is both, with the keys of the label files (a document may
+    give its own labels). `starts` and `ends` are the quoted pieces a name is put together from (a kind after
+    type_, an end before _card). A field outside all of these is certainly not read.
+    """
+    if not _NAMES_READ:
+        own, kept, starts, ends = set(), set(), set(), set()
+        folder = Path(__file__).resolve().parent
+        parses = "JSON" + ".parse("
+        others = [path for path in sorted(folder.parent.parent.glob("*/scripts/*.py"))
+                  if path.parent != folder and not (path.parent / "render_spec.py").is_file()]
+        for path in sorted(folder.glob("*.py")) + others:
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                continue
+            found = kept if path.parent != folder else own
+            found.update(re.findall(r"""["']([a-z][a-z0-9_]*)["']""", text))
+            starts.update(re.findall(r"""["']([a-z][a-z0-9_]+_)(?:["']|\{)""", text))
+            ends.update(re.findall(r"""(?:\}|\+\s*["']|endswith\(\s*["'])(_[a-z0-9_]{2,})["']""", text))
+            if parses in text:
+                found.update(re.findall(r"\.([a-z][a-z0-9_]*)\b", text))
+        names = own | kept | set(UNREAD_NOTES)
+        for path in sorted((folder.parent / "labels").glob("*.json")):
+            try:
+                content = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(content, dict):
+                names.update(key for key in content if isinstance(key, str))
+        _NAMES_READ.append((names, tuple(sorted(starts)), tuple(sorted(ends)), own, kept - own))
+    return _NAMES_READ[0]
+
+
+def unread_fields(documents: list) -> list:
+    """One warning for each field of the source documents that no script reads.
+
+    `documents` is a list of (where, content, top): the file, what was read from it, and whether the fields of the
+    document itself are looked at (false when another check names them already; what they hold is looked at either
+    way). A wrong warning costs more than a missing one, since it gets what the user wrote deleted, so nothing is
+    said where there is doubt:
+    - an object any of whose keys is not a plain lowercase name (an id, a code, a number) is keyed by data;
+    - so is one where the names that are not read are two or more and outnumber the rest;
+    - a name that is the `key` or the `id` of something in the documents was chosen by the author;
+    - what stands under a field that only a script of another skill keeps is that script's;
+    - UNREAD_MAPS and UNREAD_FREE name the places this script knows to hold the author's own names, and
+      UNREAD_NOTES the fields the references give although nothing draws them.
+    """
+    import difflib
+    names, starts, ends, own, kept = _names_read()
+    chosen, levels, found = set(), {}, []
+
+    def collect(value) -> None:
+        if isinstance(value, dict):
+            chosen.update(value[name] for name in ("key", "id") if isinstance(value.get(name), str))
+            for inner in value.values():
+                collect(inner)
+        elif isinstance(value, list):
+            for inner in value:
+                collect(inner)
+
+    def walk(where: str, value, path: str, level: tuple, check: bool) -> None:
+        if isinstance(value, list):
+            for index, inner in enumerate(value):
+                walk(where, inner, f"{path}[{index}]", level, check)
+            return
+        if not isinstance(value, dict):
+            return
+        keys = [key for key in value if isinstance(key, str) and not key.startswith("_")]
+        unread = [key for key in keys if not (key in names or key in chosen or key.startswith(starts) or key.endswith(ends))]
+        plain = check and all(_FIELD_NAME.match(key) for key in keys) and not (len(unread) > 1 and 2 * len(unread) > len(keys))
+        if plain:
+            levels.setdefault(level, set()).update(key for key in keys if key in own)
+            found.extend((where, path, level, key) for key in unread)
+        for key in keys:
+            if key not in UNREAD_FREE and key not in kept:
+                walk(where, value[key], f"{path}.{key}" if path else key, level + (key if plain else "*",), key not in UNREAD_MAPS)
+
+    for where, content, top in documents:
+        collect(content)
+    for where, content, top in documents:
+        if top or not isinstance(content, dict):
+            walk(str(where), content, "", (), True)
+            continue
+        for key, inner in content.items():      # the fields of the document itself are named by another check
+            if isinstance(key, str) and not key.startswith("_") and key not in UNREAD_FREE and key not in kept:
+                walk(str(where), inner, key, (key,), key not in UNREAD_MAPS)
+    warnings = []
+    for where, path, level, key in found:
+        near = (difflib.get_close_matches(key, sorted(levels.get(level, ())), n=1, cutoff=0.75)
+                or difflib.get_close_matches(key, sorted(own), n=1, cutoff=0.85))
+        warnings.append(f"{where}: field '{key}'" + (f" in {path}" if path else "") + " is not read by this render and is not shown"
+                        + (f"; did you mean '{near[0]}'? " if near else ". ")
+                        + "What it holds is missing from the page: keep it, under the name the references of this skill give. "
+                        "A field kept on purpose for something else (a customer's own format) starts with '_' and is left alone")
+    return warnings
+
+
+def unread_source(root, top=None) -> list:
+    """The warnings of unread_fields for the files this run read from the source folder of the document."""
+    source, documents = (Path(root) / "source").resolve(), []
+    for path in dict.fromkeys(_SOURCE_READ):
+        try:
+            place = path.resolve().relative_to(source).as_posix()
+            documents.append((f"source/{place}", json.loads(path.read_text(encoding="utf-8")), top(place) if top else True))
+        except (OSError, ValueError):
+            continue
+    return unread_fields(documents)
+# --- end of the fields that no script of this skill reads ---
+
+
 def main() -> None:
     import atexit
     atexit.register(_index_again)
@@ -1215,6 +1346,7 @@ def main() -> None:
     if missing:
         fail([f"labels for language '{lang}' lack: {', '.join(missing)}. Give them in a 'labels' object in project.json, using labels/en.json as the list of keys"])
     errors, warnings = validate(data)
+    warnings += unread_source(root)
     errors += decisions_out_of_force(args.root, data["project"])
     errors += long_paragraphs(data["root"])
     warnings += other_language(data["root"], lang, ("name",))

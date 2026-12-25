@@ -26,6 +26,11 @@ project that stops in between still is.
   it as not recorded. Where a data structure is a table of the database design, `source` written as the key of the
   entity is checked; text in words stays valid. A project with its own labels for the code definitions adds
   `in_modules`; until then the English word is shown.
+- **Fields no render reads.** Changed: a render warns about each field of its source that no script reads. Find:
+  render each document once (`--check` is enough) and read the warnings "is not read by this render". Do: each
+  names content that has never been on the page. With the user, give the field the name the references of the
+  skill give (the warning often says which was meant), or, when it is kept on purpose for a customer's format,
+  rename it to start with `_`. Do not delete what the field holds to quiet the warning.
 - **Unit test specifications and the module design.** Changed: a specification names its modules and operations
   under `modules`; one that names a module in `target` only renders as before with one warning. Find: the unit
   test specifications whose render gives that warning, in a project with a module design. Do: with the user's
