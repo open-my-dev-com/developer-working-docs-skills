@@ -59,7 +59,7 @@ Entries of the decision register this design waits for. It cannot be confirmed w
 
 ## How the code is set up
 
-- Tool: Terraform 1.17.3, `infra`
+- Tool: Terraform 1.17.3, `infra` (Newest release on 2026-12-09 (release list of the tool); every root fixes it with `required_version = "~> 1.17.0"`.)
 - Providers: `hashicorp/aws` 6.9.0 {"region": "ap-northeast-1", "allowed_account_ids": ["${account}"]}
 - State: S3 backend in the account of the environment, one state per code root. (A run touches one root of one environment only. Agreed with Lee on 2026-12-05. `use_lockfile`: source of the S3 backend at v1.17.3, where `dynamodb_table` is deprecated.)
   - Bucket: `shop-dev-tfstate-` followed by the account id; likewise `stg`, `prod`. Made by hand in B-020.
