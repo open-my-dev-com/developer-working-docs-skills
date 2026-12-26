@@ -54,6 +54,13 @@ def main() -> int:
         text = unit.read_text(encoding="utf-8") if unit.is_file() else ""
         if text.count("<tr><td") != 2 or 'href="UT-AAA/UT-AAA.html"' not in text or "Order total" not in text:
             problems.append("the list of the unit test specifications does not hold its two specifications")
+        purpose = json.loads((SKILLS / "write-unit-test-spec-html" / "assets" / "example.json").read_text(encoding="utf-8"))["purpose"]
+        if any(point.replace("`", "") not in text.replace("&#x27;", "'") for point in purpose):
+            problems.append("the list does not say what a unit test specification verifies: the points of its purpose are missing")
+        said = (root / "docs" / "test" / "integration" / "integration.html").read_text(encoding="utf-8")
+        summary = json.loads((SKILLS / "write-integration-test-spec-html" / "assets" / "example.json").read_text(encoding="utf-8"))["summary"]
+        if summary.replace("`", "")[:40] not in said:
+            problems.append("the list does not show the summary of an integration test specification")
         if "Coupon &lt;rule&gt; &amp; terms" not in text:
             problems.append("a title with < and & is not written safely into the list")
         if not (root / "docs" / "test" / "integration" / "integration.html").is_file():

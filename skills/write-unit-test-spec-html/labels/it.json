@@ -25,5 +25,6 @@
   "purpose": "Scopo",
   "setup": "Cosa si prepara",
   "case_list": "Casi",
-  "one_of": "uno tra"
+  "one_of": "uno tra",
+  "modules": "Progettazione del modulo"
 }

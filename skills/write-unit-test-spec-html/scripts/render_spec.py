@@ -24,6 +24,9 @@ from pathlib import Path
 SPEC_CODE = re.compile(r"^UT-[A-Z0-9]{1,4}$")
 CASE_CODE = re.compile(r"^UT-[A-Z0-9]{1,4}-\d{2,}$")
 SOURCE_ID = "spec-source"
+MODULE_ID = re.compile(r"^MOD-[A-Z0-9]{2,4}-\d{3,}$")
+MODULE_IN_TEXT = re.compile(r"(?<![A-Za-z0-9_-])MOD-[A-Z0-9]{2,4}-\d{3,}(?![A-Za-z0-9_-])")
+GONE = ("retired", "removed")
 
 LABELS_DIR = Path(__file__).resolve().parent.parent / "labels"
 
@@ -195,7 +198,7 @@ def inline(text: str) -> str:
 
 # Words of the page that came after the first label sets. A spec that brings its own 'labels' for a language without a
 # file was written before them, so for these the English word stands in until that spec is next edited.
-LATER_LABELS = ("purpose", "setup", "case_list", "one_of")
+LATER_LABELS = ("purpose", "setup", "case_list", "one_of", "modules")
 
 
 def prepare(raw: dict) -> dict:
@@ -318,6 +321,27 @@ def validate(spec: dict) -> tuple[list[str], list[str]]:
                         "[{\"name\": \"Module\", \"value\": \"MOD-ORD-002\"}, {\"name\": \"Function\", \"value\": \"`calculateTotal`\"}]")
     elif not isinstance(target, list) or any(not isinstance(one, dict) or not one.get("name") or not one.get("value") for one in target):
         errors.append("'target' is a list of {\"name\": ..., \"value\": ...}")
+    modules = spec.get("modules")
+    if modules is None:
+        worded = list(dict.fromkeys(MODULE_IN_TEXT.findall(" ".join(str(one.get("value")) for one in target)))) if isinstance(target, list) and all(
+            isinstance(one, dict) for one in target) else []
+        if worded:
+            warnings.append(f"'target' names {', '.join(worded)} in words only, so nothing compares the id with the module design and the "
+                            "module is listed as one that no unit test specification names. Add 'modules': "
+                            + json.dumps([{"id": ident, "operations": ["<each operation tested, by its physical name>"]} for ident in worded])
+                            + " ('operations' is left out when the whole module is tested)")
+    elif not isinstance(modules, list) or not modules or any(
+            not isinstance(one, dict) or not isinstance(one.get("id"), str) or not MODULE_ID.match(one["id"]) for one in modules):
+        errors.append("'modules' is a non-empty list of {\"id\": \"MOD-<AREA>-<NNN>\", \"operations\": [...]}: each module of the module design "
+                      "this specification tests, by its id")
+    else:
+        if len({one["id"] for one in modules}) != len(modules):
+            errors.append("'modules' names a module twice; a module is one entry with all its operations")
+        for one in modules:
+            listed = one.get("operations")
+            if listed is not None and (not isinstance(listed, list) or not listed or any(not isinstance(key, str) or not key.strip() for key in listed)):
+                errors.append(f"'modules': 'operations' of {one['id']} is a non-empty list of the physical names of the operations tested; "
+                              "leave it out when the whole module is tested")
     for code in cases:
         if not isinstance(code, str) or not CASE_CODE.match(code):
             errors.append(f"case code {code!r} must look like UT-XXXX-01 "
@@ -429,6 +453,63 @@ def validate(spec: dict) -> tuple[list[str], list[str]]:
     return errors, warnings
 
 
+def project_modules(starts: list) -> dict | None:
+    """The modules of the module design of the project the spec belongs to, by id: name, status and the keys of the operations.
+
+    The project is the nearest folder, upwards from where the spec is read or written, that holds
+    docs/design/modules/source/modules. None when there is none: the spec is then on its own and nothing is checked.
+    """
+    for start in starts:
+        here = Path(start).resolve()
+        for folder in [here, *here.parents][:8]:
+            source = folder / "docs" / "design" / "modules" / "source" / "modules"
+            if source.is_dir():
+                found = {}
+                for path in sorted(source.glob("MOD-*.json")):
+                    try:
+                        item = json.loads(path.read_text(encoding="utf-8"))
+                    except (OSError, ValueError):
+                        continue
+                    if isinstance(item, dict) and item.get("id"):
+                        operations = item.get("operations") if isinstance(item.get("operations"), list) else []
+                        found[str(item["id"])] = {"name": str(item.get("name") or ""), "status": str(item.get("status") or ""),
+                                                  "operations": [str(entry["key"]) for entry in operations if isinstance(entry, dict) and entry.get("key")]}
+                return found
+    return None
+
+
+def check_modules(spec: dict, known: dict | None) -> list[str]:
+    """What 'modules' names, against the module design of the project. Nothing is checked when the project has none."""
+    errors: list[str] = []
+    if known is None:
+        return errors
+    for one in spec.get("modules") or []:
+        ident = one["id"]
+        if ident not in known:
+            errors.append(f"'modules': {ident} is not in the module design of this project")
+        elif known[ident]["status"] in GONE:
+            errors.append(f"'modules': names {ident}, which was {known[ident]['status']}")
+        else:
+            for key in one.get("operations") or []:
+                if key not in known[ident]["operations"]:
+                    errors.append(f"'modules': {ident} has no operation {key!r} in the module design (it has: "
+                                  f"{', '.join(known[ident]['operations']) or 'none'}). Write the physical name of the operation, its 'key'")
+    return errors
+
+
+def modules_text(spec: dict) -> list[str]:
+    """Each module under test as its name with the id behind it, then its operations; the id alone when the project is
+    not at hand."""
+    known = spec.get("_modules") or {}
+    lines = []
+    for one in spec.get("modules") or []:
+        ident = one["id"]
+        name = known.get(ident, {}).get("name")
+        operations = ", ".join(f"`{key}`" for key in one.get("operations") or [])
+        lines.append((f"{name} ({ident})" if name else ident) + (f": {operations}" if operations else ""))
+    return lines
+
+
 def vertical_code(code: str) -> str:
     """Stack the code upright, but turn each hyphen so it runs along the column."""
     return html.escape(code).replace("-", '<i class="hy">-</i>')
@@ -519,6 +600,8 @@ def render(spec: dict) -> str:
     if not spec.get("purpose"):
         summary = inline(spec.get("summary", "")) + summary
     target = "".join(f"<dt>{inline(one['name'])}</dt><dd>{inline(one['value'])}</dd>" for one in spec.get("target") or [])
+    if spec.get("modules"):
+        target += f'\n<dt>{html.escape(labels["modules"])}</dt><dd class="wide">{"<br>".join(inline(line) for line in modules_text(spec))}</dd>'
     newline = "\n"
 
     return f"""<!DOCTYPE html>
@@ -677,7 +760,8 @@ def render_md_index(spec: dict) -> str:
         "",
         *([f"**{labels['summary']}**: {spec.get('summary', '')}", ""] if not spec.get("purpose") else []),
         *[f"- **{one['name']}**: {one['value']}" for one in spec.get("target") or []],
-        *([""] if spec.get("target") else []),
+        *[f"- **{labels['modules']}**: {line}" for line in modules_text(spec)],
+        *([""] if spec.get("target") or spec.get("modules") else []),
         *([f"## {labels['purpose']}", "", *[f"- {one}" for one in spec["purpose"]], ""] if spec.get("purpose") else []),
         *([f"## {labels['setup']}", "", *[f"- {one}" for one in spec["setup"]], ""] if spec.get("setup") else []),
         f"## {labels['cases']}",
@@ -802,6 +886,136 @@ def _index_again() -> None:
         pass
 
 
+# Where a source document holds names the author chose, not fields. Under the keys of UNREAD_MAPS the names are
+# chosen and what they hold is checked; under the keys of UNREAD_FREE everything is data of the author.
+# UNREAD_NOTES are fields the references give that no script reads: a note for whoever writes the document.
+UNREAD_MAPS = ()
+UNREAD_FREE = ("labels",)
+UNREAD_NOTES = ()
+
+# --- fields that no script of this skill reads: the same lines in every render_spec.py (tools/unknown_fields_everywhere.py) ---
+_FIELD_NAME = re.compile(r"[a-z][a-z0-9_]*\Z")
+_NAMES_READ: list = []
+_SOURCE_READ: list = []
+
+
+def _names_read() -> tuple:
+    """(names, starts, ends, own, kept): every name a script can read from a source document of this skill.
+
+    Taken once per run from the text of the scripts themselves, because a list kept by hand falls behind them. `own`
+    is each lowercase word the scripts of this skill hold in quotes, and where a script of the page parses the source
+    it carries, each word after a dot as well (it reads fields as `.name`). `kept` is the same for the scripts of the
+    skills that have no document of their own: they read and write the documents of the others (the id of a drawing,
+    what a document had seen of the requirements). `names` is both, with the keys of the label files (a document may
+    give its own labels). `starts` and `ends` are the quoted pieces a name is put together from (a kind after
+    type_, an end before _card). A field outside all of these is certainly not read.
+    """
+    if not _NAMES_READ:
+        own, kept, starts, ends = set(), set(), set(), set()
+        folder = Path(__file__).resolve().parent
+        parses = "JSON" + ".parse("
+        others = [path for path in sorted(folder.parent.parent.glob("*/scripts/*.py"))
+                  if path.parent != folder and not (path.parent / "render_spec.py").is_file()]
+        for path in sorted(folder.glob("*.py")) + others:
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                continue
+            found = kept if path.parent != folder else own
+            found.update(re.findall(r"""["']([a-z][a-z0-9_]*)["']""", text))
+            starts.update(re.findall(r"""["']([a-z][a-z0-9_]+_)(?:["']|\{)""", text))
+            ends.update(re.findall(r"""(?:\}|\+\s*["']|endswith\(\s*["'])(_[a-z0-9_]{2,})["']""", text))
+            if parses in text:
+                found.update(re.findall(r"\.([a-z][a-z0-9_]*)\b", text))
+        names = own | kept | set(UNREAD_NOTES)
+        for path in sorted((folder.parent / "labels").glob("*.json")):
+            try:
+                content = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(content, dict):
+                names.update(key for key in content if isinstance(key, str))
+        _NAMES_READ.append((names, tuple(sorted(starts)), tuple(sorted(ends)), own, kept - own))
+    return _NAMES_READ[0]
+
+
+def unread_fields(documents: list) -> list:
+    """One warning for each field of the source documents that no script reads.
+
+    `documents` is a list of (where, content, top): the file, what was read from it, and whether the fields of the
+    document itself are looked at (false when another check names them already; what they hold is looked at either
+    way). A wrong warning costs more than a missing one, since it gets what the user wrote deleted, so nothing is
+    said where there is doubt:
+    - an object any of whose keys is not a plain lowercase name (an id, a code, a number) is keyed by data;
+    - so is one where the names that are not read are two or more and outnumber the rest;
+    - a name that is the `key` or the `id` of something in the documents was chosen by the author;
+    - what stands under a field that only a script of another skill keeps is that script's;
+    - UNREAD_MAPS and UNREAD_FREE name the places this script knows to hold the author's own names, and
+      UNREAD_NOTES the fields the references give although nothing draws them.
+    """
+    import difflib
+    names, starts, ends, own, kept = _names_read()
+    chosen, levels, found = set(), {}, []
+
+    def collect(value) -> None:
+        if isinstance(value, dict):
+            chosen.update(value[name] for name in ("key", "id") if isinstance(value.get(name), str))
+            for inner in value.values():
+                collect(inner)
+        elif isinstance(value, list):
+            for inner in value:
+                collect(inner)
+
+    def walk(where: str, value, path: str, level: tuple, check: bool) -> None:
+        if isinstance(value, list):
+            for index, inner in enumerate(value):
+                walk(where, inner, f"{path}[{index}]", level, check)
+            return
+        if not isinstance(value, dict):
+            return
+        keys = [key for key in value if isinstance(key, str) and not key.startswith("_")]
+        unread = [key for key in keys if not (key in names or key in chosen or key.startswith(starts) or key.endswith(ends))]
+        plain = check and all(_FIELD_NAME.match(key) for key in keys) and not (len(unread) > 1 and 2 * len(unread) > len(keys))
+        if plain:
+            levels.setdefault(level, set()).update(key for key in keys if key in own)
+            found.extend((where, path, level, key) for key in unread)
+        for key in keys:
+            if key not in UNREAD_FREE and key not in kept:
+                walk(where, value[key], f"{path}.{key}" if path else key, level + (key if plain else "*",), key not in UNREAD_MAPS)
+
+    for where, content, top in documents:
+        collect(content)
+    for where, content, top in documents:
+        if top or not isinstance(content, dict):
+            walk(str(where), content, "", (), True)
+            continue
+        for key, inner in content.items():      # the fields of the document itself are named by another check
+            if isinstance(key, str) and not key.startswith("_") and key not in UNREAD_FREE and key not in kept:
+                walk(str(where), inner, key, (key,), key not in UNREAD_MAPS)
+    warnings = []
+    for where, path, level, key in found:
+        near = (difflib.get_close_matches(key, sorted(levels.get(level, ())), n=1, cutoff=0.75)
+                or difflib.get_close_matches(key, sorted(own), n=1, cutoff=0.85))
+        warnings.append(f"{where}: field '{key}'" + (f" in {path}" if path else "") + " is not read by this render and is not shown"
+                        + (f"; did you mean '{near[0]}'? " if near else ". ")
+                        + "What it holds is missing from the page: keep it, under the name the references of this skill give. "
+                        "A field kept on purpose for something else (a customer's own format) starts with '_' and is left alone")
+    return warnings
+
+
+def unread_source(root, top=None) -> list:
+    """The warnings of unread_fields for the files this run read from the source folder of the document."""
+    source, documents = (Path(root) / "source").resolve(), []
+    for path in dict.fromkeys(_SOURCE_READ):
+        try:
+            place = path.resolve().relative_to(source).as_posix()
+            documents.append((f"source/{place}", json.loads(path.read_text(encoding="utf-8")), top(place) if top else True))
+        except (OSError, ValueError):
+            continue
+    return unread_fields(documents)
+# --- end of the fields that no script of this skill reads ---
+
+
 def main() -> None:
     import atexit
     atexit.register(_index_again)
@@ -827,6 +1041,10 @@ def main() -> None:
 
     spec = prepare(json.loads(args.input.read_text(encoding="utf-8")))
     errors, warnings = validate(spec)
+    warnings += unread_fields([(args.input.name, spec.get("_source"), True)])
+    if not errors:
+        spec["_modules"] = project_modules([place for place in (args.out_dir, args.output and args.output.parent, args.input.parent, Path.cwd()) if place])
+        errors += check_modules(spec, spec["_modules"])
     if errors:
         fail(errors)
     if args.out_dir:
@@ -842,6 +1060,11 @@ def main() -> None:
         print(f"\nWARNING: {message}", end="")
     if warnings:
         print()
+    if spec.get("_modules") and spec.get("modules"):
+        # The page of a module is written when the module design is rendered, so it does not know of this one yet.
+        named = ", ".join(str(one.get("id")) for one in spec["modules"] if isinstance(one, dict))
+        print(f"\nNEXT: render the module design once more (render_spec.py of write-module-design-html on docs/design/modules), "
+              f"so that the page of {named} lists this specification; until then it shows the specifications it knew before.")
 
 
 if __name__ == "__main__":

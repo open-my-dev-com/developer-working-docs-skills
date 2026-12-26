@@ -113,6 +113,8 @@
   "type": "Tipo",
   "unexpected": "Gestione delle eccezioni",
   "unit": "Unità",
+  "unit_tests": "Specifiche dei test unitari",
+  "unit_tests_none": "Nessuna specifica dei test unitari nomina questo modulo.",
   "used_by": "Usato da",
   "uses": "Moduli utilizzati",
   "value": "Valore",

@@ -25,6 +25,14 @@
       "value": "`calculateTotal(order)`"
     }
   ],
+  "modules": [
+    {
+      "id": "MOD-ORD-002",
+      "operations": [
+        "calculateTotal"
+      ]
+    }
+  ],
   "purpose": [
     "The item total is the sum of unit price times quantity over the items.",
     "The discount follows the kind of coupon: a fixed amount or a percentage of the item total.",

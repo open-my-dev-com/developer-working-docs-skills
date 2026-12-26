@@ -66,6 +66,14 @@ jobs:
         run: python3 tools/nav_folds.py
       - name: An unknown field of a requirement is named
         run: python3 tools/unknown_fields.py
+      - name: A test specification can name a module
+        run: python3 tools/tests_name_modules.py
+      - name: A code set used by a module is counted, and a module's code set exists
+        run: python3 tools/module_code_sets.py
+      - name: Every render names a field it does not read
+        run: python3 tools/unknown_fields_everywhere.py
+      - name: A unit test specification and the module design know of each other
+        run: python3 tools/unit_tests_and_modules.py
       - name: Every reference file of a skill is named in its SKILL.md
         run: python3 tools/skill_files.py
       - name: The lookups leave nothing out

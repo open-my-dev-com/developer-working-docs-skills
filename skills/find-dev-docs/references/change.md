@@ -27,18 +27,27 @@ python3 <skill-dir>/scripts/devdocs.py untested
   that names, as a basis, an item that no longer holds; each document's own renderer
   refuses those too. Test specifications are free text and are not searched for this.
 
-- `stale` also lists the confirmed database, screen and API designs that point to a code
-  set which is not what it was when they were confirmed, with what is different (a value
-  added or removed, a name or stored value changed, a value retired, other allowed
-  changes). Such a design still renders, with the new values, but nobody decided what the
-  screen shows for the new value or what the API does with it. `seen` records what each
-  code set held, together with the requirements, so run it when a design is confirmed and
-  again after it was looked at.
+- `stale` also lists the confirmed database, screen and API designs and the confirmed
+  modules that point to a code set which is not what it was when they were confirmed, with
+  what is different (a value added or removed, a name or stored value changed, a value
+  retired, other allowed changes). Such a design still renders, with the new values, but
+  nobody decided what the screen shows for the new value, what the API does with it or
+  which step of the module handles it. `seen` records what each code set held, together
+  with the requirements, so run it when a design is confirmed and again after it was
+  looked at.
 - `untested` lists the requirements that no integration, system or acceptance test case
   names (under `verifies`, or under `covers` in an acceptance case), with the count per
   level, and the cases that name a requirement which is gone. A requirement in the list is
   not necessarily a gap (it may be checked by a unit test or a review):
   go through it with the user and do not write cases to empty the list.
+- `untested` then lists, when the project has a module design, the modules and the
+  operations that no unit test specification names under `modules`, with the count, and
+  the specifications that name a module or an operation which is gone. A specification
+  that names a module without `operations` stands for all its operations. One that names
+  its module only in words under `target` is not counted, since words are compared with
+  nothing: its render warns and says what to write. A module in the list is not
+  necessarily a gap either (one with no rule of its own may be shown to work by an
+  integration test). A project without a module design gets no second list.
 
 Use `impact` when the user is about to change a requirement ("what would this affect?"),
 and right after one changed. Use `stale` when asked whether the documents are up to date;

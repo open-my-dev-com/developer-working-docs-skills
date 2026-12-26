@@ -3,6 +3,42 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## 1.1.4
+
+- The list of the unit test specifications says what each one verifies. Its column was empty for a specification
+  in the present form, which has a purpose in place of a summary, and the search of the page, which says it finds
+  by what a specification verifies, found nothing by it. The row shows the points of the purpose now.
+- The integration, system and acceptance test specifications accept a module of the module design under
+  `verifies`, check that it exists and show it by its name. A module id was refused, so a project without screens
+  or APIs could not say which modules an integration test is about. The error for a wrong id names every kind
+  that is accepted, and an acceptance test also warns about a module or an operation scenario id written in a
+  step. (#18)
+- The code definitions count the module design. A code set that only a module uses was shown with "No design
+  points to this set yet", and the render warned about it. The uses of a set also list each module, data
+  structure and field that points to it, with a link to the module. `devdocs.py stale` reports a confirmed
+  module when a code set it points to changed afterwards. (#17)
+- A module points to a code set with `code_set`, beside `type`, on a variable it holds, a field of a data
+  structure, an input, an output and a name made in a step. Until now a set could be named in words only, so a
+  wrong name passed and the module could be confirmed with it. A set that is not in the code definitions is
+  refused, and the page shows the set and its codes under the type. A data structure whose `source` is the key of
+  an entity of the database design is compared with it: an entity or a column that is not there, or a code set
+  that differs, is a warning. Names are compared without regard to case and separators. (#20)
+- Every render names a field of its source that no script reads, with the file, the place in it and the name that
+  was probably meant: "field 'stepz' is not read by this render and is not shown; did you mean 'steps'?". Until
+  now only the requirements did; elsewhere a misspelled field passed and its content was missing from the page.
+  It is a warning and changes nothing on the page. Names the author chooses (ids, codes, arguments of a resource,
+  example bodies) and fields another skill keeps in a document are left alone, and so is a field whose name
+  starts with `_`, which is how a field kept only for a customer's format is named. The known names are taken
+  from the scripts themselves, so there is no list to keep. (#19)
+- The environment design shows `version_basis` of the tool. The new check found it in the example: written,
+  and never shown.
+- A unit test specification names the modules and operations it tests under `modules`
+  (`[{ "id": "MOD-ORD-002", "operations": ["may_cancel"] }]`). In a project with a module design, a module that
+  is not there or was retired and an operation the module does not have are refused. `devdocs.py untested` lists,
+  after the requirements, the modules and operations that no unit test specification names. The page of a module
+  lists the specifications that name it, and the list of the unit test specifications is found by module id. A
+  specification that holds a module id in `target` only renders with one warning that says what to write. (#21)
+
 ## 1.1.3
 
 - The menu of the document page folds the pages of one document. A project with a hundred test specifications had

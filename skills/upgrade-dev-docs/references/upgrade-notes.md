@@ -14,6 +14,32 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
+## 1.1.4
+
+- **The list of the unit test specifications.** Changed: the row of a specification shows the points of its
+  purpose. Do: nothing; the list is written again with the index.
+- **Code sets in the module design.** Changed: a module points to a code set with `code_set`, and the code
+  definitions list modules under the uses of a set. Module designs render as before. Find: modules that name a
+  code set in words, in a `type`, a `rule` or a description. Do: with the user's word, give each such value
+  `"code_set": "<key>"`, render the module design and then the code definitions, and run
+  `devdocs.py seen module <id>` once for each confirmed module that now points to a set; until then `stale` lists
+  it as not recorded. Where a data structure is a table of the database design, `source` written as the key of the
+  entity is checked; text in words stays valid. A project with its own labels for the code definitions adds
+  `in_modules`; until then the English word is shown.
+- **Fields no render reads.** Changed: a render warns about each field of its source that no script reads. Find:
+  render each document once (`--check` is enough) and read the warnings "is not read by this render". Do: each
+  names content that has never been on the page. With the user, give the field the name the references of the
+  skill give (the warning often says which was meant), or, when it is kept on purpose for a customer's format,
+  rename it to start with `_`. Do not delete what the field holds to quiet the warning.
+- **Unit test specifications and the module design.** Changed: a specification names its modules and operations
+  under `modules`; one that names a module in `target` only renders as before with one warning. Find: the unit
+  test specifications whose render gives that warning, in a project with a module design. Do: with the user's
+  word, add `modules` with the id and the physical names (`key`) of the operations from the module design, a
+  history entry, and render; then render the module design once so that its pages list the specifications.
+  Until then `devdocs.py untested` lists the module as named by no specification. A project with its own labels
+  adds `modules` (unit test specification) and `unit_tests`, `unit_tests_none` (module design); until then the
+  English words are shown.
+
 ## 1.1.3
 
 - **The menu of the document page.** Changed: the pages of one document fold, and a box finds a document. Do:

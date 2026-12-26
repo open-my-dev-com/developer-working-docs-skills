@@ -38,6 +38,7 @@ def project(root: Path, with_api: bool = False) -> Path:
     docs = root / "docs"
     shutil.copytree(SKILL / "assets" / "example" / "requirements", docs / "requirements")
     shutil.copytree(SKILL / "assets" / "example" / "design" / "modules" / "source", docs / "design" / "modules" / "source")
+    shutil.copytree(SKILL / "assets" / "example" / "design" / "codes" / "source", docs / "design" / "codes" / "source")     # a field of the example points to a code set
     (docs / "devdocs.json").write_text(json.dumps({"lang": "en", "initialized": {"on": "x", "by": "k"}}), encoding="utf-8")
     if with_api:
         shutil.copytree(REPO / "skills" / "write-api-design-html" / "assets" / "example" / "design" / "api" / "source", docs / "design" / "api" / "source")

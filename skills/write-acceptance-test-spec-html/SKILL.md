@@ -41,8 +41,9 @@ Three things follow from who runs it and why:
   (`write-requirements-spec-html`, with the question in the decision register), not into a
   test case that quietly decides it.
 - **The reader is the customer.** Steps are in the words of their work, at the level of what
-  they do in their job. Internal ids (requirement, screen, API numbers) appear only in
-  `covers`, never in a step or an expected result; the renderer warns when one does.
+  they do in their job. Internal ids (requirement, screen, API, module, operation
+  scenario numbers) appear only in `covers` and `verifies`, never in a step or an expected
+  result; the renderer warns when one does.
 - **The cases are not the integration or system cases again.** Those were written by the
   team to find faults. These are written for the customer to judge. They may check the same
   behaviour, and that is fine, but do not copy steps over: derive them from the criterion

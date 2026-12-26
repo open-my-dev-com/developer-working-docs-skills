@@ -59,6 +59,7 @@ def main() -> int:
         root = Path(temp)
         shutil.copytree(EXAMPLE / "requirements", root / "requirements")      # where the example's project.json looks for them
         shutil.copytree(EXAMPLE / "design" / "modules", root / FOLDER)
+        shutil.copytree(EXAMPLE / "design" / "codes", root / "docs" / "design" / "codes")      # a field of the example points to a code set
         (root / "docs" / "devdocs.json").write_text(json.dumps({"lang": "en", "initialized": {"on": "2026-01-01", "by": "Kim"}}), encoding="utf-8")
         no_caller(root, "MOD-ORD-001", 0)             # a remark the user will want left as it is
         said = run(root, "look")

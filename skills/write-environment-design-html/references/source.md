@@ -257,6 +257,7 @@ the design does not list is not written in the code:
 ```json
 "code": {
   "tool": "Terraform", "version": "<the version used>", "root": "infra",
+  "version_basis": "<where the version was read and on which day, and how the code fixes it>",
   "providers": [ { "name": "hashicorp/aws", "version": "<the version the checklists were read from>",
                    "settings": { "region": "ap-northeast-1" } } ],
   "state": { "how": "S3 backend in the account of the environment, one state per code root.",
@@ -279,4 +280,5 @@ All of `tool`, `version`, `root`, `providers`, `state`, `environments`, `account
 resource uses one of another root. Ask the user for each: these are decisions of the team
 (and often of the customer), not defaults. The versions are read from the tool's and the
 provider's release pages on the day, never from memory, and the provider version is the one
-the checklists were read from.
+the checklists were read from. `version_basis` says where and when the version of the tool
+was read and how the code fixes it; it is shown under the tool.

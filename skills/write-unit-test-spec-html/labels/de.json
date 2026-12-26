@@ -25,5 +25,6 @@
   "purpose": "Zweck",
   "setup": "Was eingerichtet wird",
   "case_list": "Fälle",
-  "one_of": "eines davon"
+  "one_of": "eines davon",
+  "modules": "Moduldesign"
 }

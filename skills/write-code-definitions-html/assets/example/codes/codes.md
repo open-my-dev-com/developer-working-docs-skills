@@ -4,7 +4,7 @@ Code definitions · [HTML version](codes.html)
 
 The closed lists of values the shop uses: what state an order, a refund and a member can be in.
 
-Each set is the one place its values are written. The database, screen and API designs point to a set by its key. Code is the value programs exchange; Stored is what the database keeps when that differs; Name is the word people see. A retired value is no longer given to new data, and data that already has it keeps it.
+Each set is the one place its values are written. The database, screen, API and module designs point to a set by its key. Code is the value programs exchange; Stored is what the database keeps when that differs; Name is the word people see. A retired value is no longer given to new data, and data that already has it keeps it.
 
 ## Code sets
 

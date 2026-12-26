@@ -1,0 +1,24 @@
+{
+  "title": "Online shop: code definitions",
+  "lang": "en",
+  "summary": "The closed list of values the modules of the shop use: what state an order can be in.",
+  "areas": [
+    {
+      "code": "ORD",
+      "name": "Order"
+    }
+  ],
+  "history": [
+    {
+      "date": "2026-12-18",
+      "summary": "First version: order status, which the order cancellation module reads and changes.",
+      "source": {
+        "kind": "document",
+        "label": "Module design of the shop"
+      },
+      "by": "Kim"
+    }
+  ],
+  "requirements_root": "requirements",
+  "modules_root": "modules"
+}

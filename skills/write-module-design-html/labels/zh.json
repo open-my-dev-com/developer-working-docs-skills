@@ -113,6 +113,8 @@
   "type": "类型",
   "unexpected": "异常处理",
   "unit": "单位",
+  "unit_tests": "单元测试规格书",
+  "unit_tests_none": "没有单元测试规格书指明此模块。",
   "used_by": "使用方",
   "uses": "使用的模块",
   "value": "值",

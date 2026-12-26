@@ -31,8 +31,9 @@ assignment in the names the code will use, and no more.
 | What must happen, the rule itself, the numbers | The requirements | Cited by id in the step that carries it out. A number that is in a requirement may be repeated in a step so the step can be read alone; a rule that is in no requirement is a question for the user, not something to add here |
 | The parts that run separately, and their connections | The system architecture | `component` names the part this module is inside |
 | What another program calls | The API design | `called_by` names the API; the flow of the API names the module it hands over to |
-| A closed list of values, the states of a thing and the changes allowed | The code definitions | Named by their codes in backticks |
-| The shape of what is stored | The database design | A step says what it reads and writes, by the names used there |
+| A closed list of values, the states of a thing and the changes allowed | The code definitions | A value that takes one of the list points to its set with `code_set`, so the name of the set is checked. A step names a code in backticks |
+| The shape of what is stored | The database design | `source` of a data structure names the entity, so its fields are compared with it. A step says what it reads and writes, by the names used there |
+| The cases that show an operation does what its steps say | The unit test specifications | Nothing is written here. A specification names the module and its operations under `modules`, and the page of the module lists the specifications that name it |
 | Responsibility, what is held, the order of work, who asks whom | **Here** | |
 
 Get the requirements from the lookup of `find-dev-docs` (`devdocs.py requirements`, then
@@ -122,6 +123,15 @@ height)" is not a type: the reader cannot tell what to declare. What is in the c
 gets a name of its own first (a structure in `data`, or a closed list of values), and
 what the value means, how large it is and its unit go in the description.
 
+**A value of a closed list points to its code set.** Beside its `type`, a variable, a
+field, an input, an output or a name whose value is one of a closed list has
+`"code_set": "order_status"`: the key of a set of the code definitions
+(`docs/design/codes/`, the `write-code-definitions-html` skill). The type is still what
+the builder declares; `code_set` says which list the values come from, and the page shows
+the set and its codes under the type. Do not name the set only in words: words are
+compared with nothing, so a wrong name passes and the code definitions do not learn that
+the module uses the set. If the set is missing, write it with that skill first.
+
 Words for sections and columns come from the labels; do not invent headings in the text.
 
 ## The source
@@ -154,6 +164,13 @@ what it can see:
   have its handling. In a confirmed module a missing one is refused.
 - An API named in `called_by` whose design does not name this module is reported, and the
   other way round.
+- A `code_set` that is not in the code definitions is refused, and so is one in a project
+  that has no code definitions.
+- A data structure whose `source` is the key of an entity of the database design (or the
+  name of its table) is compared with it: an entity that does not exist, a field that is
+  no attribute or column of it, and a field whose attribute has a code set there while
+  the field points to none or to another are reported. A `source` in words is not
+  compared.
 - A state that is never reached, a constant no step names, a number in a step that is the
   value of a constant, an operation nothing calls, modules that call each other in a ring.
 
@@ -208,9 +225,26 @@ decide by themselves in designs that looked finished:
 
 - **A requirement changed.** `devdocs.py stale` lists the modules that cite it. Read the
   change, update the steps that carry the rule, and add a line to the module's `history`.
+- **A code set changed.** `devdocs.py stale` lists the confirmed modules that point to it,
+  with what is different. The module still renders, with the new codes, but no step says
+  what is done for a new value. Read each place, update the steps, and record that it was
+  looked at as below.
+- **Whenever a module is confirmed**, the first time too, run
+  `devdocs.py seen module MOD-ORD-001` when `find-dev-docs` is available: it records which
+  state of each requirement and what each code set held when the module was confirmed, so
+  that a later change shows up.
 - **A module is split or merged.** Keep the ids of what continues, give new ids to what
   is new, and correct every `uses`, `calls` and `called_by` that pointed to the old one;
   the renderer finds the ones you miss.
+- **An operation is renamed or removed, or a module goes.** The unit test specifications
+  that name it under `modules` are refused at their next render, and until then
+  `devdocs.py untested` lists them as naming something that does not exist. Tell the user
+  which specifications these are (the page of the module lists them) so that they are
+  brought up to date with the `write-unit-test-spec-html` skill.
+- **Unit test specifications were written or changed.** The page of a module lists the
+  specifications that name it, read from `docs/test/unit/` when the design is rendered, so
+  render the design again to show them. `devdocs.py untested` lists the modules and the
+  operations that no specification names; it needs no render.
 - **The code turned out differently.** If the code is right, the design is updated and
   the user is told what changed; if the design is right, the code is. Do not leave them
   apart.

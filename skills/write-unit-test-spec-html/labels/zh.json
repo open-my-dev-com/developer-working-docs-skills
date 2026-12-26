@@ -25,5 +25,6 @@
   "purpose": "测试目的",
   "setup": "测试设置项",
   "case_list": "用例",
-  "one_of": "择一"
+  "one_of": "择一",
+  "modules": "模块设计"
 }

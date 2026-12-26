@@ -7,7 +7,10 @@
                                              it was confirmed before the requirement last changed
     devdocs.py stale [--root DIR]            confirmed documents naming a requirement that
                                              changed after they were confirmed
-    devdocs.py seen process ID | screen ID | architecture | database | plan | environment | operation | api [--root DIR]
+    devdocs.py untested [--root DIR]         requirements that no integration, system or acceptance test case
+                                             names, then the modules and operations of the module design
+                                             that no unit test specification names
+    devdocs.py seen process ID | screen ID | module ID | architecture | database | plan | environment | operation | api [--root DIR]
                                              run when a document is confirmed: records which
                                              state of each requirement it was confirmed against
     devdocs.py who [--fix] [--root DIR]      the name entries are recorded under on this computer; entries that
@@ -625,7 +628,7 @@ def set_difference(old: list[str], new: list[str]) -> str:
 
 
 def code_set_users(root: Path):
-    """Each source file of the database, screen and API designs that points to a code set:
+    """Each source file of the database, screen, API and module designs that points to a code set:
     (group, file, the file that records what was seen, whether it is confirmed, confirmed on)."""
     def confirmed(data) -> tuple[bool, str]:
         return (isinstance(data, dict) and data.get("status") == "confirmed"), str((data or {}).get("confirmed_on") or "") if isinstance(data, dict) else ""
@@ -641,6 +644,9 @@ def code_set_users(root: Path):
     source = root / API / "source"
     for path in sorted(source.glob("apis/API-*.json")) if source.is_dir() else []:
         yield ("api", path, source / "project.json", *confirmed(load_json(path)))
+    source = root / MODULES / "source" / "modules"
+    for path in sorted(source.glob("MOD-*.json")) if source.is_dir() else []:
+        yield ("module", path, path, *confirmed(load_json(path)))
 
 
 def stale_sets(root: Path) -> list[tuple[str, str, str, str, str]]:
@@ -2371,7 +2377,7 @@ td.id{white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,
 td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.d{white-space:nowrap}
 td b{display:block}
-td span{color:var(--muted)}
+td span{display:block;color:var(--muted)}
 a{color:var(--accent)}
 tr[hidden]{display:none}
 p.none{color:var(--muted)}
@@ -2423,9 +2429,20 @@ __FRAME__
 """
 
 
-def test_list_rows(folder: Path) -> list[dict]:
-    """What the list says of each specification under one kind of test, read from the source each page carries."""
-    rows = []
+def test_list_says(spec: dict) -> list[str]:
+    """What a specification verifies, as the lines its row shows: the points of its purpose, or, in a specification that
+    has none, its summary. The marks that set a name in monospace on the page are left out; here they would be read as
+    part of the text."""
+    purpose = spec.get("purpose")
+    lines = [one for one in purpose if isinstance(one, str)] if isinstance(purpose, list) else []
+    if not lines and spec.get("summary"):
+        lines = [str(spec["summary"])]
+    return [line.replace("`", "").strip() for line in lines if line.strip()]
+
+
+def spec_sources(folder: Path) -> list[tuple[Path, dict]]:
+    """Every specification under one kind of test, as the source its page carries."""
+    found = []
     for page in sorted(folder.glob("*/*.html")):
         if page.stem != page.parent.name:
             continue
@@ -2434,8 +2451,25 @@ def test_list_rows(folder: Path) -> list[dict]:
             spec = json.loads(match.group(1).replace("<\\/", "</")) if match else None
         except ValueError:
             spec = None
-        if not isinstance(spec, dict):
-            continue
+        if isinstance(spec, dict):
+            found.append((page, spec))
+    return found
+
+
+def spec_modules(spec: dict) -> dict[str, list[str]]:
+    """The modules a unit test specification names under 'modules', each with the operations it names; an empty list
+    stands for the whole module."""
+    named: dict[str, list[str]] = {}
+    for one in spec.get("modules") if isinstance(spec.get("modules"), list) else []:
+        if isinstance(one, dict) and one.get("id"):
+            named[str(one["id"])] = [str(key) for key in one["operations"]] if isinstance(one.get("operations"), list) else []
+    return named
+
+
+def test_list_rows(folder: Path) -> list[dict]:
+    """What the list says of each specification under one kind of test, read from the source each page carries."""
+    rows = []
+    for page, spec in spec_sources(folder):
         scenarios = spec.get("scenarios")
         if isinstance(scenarios, list):
             cases = sum(len(one.get("cases") or []) for one in scenarios if isinstance(one, dict))
@@ -2443,7 +2477,8 @@ def test_list_rows(folder: Path) -> list[dict]:
             cases = len(spec.get("cases") or [])
         changed = str(spec.get("updated") or "") or str(spec.get("date") or "")
         rows.append({"code": str(spec.get("code") or page.stem), "href": f"{page.parent.name}/{page.name}",
-                     "title": str(spec.get("title") or ""), "summary": str(spec.get("summary") or ""), "cases": cases,
+                     "title": str(spec.get("title") or ""), "summary": test_list_says(spec) + ([", ".join(spec_modules(spec))] if spec_modules(spec) else []),
+                     "cases": cases,
                      "changed": changed, "by": str((spec.get("updated") and spec.get("updated_by")) or spec.get("author") or "")})
     return rows
 
@@ -2468,7 +2503,7 @@ def write_test_lists(root: Path) -> list[Path]:
             continue
         cells = "\n".join(
             f'<tr><td class="id"><a href="{escape(quote(row["href"]), quote=True)}">{escape(row["code"])}</a></td>'
-            f'<td><b>{escape(row["title"])}</b><span>{escape(row["summary"])}</span></td>'
+            f'<td><b>{escape(row["title"])}</b>{"".join(f"<span>{escape(line)}</span>" for line in row["summary"])}</td>'
             f'<td class="n" data-sort="{row["cases"]}">{row["cases"]}</td><td class="d">{escape(row["changed"])}</td>'
             f'<td>{escape(row["by"])}</td></tr>' for row in rows)
         text = LIST_PAGE
@@ -2711,7 +2746,65 @@ def cmd_untested(args: argparse.Namespace) -> int:
             print(f"  {ident:<14} {', '.join(sorted(set(cases)))}")
     print("\nA requirement in the first list is not necessarily a gap: one that is checked by a unit test or by a review "
           "has no case here. Go through the list with the user; do not write cases to empty it.")
+    untested_modules(root)
     return 0
+
+
+def untested_modules(root: Path) -> None:
+    """The modules of the module design, and their operations, that no unit test specification names under 'modules'.
+    A project without a module design prints nothing. A module that is gone is not listed."""
+    source = root / MODULES / "source" / "modules"
+    live: dict[str, dict] = {}
+    for path in sorted(source.glob("MOD-*.json")) if source.is_dir() else []:
+        data = load_json(path)
+        if isinstance(data, dict) and data.get("id") and data.get("status") not in ("retired", "removed"):
+            live[str(data["id"])] = data
+    if not live:
+        return
+    named: dict[str, dict] = {}     # module -> {"by": codes of the specifications, "whole": one names it without operations, "keys": operations named}
+    for page, spec in spec_sources(root / SPECS["unit"]) if (root / SPECS["unit"]).is_dir() else []:
+        for ident, keys in spec_modules(spec).items():
+            entry = named.setdefault(ident, {"by": [], "whole": False, "keys": {}})
+            entry["by"].append(str(spec.get("code") or page.stem))
+            entry["whole"] = entry["whole"] or not keys
+            for key in keys:
+                entry["keys"].setdefault(key, []).append(str(spec.get("code") or page.stem))
+
+    def operations(data: dict) -> list[dict]:
+        return [one for one in data.get("operations") or [] if isinstance(one, dict) and one.get("key") and one.get("status") not in ("retired", "removed")] \
+            if isinstance(data.get("operations"), list) else []
+
+    total = sum(len(operations(data)) for data in live.values())
+    left = [(ident, one) for ident, data in live.items() if ident in named and not named[ident]["whole"]
+            for one in operations(data) if str(one["key"]) not in named[ident]["keys"]]
+    missing = [ident for ident in live if ident not in named]
+    unnamed = len(left) + sum(len(operations(live[ident])) for ident in missing)
+    print(f"\n{len(live) - len(missing)} of {len(live)} modules are named by a unit test specification, {total - unnamed} of {total} operations")
+    if missing:
+        print("\nModules named by no unit test specification:")
+        for ident in missing:
+            keys = ", ".join(str(one["key"]) for one in operations(live[ident]))
+            print(f"  {ident:<14} [{live[ident].get('status') or 'draft'}] {live[ident].get('name') or ''}" + (f": {keys}" if keys else ""))
+    if left:
+        print("\nOperations named by no unit test specification:")
+        for ident, one in left:
+            print(f"  {ident:<14} {str(one['key']):<18} {one.get('name') or ''}")
+    gone = sorted((ident, entry) for ident, entry in named.items()
+                  if ident not in live or any(key not in {str(one["key"]) for one in operations(live[ident])} for key in entry["keys"]))
+    if gone:
+        print("\nUnit test specifications that name a module or an operation which was retired or does not exist:")
+        for ident, entry in gone:
+            if ident not in live:
+                print(f"  {ident:<14} {', '.join(sorted(set(entry['by'])))}")
+            else:
+                have = {str(one["key"]) for one in operations(live[ident])}
+                for key, codes in sorted(entry["keys"].items()):
+                    if key not in have:
+                        print(f"  {ident:<14} {key:<18} {', '.join(sorted(set(codes)))}")
+    print("\nA specification counts when it names the module under 'modules'; one that names it only in words under 'target' "
+          "does not, and its render says what to write. A specification that names a module without 'operations' stands for all "
+          "of its operations. A module in the list is not necessarily a gap: one with no rule of its own may be shown to work by "
+          "an integration test. Go through the list with the user; do not write specifications to empty it.")
 
 
 def cmd_stale(args: argparse.Namespace) -> int:
@@ -2733,8 +2826,8 @@ def cmd_stale(args: argparse.Namespace) -> int:
                 print(f"\n{dict(GROUPS).get(group, group)}: {path}")
                 last = path
             print(f"  {where:<22} code set {key}: {what}")
-        print("\nLook at each place again with its owner (does the screen show the new value, does the API take or give it, is the column wide enough), "
-              "then record that it was seen: devdocs.py seen database | screen <id> | api")
+        print("\nLook at each place again with its owner (does the screen show the new value, does the API take or give it, is the column wide enough, "
+              "does a step of the module say what is done for it), then record that it was seen: devdocs.py seen database | screen <id> | api | module <id>")
         print()
     if not late:
         print("no confirmed document names a requirement that changed after it was confirmed")
@@ -2898,7 +2991,7 @@ def main() -> int:
     impact.add_argument("ids", nargs="+", metavar="REQ")
     impact.add_argument("--root", default=".")
     impact.set_defaults(run=cmd_impact)
-    untested = commands.add_parser("untested", help="requirements that no integration, system or acceptance test case names")
+    untested = commands.add_parser("untested", help="requirements that no integration, system or acceptance test case names, and modules and operations that no unit test specification names")
     untested.add_argument("--root", default=".")
     untested.set_defaults(run=cmd_untested)
     late = commands.add_parser("stale", help="confirmed documents naming a requirement that changed afterwards")
@@ -2906,7 +2999,7 @@ def main() -> int:
     late.set_defaults(run=cmd_stale)
     seen = commands.add_parser("seen", help="record in a just-confirmed document which state of its requirements it saw")
     seen.add_argument("document", choices=("process", "screen", "module", "architecture", "database", "plan", "environment", "operation", "api"))
-    seen.add_argument("id", nargs="?", help="for a process or a screen: its id")
+    seen.add_argument("id", nargs="?", help="for a process, a screen or a module: its id")
     seen.add_argument("--root", default=".")
     seen.set_defaults(run=cmd_seen)
     find.set_defaults(run=cmd_find)

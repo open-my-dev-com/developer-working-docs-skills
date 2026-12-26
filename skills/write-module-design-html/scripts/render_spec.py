@@ -539,10 +539,11 @@ def names_of_operation(operation: dict) -> dict:
 
 
 def md_cell(text) -> str:
-    return str(text if text is not None else "").replace("|", "\\|").replace("\n", "<br>")
+    return str(text if text is not None else "").replace("|", "\\|").replace("\n", "<br>").replace("\x1f", "<br>")
 
 
 def read_json(path: Path):
+    _SOURCE_READ.append(path)
     try:
         return json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
@@ -723,6 +724,51 @@ def find_root(root: Path, base: str) -> Path | None:
 
 
 
+SPEC_SOURCE = re.compile(r'<script type="application/json" id="spec-source">\s*(.*?)\s*</script>', re.S)
+# Words of the page that came after the first label sets. A project that brings its own 'labels' for a language
+# without a file was written before them, so for these the English word stands in until its labels are next edited.
+LATER_LABELS = ("unit_tests", "unit_tests_none")
+
+
+def unit_tests(root: Path, project: dict) -> list[dict] | None:
+    """The unit test specifications of the project, each with the modules and operations it names under 'modules', read
+    from the source every page carries. None when the project has no folder of unit test specifications. The folder is
+    docs/test/unit under this document or beside one of the folders above it, or what 'unit_tests_root' says."""
+    here = root.resolve()
+    given = project.get("unit_tests_root")
+    base = str(given or "docs/test/unit")
+    folder = next((candidate for candidate in (*([Path(base)] if given else []), here / base, *(up / base for up in list(here.parents)[:4]))
+                   if candidate.is_dir()), None)
+    if folder is None:
+        return None
+    found = []
+    for page in sorted(folder.glob("*/*.html")):
+        if page.stem != page.parent.name:
+            continue
+        try:
+            match = SPEC_SOURCE.search(page.read_text(encoding="utf-8"))
+            spec = json.loads(match.group(1).replace("<\\/", "</")) if match else None
+        except (OSError, ValueError):
+            continue
+        if not isinstance(spec, dict):
+            continue
+        named = {}
+        for one in spec.get("modules") if isinstance(spec.get("modules"), list) else []:
+            if isinstance(one, dict) and one.get("id"):
+                named[str(one["id"])] = [str(key) for key in one.get("operations") or []] if isinstance(one.get("operations"), list) else []
+        found.append({"code": str(spec.get("code") or page.stem), "title": str(spec.get("title") or ""), "modules": named})
+    return found
+
+
+def tested_by(data: dict, ident: str) -> list[str] | None:
+    """The unit test specifications that name a module, each as its code, its title and the operations it names. None when
+    the project has no unit test specification at all: then there is nothing to say about any module."""
+    if not data.get("unit_tests"):
+        return None
+    return [f"{spec['code']} {spec['title']}".strip() + (f" ({', '.join(f'`{key}`' for key in spec['modules'][ident])})" if spec["modules"][ident] else "")
+            for spec in data["unit_tests"] if ident in spec["modules"]]
+
+
 def state_pill(labels: dict, state: str) -> str:
     return f'<span class="pill status-{"agreed" if state in ("confirmed", "in_use") else "retired" if state == "retired" else "reviewing"}">{html.escape(labels["status_" + state])}</span>'
 
@@ -787,7 +833,141 @@ def load(root: Path) -> dict:
             item = read_json(path)
             if isinstance(item, dict) and item.get("id"):
                 data["processes"][str(item["id"])] = str(item.get("title") or "")
+    data["db"] = {}       # the database design, when there is one: entity or table -> names of its attributes and columns
+    data["db_sets"] = {}  # entity.attribute -> the code set the database design gives it
+    base = other("database_root", "docs/design/database")
+    for path in sorted((base / "source").glob("*/*.json")) if base else []:
+        entity = read_json(path)
+        if isinstance(entity, dict) and entity.get("key") and isinstance(entity.get("attributes"), list):
+            physical = entity.get("physical") if isinstance(entity.get("physical"), dict) else {}
+            columns = [column for column in physical.get("columns") or [] if isinstance(column, dict)]
+            names = {str(attribute.get("key")) for attribute in entity["attributes"] if isinstance(attribute, dict)} | {str(column.get("name")) for column in columns}
+            given = {str(attribute.get("key")): str(attribute["code_set"]) for attribute in entity["attributes"] if isinstance(attribute, dict) and attribute.get("code_set")}
+            given.update({str(column.get("name")): given[str(column.get("attribute"))] for column in columns if str(column.get("attribute")) in given})
+            for own in {str(entity["key"]), str(physical.get("table") or entity["key"])}:
+                data["db"][own] = names
+                data["db_sets"].update({f"{own}.{name}": key for name, key in given.items()})
+    attach_codes(data)
+    data["unit_tests"] = unit_tests(root, project)
     return data
+
+
+def typed_of(item: dict) -> list[tuple[str, dict]]:
+    """Every place of a module that declares a value with a type, with where it is: the module variables, the fields of
+    the data structures, what an external interface sends and receives, and what an operation takes, gives and names."""
+    found = [(f"holds '{entry.get('name')}'", entry) for entry in parts_of(item, "holds")]
+    found += [(f"data '{entry.get('name')}' field '{part.get('name')}'", part) for entry in parts_of(item, "data") for part in parts_of(entry, "fields")]
+    found += [(f"outside '{entry.get('key')}' {field} '{part.get('name')}'", part) for entry in parts_of(item, "outside")
+              for field in ("sends", "receives") for part in parts_of(entry, field)]
+    found += [(f"operation '{entry.get('key')}' {field} '{part.get('name')}'", part) for entry in operations_of(item)
+              for field in ("takes", "gives", "names") for part in parts_of(entry, field)]
+    return found
+
+
+def code_sets(root, project) -> dict | None:
+    """The code sets of the project by key, from its code definitions (docs/design/codes). None when the project has none.
+
+    A closed list of values is written once, there. A design points to a set with 'code_set' and reads the values from it,
+    so the same list cannot be written differently in two documents.
+    """
+    base = str((project or {}).get("codes_root") or "docs/design/codes")
+    here = Path(root).resolve()
+    for place in [Path(base), *(up / base for up in [here, *here.parents][:6]), here.parent / Path(base).name]:
+        folder = place / "source" / "sets"
+        if folder.is_dir():
+            found = {}
+            for path in sorted(folder.glob("*.json")):
+                try:
+                    item = json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                if isinstance(item, dict) and item.get("key"):
+                    found[str(item["key"])] = item
+            return found
+    return None
+
+
+def code_values(found: dict, retired: bool) -> list[dict]:
+    """The values of a set. Retired values are no longer given to new data but stay in data that has them,
+    so what stores or shows a value takes them and what lets a person choose one does not."""
+    return [value for value in found.get("values") or [] if isinstance(value, dict) and value.get("code") not in (None, "")
+            and (retired or value.get("status", "in_use") == "in_use")]
+
+
+def code_set_of(sets, key, where: str, problems: list) -> dict | None:
+    if sets is None:
+        problems.append(f"{where}: points to the code set '{key}', and the project has no code definitions (docs/design/codes). "
+                        "Write the set with the write-code-definitions-html skill first")
+    elif str(key) not in sets:
+        problems.append(f"{where}: the code set '{key}' is not in the code definitions ({', '.join(sorted(sets)) or 'no set yet'})")
+    else:
+        return sets[str(key)]
+    return None
+
+
+def set_name(found: dict) -> str:
+    return f'{found.get("name")}{"" if WIDE[0] else " "}({found.get("key")})'
+
+
+def attach_codes(data: dict) -> None:
+    """Find the code set of every typed value that points to one, in the code definitions. One that is not there is refused."""
+    sets = data["codes"] = code_sets(data["root"], data["project"])
+    SETS.clear()
+    SETS.update(sets or {})
+    for item in data["modules"]:
+        for at, entry in typed_of(item):
+            if entry.get("code_set") is not None:
+                code_set_of(sets, entry["code_set"], f"modules/{item['_file']}.json {at}", data["problems"])
+
+
+SETS: dict = {}     # the code sets of the project by key, for the tables that show a type
+UNDER = "\x1f"      # in a cell of a table: what follows stands under the first line
+
+
+def type_cell(entry: dict) -> str:
+    """The type of a value as the tables show it. Under the type of a value that points to a code set stand the set and
+    its codes, the retired ones too, since data that has them is still read."""
+    said = f"`{entry['type']}`" if entry.get("type") else ""
+    found = SETS.get(str(entry.get("code_set"))) if entry.get("code_set") is not None else None
+    if not found:
+        return said
+    return f"{said}{UNDER}{set_name(found)}: " + " · ".join(f"`{value['code']}`" for value in code_values(found, True))
+
+
+ENTITY = re.compile(r"[a-z][a-z0-9_]*")
+
+
+def same_name(name) -> str:
+    """A name as it is compared with the database design: `orderId`, `order_id` and `OrderID` are one name. A program
+    writes a name its own way, and a warning for the spelling would only get the field renamed to quiet it."""
+    return re.sub(r"[^a-z0-9]", "", str(name).lower())
+
+
+def source_checks(data: dict) -> list[str]:
+    """A data structure that names an entity of the database design in 'source' is compared with it, when the project has one."""
+    found, absent = [], {}
+    for item in data["modules"] if data.get("db") else []:
+        for entry in parts_of(item, "data"):
+            source = entry.get("source")
+            if not isinstance(source, str) or not ENTITY.fullmatch(source):
+                continue      # words, as before: nothing to compare
+            if source not in data["db"]:
+                absent.setdefault(source, []).append(f"{item.get('id')} {entry.get('name')}")
+                continue
+            for part in parts_of(entry, "fields"):
+                at = f"{item.get('id')} data {entry.get('name')} field {part.get('name')}"
+                known = {same_name(name): name for name in data["db"][source]}
+                if same_name(part.get("name")) not in known:
+                    found.append(f"{at}: 'source' {source}: entity '{source}' of the database design has no attribute or column '{part.get('name')}'")
+                    continue
+                kept = {same_name(key.split(".", 1)[1]): value for key, value in data["db_sets"].items() if key.startswith(source + ".")}
+                from_db = kept.get(same_name(part.get("name")))
+                if from_db and str(part.get("code_set") or "") != from_db:
+                    found.append(f"{at}: {source}.{part.get('name')} is the code set '{from_db}' in the database design; "
+                                 f"give the field 'code_set': '{from_db}' so that it takes the same values")
+    found += [f"the database design has no entity '{entity}', which 'source' names on {len(places)} data structure(s): {', '.join(places[:4])}"
+              + (" ..." if len(places) > 4 else "") for entity, places in sorted(absent.items())]
+    return found
 
 
 def waiting(data: dict, holder: dict) -> list[dict]:
@@ -908,11 +1088,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             for number, entry in enumerate(holds, 1):
                 if not isinstance(entry, dict) or not all(str(entry.get(field) or "").strip() for field in ("name", "type", "what")):
                     errors.append(f"{where} holds[{number}]: needs 'name', 'type' and 'what': first what it is used for and by which operation, then when its value changes")
-        typed = [(f"holds '{entry.get('name')}'", entry.get("type")) for entry in parts_of(item, "holds")]
-        typed += [(f"data '{entry.get('name')}' field '{part.get('name')}'", part.get("type"))
-                  for entry in parts_of(item, "data") for part in entry.get("fields") or [] if isinstance(part, dict)]
-        typed += [(f"operation '{entry.get('key')}' {field} '{part.get('name')}'", part.get("type")) for entry in operations_of(item)
-                  for field in ("takes", "gives", "names") for part in entry.get(field) or [] if isinstance(part, dict)]
+        typed = [(at, entry.get("type")) for at, entry in typed_of(item) if not at.startswith("outside ")]
         for at, kind in typed:
             if any(len(piece.split()) > 2 for piece in re.split(r"[<>\[\](),|?]", str(kind or ""))):
                 warnings.append(f"{where} {at}: the type \"{kind}\" reads as a description, and a builder cannot write it down as a type. Write a basic type, "
@@ -1262,7 +1438,7 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                     warnings.append("these modules use each other in a ring: " + " > ".join(trail + [start]) + ". One of them should not need the other")
                 break
             trail.append(node)
-    return errors, warnings
+    return errors, warnings + source_checks(data)
 
 
 # ---------------------------------------------------------------- pages
@@ -1365,14 +1541,14 @@ def names_table(item: dict, operation: dict, labels: dict) -> list[list[str]]:
             note = str(entry.get(text) or entry.get("what") or entry.get("rule") or "")
             if field == "takes" and entry.get("required") is False:
                 note = f"({labels['optional']}) {note}"
-            rows.append([labels[kind], str(entry.get("label") or ""), f"`{entry.get('name')}`", f"`{entry['type']}`" if entry.get("type") else "", note])
+            rows.append([labels[kind], str(entry.get("label") or ""), f"`{entry.get('name')}`", type_cell(entry), note])
     tokens = set()
     for step in steps_of(operation):
         for text in step_strings(step):
             tokens.update(TOKEN.findall(bare(text)))
     for entry in parts_of(item, "holds"):
         if entry.get("name") in tokens and entry.get("name") not in own:
-            rows.append([labels["kind_var"], str(entry.get("label") or ""), f"`{entry['name']}`", f"`{entry.get('type')}`", str(entry.get("what") or "")])
+            rows.append([labels["kind_var"], str(entry.get("label") or ""), f"`{entry['name']}`", type_cell(entry), str(entry.get("what") or "")])
     for entry in parts_of(item, "values"):
         if entry.get("key") in tokens:
             rows.append([labels["kind_const"], str(entry.get("label") or ""), f"`{entry['key']}`", "",
@@ -1695,7 +1871,7 @@ def document(data: dict, item: dict, labels: dict) -> list[tuple]:
     out.append(("h", 2, "3", labels["holds"], ""))
     if parts_of(item, "holds"):
         out.append(("table", [labels["logical"], labels["physical"], labels["type"], labels["meaning"]],
-                    [[str(entry.get("label") or ""), f"`{entry.get('name')}`", f"`{entry.get('type')}`", str(entry.get("what") or "")] for entry in parts_of(item, "holds")]))
+                    [[str(entry.get("label") or ""), f"`{entry.get('name')}`", type_cell(entry), str(entry.get("what") or "")] for entry in parts_of(item, "holds")]))
     else:
         out.append(("p", labels["holds_nothing"]))
     # 4 each operation
@@ -1741,7 +1917,7 @@ def document(data: dict, item: dict, labels: dict) -> list[tuple]:
                 reference.append(("p", f"{labels['data_source']}: {entry['source']}"))
             if parts_of(entry, "fields"):
                 reference.append(("table", [labels["logical"], labels["physical"], labels["type"], labels["required"], labels["rule"]],
-                                  [[str(field.get("label") or ""), f"`{field.get('name')}`", f"`{field.get('type')}`", yes_no(field), str(field.get("rule") or field.get("what") or "")]
+                                  [[str(field.get("label") or ""), f"`{field.get('name')}`", type_cell(field), yes_no(field), str(field.get("rule") or field.get("what") or "")]
                                    for field in parts_of(entry, "fields")]))
             if isinstance(entry.get("rules"), list) and entry["rules"]:
                 reference.append(("list", [str(text) for text in entry["rules"]]))
@@ -1779,7 +1955,7 @@ def document(data: dict, item: dict, labels: dict) -> list[tuple]:
             for field in ("sends", "receives"):
                 if parts_of(entry, field):
                     reference += [("p", labels[field]), ("table", [labels["logical"], labels["physical"], labels["type"], labels["meaning"]],
-                                                           [[str(value.get("label") or ""), f"`{value.get('name')}`", f"`{value.get('type')}`", str(value.get("what") or "")] for value in parts_of(entry, field)])]
+                                                           [[str(value.get("label") or ""), f"`{value.get('name')}`", type_cell(value), str(value.get("what") or "")] for value in parts_of(entry, field)])]
             if parts_of(entry, "outcomes"):
                 reference.append(("table", [labels["outcome"], labels["physical"], labels["condition"]],
                                   [[str(value.get("label") or ""), f"`{value.get('key')}`", str(value.get("when") or "")] for value in parts_of(entry, "outcomes")]))
@@ -1806,11 +1982,15 @@ def card(data: dict, item: dict, labels: dict) -> str:
     component = (data["components"] or {}).get(str(item.get("component")), item.get("component"))
     waits = ", ".join(ref(entry["id"]) for entry in waiting(data, item))
     confirmed = f'{inline(item.get("confirmed_by"))}, {html.escape(str(item.get("confirmed_on")))}' if status == "confirmed" else ""
+    tests = tested_by(data, ident)
     head = ('<dl class="meta">'
             + (f'<dt>{html.escape(labels["component"])}</dt><dd class="wide">{inline(component)}</dd>' if component else "")
             + f'<dt>{html.escape(labels["status"])}</dt><dd class="wide">{html.escape(labels["status_" + status])}{" (" + confirmed + ")" if confirmed else ""}</dd>'
             + f'<dt>{html.escape(labels["basis"])}</dt><dd class="wide">{"<br>".join(html.escape(text) for text in basis(item)) or html.escape(labels["none"])}</dd>'
             + (f'<dt>{html.escape(labels["waiting"])}</dt><dd class="wide">{html.escape(waits)}</dd>' if waits else "")
+            + (f'<dt>{html.escape(labels["unit_tests"])}</dt><dd class="wide">'
+               + ("<br>".join(inline(text) for text in tests) or f'<span style="color:var(--muted)">{html.escape(labels["unit_tests_none"])}</span>') + "</dd>"
+               if tests is not None else "")
             + (f'<dt>{html.escape(labels["files"])}</dt><dd class="wide">{"<br>".join(f"<code>{html.escape(str(path))}</code>" for path in item["files"])}</dd>' if item.get("files") else "")
             + "</dl>")
     if item.get("history"):
@@ -1820,7 +2000,10 @@ def card(data: dict, item: dict, labels: dict) -> str:
 
     def cell(said: str) -> str:
         linked = re.match(r"^\[(.+)\]\((#[^)]+)\)$", said)
-        return f'<a class="ref" href="{html.escape(linked.group(2))}">{inline(linked.group(1))}</a>' if linked else inline(said)
+        if linked:
+            return f'<a class="ref" href="{html.escape(linked.group(2))}">{inline(linked.group(1))}</a>'
+        first, _, under = said.partition(UNDER)     # the code set of a type
+        return inline(first) + (f'<span class="sub">{inline(under)}</span>' if under else "")
 
     body = []
     for block in document(data, item, labels):
@@ -1966,6 +2149,9 @@ def md_module(data: dict, item: dict, labels: dict) -> str:
     waits = ", ".join(ref(entry["id"]) for entry in waiting(data, item))
     if waits:
         lines.append(f"- {labels['waiting']}: {waits}")
+    tests = tested_by(data, ident)
+    if tests is not None:
+        lines.append(f"- {labels['unit_tests']}: {', '.join(tests) or labels['unit_tests_none']}")
     if item.get("files"):
         lines.append(f"- {labels['files']}: " + ", ".join(f"`{path}`" for path in item["files"]))
     if item.get("history"):
@@ -2123,6 +2309,135 @@ def _index_again() -> None:
         pass
 
 
+# Where a source document holds names the author chose, not fields. Under the keys of UNREAD_MAPS the names are
+# chosen and what they hold is checked; under the keys of UNREAD_FREE everything is data of the author.
+# UNREAD_NOTES are fields the references give that no script reads: a note for whoever writes the document.
+UNREAD_MAPS = ()
+UNREAD_FREE = ("labels",)
+UNREAD_NOTES = ()
+
+# --- fields that no script of this skill reads: the same lines in every render_spec.py (tools/unknown_fields_everywhere.py) ---
+_FIELD_NAME = re.compile(r"[a-z][a-z0-9_]*\Z")
+_NAMES_READ: list = []
+_SOURCE_READ: list = []
+
+
+def _names_read() -> tuple:
+    """(names, starts, ends, own, kept): every name a script can read from a source document of this skill.
+
+    Taken once per run from the text of the scripts themselves, because a list kept by hand falls behind them. `own`
+    is each lowercase word the scripts of this skill hold in quotes, and where a script of the page parses the source
+    it carries, each word after a dot as well (it reads fields as `.name`). `kept` is the same for the scripts of the
+    skills that have no document of their own: they read and write the documents of the others (the id of a drawing,
+    what a document had seen of the requirements). `names` is both, with the keys of the label files (a document may
+    give its own labels). `starts` and `ends` are the quoted pieces a name is put together from (a kind after
+    type_, an end before _card). A field outside all of these is certainly not read.
+    """
+    if not _NAMES_READ:
+        own, kept, starts, ends = set(), set(), set(), set()
+        folder = Path(__file__).resolve().parent
+        parses = "JSON" + ".parse("
+        others = [path for path in sorted(folder.parent.parent.glob("*/scripts/*.py"))
+                  if path.parent != folder and not (path.parent / "render_spec.py").is_file()]
+        for path in sorted(folder.glob("*.py")) + others:
+            try:
+                text = path.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                continue
+            found = kept if path.parent != folder else own
+            found.update(re.findall(r"""["']([a-z][a-z0-9_]*)["']""", text))
+            starts.update(re.findall(r"""["']([a-z][a-z0-9_]+_)(?:["']|\{)""", text))
+            ends.update(re.findall(r"""(?:\}|\+\s*["']|endswith\(\s*["'])(_[a-z0-9_]{2,})["']""", text))
+            if parses in text:
+                found.update(re.findall(r"\.([a-z][a-z0-9_]*)\b", text))
+        names = own | kept | set(UNREAD_NOTES)
+        for path in sorted((folder.parent / "labels").glob("*.json")):
+            try:
+                content = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(content, dict):
+                names.update(key for key in content if isinstance(key, str))
+        _NAMES_READ.append((names, tuple(sorted(starts)), tuple(sorted(ends)), own, kept - own))
+    return _NAMES_READ[0]
+
+
+def unread_fields(documents: list) -> list:
+    """One warning for each field of the source documents that no script reads.
+
+    `documents` is a list of (where, content, top): the file, what was read from it, and whether the fields of the
+    document itself are looked at (false when another check names them already; what they hold is looked at either
+    way). A wrong warning costs more than a missing one, since it gets what the user wrote deleted, so nothing is
+    said where there is doubt:
+    - an object any of whose keys is not a plain lowercase name (an id, a code, a number) is keyed by data;
+    - so is one where the names that are not read are two or more and outnumber the rest;
+    - a name that is the `key` or the `id` of something in the documents was chosen by the author;
+    - what stands under a field that only a script of another skill keeps is that script's;
+    - UNREAD_MAPS and UNREAD_FREE name the places this script knows to hold the author's own names, and
+      UNREAD_NOTES the fields the references give although nothing draws them.
+    """
+    import difflib
+    names, starts, ends, own, kept = _names_read()
+    chosen, levels, found = set(), {}, []
+
+    def collect(value) -> None:
+        if isinstance(value, dict):
+            chosen.update(value[name] for name in ("key", "id") if isinstance(value.get(name), str))
+            for inner in value.values():
+                collect(inner)
+        elif isinstance(value, list):
+            for inner in value:
+                collect(inner)
+
+    def walk(where: str, value, path: str, level: tuple, check: bool) -> None:
+        if isinstance(value, list):
+            for index, inner in enumerate(value):
+                walk(where, inner, f"{path}[{index}]", level, check)
+            return
+        if not isinstance(value, dict):
+            return
+        keys = [key for key in value if isinstance(key, str) and not key.startswith("_")]
+        unread = [key for key in keys if not (key in names or key in chosen or key.startswith(starts) or key.endswith(ends))]
+        plain = check and all(_FIELD_NAME.match(key) for key in keys) and not (len(unread) > 1 and 2 * len(unread) > len(keys))
+        if plain:
+            levels.setdefault(level, set()).update(key for key in keys if key in own)
+            found.extend((where, path, level, key) for key in unread)
+        for key in keys:
+            if key not in UNREAD_FREE and key not in kept:
+                walk(where, value[key], f"{path}.{key}" if path else key, level + (key if plain else "*",), key not in UNREAD_MAPS)
+
+    for where, content, top in documents:
+        collect(content)
+    for where, content, top in documents:
+        if top or not isinstance(content, dict):
+            walk(str(where), content, "", (), True)
+            continue
+        for key, inner in content.items():      # the fields of the document itself are named by another check
+            if isinstance(key, str) and not key.startswith("_") and key not in UNREAD_FREE and key not in kept:
+                walk(str(where), inner, key, (key,), key not in UNREAD_MAPS)
+    warnings = []
+    for where, path, level, key in found:
+        near = (difflib.get_close_matches(key, sorted(levels.get(level, ())), n=1, cutoff=0.75)
+                or difflib.get_close_matches(key, sorted(own), n=1, cutoff=0.85))
+        warnings.append(f"{where}: field '{key}'" + (f" in {path}" if path else "") + " is not read by this render and is not shown"
+                        + (f"; did you mean '{near[0]}'? " if near else ". ")
+                        + "What it holds is missing from the page: keep it, under the name the references of this skill give. "
+                        "A field kept on purpose for something else (a customer's own format) starts with '_' and is left alone")
+    return warnings
+
+
+def unread_source(root, top=None) -> list:
+    """The warnings of unread_fields for the files this run read from the source folder of the document."""
+    source, documents = (Path(root) / "source").resolve(), []
+    for path in dict.fromkeys(_SOURCE_READ):
+        try:
+            place = path.resolve().relative_to(source).as_posix()
+            documents.append((f"source/{place}", json.loads(path.read_text(encoding="utf-8")), top(place) if top else True))
+        except (OSError, ValueError):
+            continue
+    return unread_fields(documents)
+# --- end of the fields that no script of this skill reads ---
+
 
 def main() -> None:
     import atexit
@@ -2149,10 +2464,13 @@ def main() -> None:
     WIDE[0] = lang in ("ko", "ja")
     labels = load_labels(lang) or {}
     labels.update(data["project"].get("labels") or {})
+    for key in LATER_LABELS:
+        labels.setdefault(key, (load_labels("en") or {}).get(key, key))
     missing = sorted(set(load_labels("en") or {}) - set(labels))
     if missing:
         fail([f"labels for language '{lang}' lack: {', '.join(missing)}. Give them in a 'labels' object in project.json, using labels/en.json as the list of keys"])
     errors, warnings = validate(data)
+    warnings += unread_source(root)
     errors += decisions_out_of_force(args.root, data["project"])
     errors += long_paragraphs(data["root"])
     warnings += other_language(data["root"], lang, ("name",))

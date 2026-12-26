@@ -113,6 +113,8 @@
   "type": "Type",
   "unexpected": "Gestion des exceptions",
   "unit": "Unité",
+  "unit_tests": "Spécifications de tests unitaires",
+  "unit_tests_none": "Aucune spécification de tests unitaires ne nomme ce module.",
   "used_by": "Utilisé par",
   "uses": "Modules utilisés",
   "value": "Valeur",

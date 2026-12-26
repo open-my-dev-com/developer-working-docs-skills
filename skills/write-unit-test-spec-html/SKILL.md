@@ -43,7 +43,11 @@ When the unit is a module of the module design (`docs/design/modules/`), its ope
 the specification: the cases come from its `takes` (each rule and its boundary), its
 `steps` (each `only_if`, both ways), its `fails` (each one reached) and its `keeps` (each
 still true after every case). Name the module and the operation as the thing under test, in
-`target`; the title says what is verified, in the words of the people who use it.
+`target`; the title says what is verified, in the words of the people who use it. Name
+them also under `modules`, by the id of the module and the physical names of the operations:
+`target` is words for the reader, and only `modules` is compared with the module design, so
+that an id that does not exist is refused, the page of the module lists this specification,
+and `devdocs.py untested` of `find-dev-docs` stops listing the module as tested by nothing.
 
 Include only what this specification is asked to verify. If the user wants the response body
 checked and says nothing about logs, leave logs out.
@@ -113,9 +117,14 @@ Add `--no-md` when the user does not want the Markdown; only the HTML is written
 spec JSON is a working file: keep it outside `docs/`, since the HTML already carries a copy.
 
 The script validates the JSON, writes the files, and prints each case as a list of its true
-conditions and expectations. Errors stop the render and name the row to fix. Warnings (a case
+conditions and expectations. Errors stop the render and name the row to fix. Inside a project
+with a module design, a module under `modules` that is not there or was retired, and an
+operation the module does not have, are errors: a specification that tests something the
+design does not hold is corrected, or the design is. After such a render the script prints
+`NEXT`: render the module design once more, because the page of a module lists its
+specifications only as of its own last render. Warnings (a case
 with no mark in a section, a choice with several values marked for a case, a row that holds
-several values in one text, a case without a title) are
+several values in one text, a case without a title, a module id that is in `target` only) are
 often real mistakes, so resolve each one or be able to say why it is intended. Do not change
 the shape of the data to make a warning go away: a warning that only goes away by putting
 several values into one row, or by adding a row that says something is absent, is answered
