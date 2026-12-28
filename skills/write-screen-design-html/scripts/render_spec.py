@@ -37,6 +37,8 @@ SCREEN_ID = re.compile(r"^SCR-[A-Z0-9]{2,4}-\d{3,}$")
 REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,}$")
 KEY = re.compile(r"^[a-z][a-z0-9_]*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# The kinds of item the plugin draws. A product made of other things lists them as components of its own in the common
+# UI design, and an item takes the kind of one of those (OWN_KINDS, read with the common UI design).
 ITEM_KINDS = ("display", "input", "password", "number", "date", "select", "textarea", "checkbox", "radio", "badge", "link")
 ACTION_STYLES = ("primary", "default", "danger", "quiet")
 MESSAGE_WHERE = ("field", "top", "toast", "dialog")
@@ -53,6 +55,22 @@ ITEM_NEEDS = {"input": "input", "password": "input", "number": "input", "date": 
               "textarea": "textarea", "checkbox": "checkbox", "radio": "radio", "badge": "badge", "link": "link"}
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
 SIZES = {"app": (1280, 800), "plain": (1280, 800), "bare": (1280, 720), "mobile": (375, 760)}
+
+
+def fixed(frame: dict, screen: dict) -> bool:
+    """Whether the screen is on a surface that shows only what fits: its frame says that it does not scroll, and the
+    screen is the size of the frame."""
+    return frame.get("scroll") is False and bool(frame.get("width") and frame.get("height")) and not screen.get("height")
+
+
+def surface(frame: dict, screen: dict) -> tuple[int, int]:
+    """The size a screen is drawn at: its own where it gives one, else the size its frame gives in the common UI design,
+    else the size usual for the kind of frame."""
+    width, height = SIZES.get(frame.get("kind"), SIZES["app"])
+    given = lambda value: isinstance(value, int) and not isinstance(value, bool) and value > 0
+    if given(frame.get("width")) and given(frame.get("height")):
+        width, height = frame["width"], frame["height"]
+    return int(screen.get("width") or width), int(screen.get("height") or height)
 BROWSERS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge", "microsoft-edge",
             "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
             "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
@@ -717,6 +735,8 @@ def load(root: Path) -> dict:
         parts, wrong = kit.read(base / "source")
         KIT.clear()
         KIT.update(parts)
+        OWN_KINDS.clear()
+        OWN_KINDS.update(kit.own_components(base / "source"))
         data["problems"] += [f"the common UI design: {text}. Correct it there and render the common UI design again" for text in wrong]
         data["components"] = {entry.get("kind") for entry in read_json(base / "source" / "components.json", []) or []
                               if isinstance(entry, dict)}
@@ -1238,8 +1258,22 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                 elif entry.get("status") in ("rejected", "withdrawn"):
                     errors.append(f"{place}: {ref} was {entry['status']}; take out what waited for it")
         for key, item in items.items():
-            if not item.get("label") or item.get("kind") not in ITEM_KINDS:
-                errors.append(f"{where} item {key}: needs 'label' and 'kind' ({', '.join(ITEM_KINDS)})")
+            if not item.get("label") or (item.get("kind") not in ITEM_KINDS and item.get("kind") not in OWN_KINDS):
+                errors.append(f"{where} item {key}: needs 'label' and 'kind' ({', '.join(ITEM_KINDS)}"
+                              + (f"; or a component of this project's own: {', '.join(sorted(OWN_KINDS))})" if OWN_KINDS else
+                                 "; or a component of the project's own, once the common UI design lists it in components.json)"))
+            elif item["kind"] in OWN_KINDS:
+                takes = OWN_KINDS[item["kind"]].get("takes") if isinstance(OWN_KINDS[item["kind"]].get("takes"), dict) else {}
+                given = item.get("with", {})
+                if item.get("io") not in ("in", "out", "both"):
+                    errors.append(f"{where} item {key}: '{item['kind']}' is a component of the project's own, so the item says in 'io' "
+                                  "whether the person gives it a value (in), only reads it (out) or both")
+                if not isinstance(given, dict) or any(name not in takes for name in given):
+                    errors.append(f"{where} item {key}: 'with' gives the component '{item['kind']}' what it takes"
+                                  + (f" ({', '.join(takes)})" if takes else " (it takes nothing besides the label and the value)")
+                                  + "; what a component takes is named in components.json of the common UI design")
+            elif "with" in item:
+                errors.append(f"{where} item {key}: 'with' is for an item whose kind is a component of the project's own")
             elif item["kind"] in ("select", "radio") and not item.get("options") and not item.get("options_from"):
                 errors.append(f"{where} item {key}: a {item['kind']} lists its 'options', or says in 'options_from' where they come from")
             if "lead" in item and not (isinstance(item["lead"], list) and item["lead"] and all(isinstance(text, str) and text for text in item["lead"])
@@ -1462,21 +1496,24 @@ NO_SANDBOX = [False]    # set once the browser is found to start only without it
 MARKS: dict[str, str] = {}   # filled while a numbered mock-up is drawn, empty otherwise
 # The blocks that place things instead of stacking them. They are drawn here and not from ui.css, so that a project
 # need not render its common UI design again to use them; they take their colours from its tokens.
-PLACE_CSS = (".ui-area{display:flex; flex-direction:column; gap:8px; padding:12px; border:1px dashed var(--ui-border,#c9ced6); "
+PLACE_CSS = (".ui-area{display:flex; flex-direction:column; gap:calc(var(--ui-space,4px)*2); padding:calc(var(--ui-space,4px)*3); border:1px dashed var(--ui-border,#c9ced6); "
              "border-radius:var(--ui-radius,6px); background:var(--ui-surface,#fff); box-sizing:border-box} "
              ".ui-area-name{font-weight:600} .ui-area-note{color:var(--ui-muted,#6b7280); font-size:.9em} "
              ".ui-stage{position:relative; width:100%; overflow:hidden; border:1px solid var(--ui-border,#c9ced6); "
              "border-radius:var(--ui-radius,6px); background:var(--ui-bg,#f5f6f8); box-sizing:border-box} "
-             ".ui-region{position:absolute; display:flex; flex-direction:column; gap:8px; padding:8px; max-width:100%; max-height:100%; box-sizing:border-box} "
+             ".ui-region{position:absolute; display:flex; flex-direction:column; gap:calc(var(--ui-space,4px)*2); padding:calc(var(--ui-space,4px)*2); max-width:100%; max-height:100%; box-sizing:border-box} "
              ".ui-region-name{font-size:.8em; color:var(--ui-muted,#6b7280)} "
              ".ui-region--top-left{top:0; left:0} .ui-region--top{top:0; left:50%; transform:translateX(-50%)} .ui-region--top-right{top:0; right:0} "
              ".ui-region--left{top:50%; left:0; transform:translateY(-50%)} .ui-region--center{top:50%; left:50%; transform:translate(-50%,-50%)} "
              ".ui-region--right{top:50%; right:0; transform:translateY(-50%)} "
              ".ui-region--bottom-left{bottom:0; left:0} .ui-region--bottom{bottom:0; left:50%; transform:translateX(-50%)} "
              ".ui-region--bottom-right{bottom:0; right:0} .ui-region--fill{inset:0; padding:0} .ui-region--fill>*{flex:1} "
-             ".ui-region--fill>.ui-area{justify-content:center; align-items:center; text-align:center; border-style:none}")
-MARK_CSS = (".mk{display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 4px; margin-right:5px; "
-            "border-radius:9px; background:#d6336c; color:#fff; font:700 11px/1 system-ui,sans-serif; vertical-align:middle} "
+             ".ui-region--fill>.ui-area{justify-content:center; align-items:center; text-align:center; border-style:none} "
+             # A stage that is all a frame without menus holds is the surface itself: it reaches the edges.
+             ".ui-frame--bare>.ui-main>.ui-stage:only-child{width:auto; margin:calc(var(--ui-space,4px)*-6); border:0; border-radius:0}")
+# The number of an item is as large as the type around it allows: on a surface with large type it is still read.
+MARK_CSS = (".mk{display:inline-flex; align-items:center; justify-content:center; min-width:1.64em; height:1.64em; padding:0 .36em; margin-right:.45em; "
+            "border-radius:999px; background:#d6336c; color:#fff; font:700 max(11px,.45em)/1 system-ui,sans-serif; vertical-align:middle} "
             ".mk.act{background:#1c7ed6} "
             ".ui-button--icon{position:relative; overflow:visible} "
             ".ui-button--icon>.mk{position:absolute; top:-9px; left:-9px; min-width:15px; height:15px; padding:0 3px; margin:0; border-radius:8px; "
@@ -1489,6 +1526,13 @@ def mark(kind: str, key) -> str:
 
 
 KIT: dict = {}     # the parts the project draws its own way (docs/design/ui/source/kit.html); empty: the default kit
+OWN_KINDS: dict = {}     # the components of the project's own, by kind (components.json of the common UI design)
+
+
+def kind_name(item: dict, labels: dict) -> str:
+    """What the kind of an item is called: the plugin's word, or the name the project gave a component of its own."""
+    kind = str(item.get("kind"))
+    return str(labels.get("kind_" + kind) or (OWN_KINDS.get(kind) or {}).get("name") or kind)
 S = kit.Safe
 
 
@@ -1499,6 +1543,10 @@ def icon(name) -> str:
 def control(item: dict, error: str = "", opened: bool = False) -> str:
     kind, sample = item.get("kind"), value_text(item)
     disabled = bool(item.get("readonly"))
+    if kind in OWN_KINDS:     # a component of the project's own: its part, or a box with its name while it has none
+        own = OWN_KINDS[kind]
+        return kit.part(KIT, kind, name=str(own.get("name") or kind), label=item.get("label") or "", value=sample, tone=item.get("tone") or "",
+                        disabled=disabled, **kit.own_values(own, item.get("with") if isinstance(item.get("with"), dict) else {}))
     if kind == "display":
         return kit.part(KIT, "display", value=sample)
     if kind == "badge":
@@ -1584,8 +1632,9 @@ def draw(blocks: list, screen: dict, state: dict) -> str:
             out.append(kit.part(KIT, "form", columns=int(block.get("columns_count") or 1),
                                 fields=[{"html": one(key), "wide": key in wide} for key in block.get("fields") or []]))
         elif kind == "details":
-            rows = [{"html": kit.part(KIT, "detail", label=items[key].get("label") or "", mark=S(mark("item", key)), control=control(items[key]))}
-                    for key in block.get("items") or []]
+            named = block.get("labels") is not False      # false: the items stand without their labels, each drawn by what shows it
+            rows = [{"html": kit.part(KIT, "detail", label=(items[key].get("label") or "") if named else "", mark=S(mark("item", key)),
+                                      control=control(items[key]))} for key in block.get("items") or []]
             out.append(kit.part(KIT, "details", columns=int(block.get("columns_count") or 2), rows=rows))
         elif kind == "table":
             columns = [items[key] for key in block.get("columns") or []]
@@ -1642,8 +1691,7 @@ def mock(data: dict, screen: dict, state: dict) -> str:
     """One screen in one state, inside its frame."""
     frame = data["frames"][screen["frame"]]
     kind = frame.get("kind")
-    width, height = SIZES.get(kind, SIZES["app"])
-    width, height = int(screen.get("width") or width), int(screen.get("height") or height)
+    width, height = surface(frame, screen)
     messages = {entry["key"]: entry for entry in screen.get("messages") or []}
     shown = over = ""
     for key in state.get("show") or []:
@@ -1673,7 +1721,14 @@ def mock(data: dict, screen: dict, state: dict) -> str:
     current = screen.get("nav") or (labels_of[0] if labels_of else "")
     if screen.get("shown_as") == "modal" and screen.get("over"):
         current = next((other.get("nav") for other in data["screens"] if other["id"] == screen["over"]), None) or current
-    return kit.frame(KIT, frame, current, body, f"width:{width}px; min-height:{height}px; position:relative")     # a dialog covers the whole page
+    drawn = kit.frame(KIT, frame, current, body, f"width:{width}px; min-height:{height}px; position:relative")     # a dialog covers the whole page
+    # A frame with type or shape of its own is drawn under its class. A surface that does not scroll shows what fits:
+    # the rest is cut off in the picture, as it is on the product, and the render says how much that is.
+    under, fits = kit.frame_class(frame), fixed(frame, screen)
+    if not under and not fits:
+        return drawn
+    return S(f'<div class="{" ".join(name for name in (under, "ui-surface" if fits else "") if name)}"'
+             + (f' style="width:{width}px; height:{height}px; overflow:hidden"' if fits else "") + f">{drawn}</div>")
 
 
 def states_of(screen: dict, labels: dict) -> list[dict]:
@@ -2024,7 +2079,7 @@ def render_screen(data: dict, screen: dict, labels: dict, images: dict[str, list
                 f'<tr><td class="center"><span class="mk">{marks["item:" + item["key"]]}</span></td>'
                 f'<td><b>{inline(item.get("label"))}</b>{need if item.get("required") else ""}<span class="sub"><code>{esc(item["key"])}</code></span>'
                 + (f'<span class="sub">{reqs_html(item)}</span>' if reqs_of(item) else "") + f'{asks_html(data, item, labels)}</td>'
-                f'<td>{html.escape(labels["kind_" + item["kind"]])}<span class="sub">{html.escape(labels["io_" + io])}{" · " + esc(size) if size else ""}</span></td>'
+                f'<td>{html.escape(kind_name(item, labels))}<span class="sub">{html.escape(labels["io_" + io])}{" · " + esc(size) if size else ""}</span></td>'
                 f'<td>{rules}</td>'
                 f'<td class="brk">{inline(item.get("source") or "")}'
                 + (f'<span class="sub">{esc(ref(item["from"].get("api")))} <code>{esc(item["from"].get("field"))}</code></span>' if isinstance(item.get("from"), dict) else "")
@@ -2312,7 +2367,7 @@ def render_screen_md(data: dict, screen: dict, labels: dict, images: dict) -> st
                 + ([f"{labels['editable']}: {item['editable']}"] if item.get("editable") else []) + ([str(item["note"])] if item.get("note") else []) \
                 + [f"`{entry.get('code')}` → {entry.get('label')}" for entry in item.get("values") or [] if isinstance(entry, dict)]
             source = "<br>".join(part for part in (str(item.get("source") or ""), f"{item['from'].get('api')} `{item['from'].get('field')}`" if isinstance(item.get("from"), dict) else "") if part)
-            rows.append([number, areas.get(item["key"]) or labels["area_main"], f"{item.get('label')} (`{item['key']}`)", labels["io_" + io], " ".join(part for part in (labels["kind_" + item["kind"]], size) if part), "●" if item.get("required") else "",
+            rows.append([number, areas.get(item["key"]) or labels["area_main"], f"{item.get('label')} (`{item['key']}`)", labels["io_" + io], " ".join(part for part in (kind_name(item, labels), size) if part), "●" if item.get("required") else "",
                          item.get("default") if item.get("default") is not None else "", join(rules), source, ", ".join(ref(req) for req in reqs_of(item))])
         out += [f"## {labels['items']}", ""] + table_md([labels["no"], labels["shows_area"], labels["item"], labels["io"], labels["kind"], labels["required"], labels["default"], labels["rules"], labels["data_source"], labels["requirements"]], rows)
     messages = {entry["key"]: entry for entry in screen.get("messages") or [] if isinstance(entry, dict) and entry.get("key")}
@@ -2456,11 +2511,12 @@ def write_mocks(data: dict, labels: dict, take_images: bool) -> dict[str, list[t
     browser = next((found for found in (shutil.which(name) or (name if Path(name).is_file() else None) for name in BROWSERS) if found), None) \
         if take_images else None
     images: dict[str, list[tuple[str, str]]] = {}
+    cut: dict[tuple, int] = {}      # screens on a surface that does not scroll whose content is taller than the surface
+    data["cut"] = cut
     for screen in data["screens"]:
         if designed(screen):
             continue
-        width, height = SIZES.get(data["frames"][screen["frame"]].get("kind"), SIZES["app"])
-        width, height = int(screen.get("width") or width), int(screen.get("height") or height)
+        width, height = surface(data["frames"][screen["frame"]], screen)
         folder = data["root"] / "screen" / screen["id"] / "mock"
         folder.mkdir(parents=True, exist_ok=True)
         versions = [(state, numbered) for state in states_of(screen, labels) for numbered in (False, True)]
@@ -2474,7 +2530,9 @@ def write_mocks(data: dict, labels: dict, take_images: bool) -> dict[str, list[t
             page.write_text(f'<!doctype html>\n<html lang="{esc(data["project"]["lang"])}">\n<head>\n<meta charset="utf-8">\n'
                             f'<title>{esc(screen["name"])}</title>\n<style>html,body{{margin:0}} {MARK_CSS} {PLACE_CSS}</style>\n<style>{data["css"]}</style>\n</head>\n'
                             f'<body>\n{mock(data, screen, state)}\n<script>document.documentElement.setAttribute("data-height",'
-                            f'document.documentElement.scrollHeight)</script>\n</body>\n</html>\n', encoding="utf-8")
+                            f'document.documentElement.scrollHeight);var s=document.querySelector(".ui-surface");'
+                            f'if(s&&s.firstElementChild)document.documentElement.setAttribute("data-inside",s.firstElementChild.scrollHeight)</script>\n'
+                            f'</body>\n</html>\n', encoding="utf-8")
             MARKS.clear()
             if browser:
                 target = folder / f"{name}.png"
@@ -2490,6 +2548,9 @@ def write_mocks(data: dict, labels: dict, take_images: bool) -> dict[str, list[t
                             dom = subprocess.run(base + [f"--window-size={width},{height}", "--dump-dom", page.resolve().as_uri()],
                                                  capture_output=True, text=True, timeout=120, check=False)
                             found = re.search(r'data-height="(\d+)"', dom.stdout or "")
+                            inside = re.search(r'data-inside="(\d+)"', dom.stdout or "")
+                            if inside and int(inside.group(1)) > height and not numbered and (screen["id"], state["key"]) not in cut:
+                                cut[(screen["id"], state["key"])] = int(inside.group(1))
                             tall = min(max(height, int(found.group(1)) if found else height), 6000)
                             subprocess.run(base + [f"--window-size={width},{tall}", f"--screenshot={target}", page.resolve().as_uri()],
                                            capture_output=True, text=True, timeout=120, check=False)
@@ -2722,7 +2783,7 @@ def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
 # chosen and what they hold is checked; under the keys of UNREAD_FREE everything is data of the author.
 # UNREAD_NOTES are fields the references give that no script reads: a note for whoever writes the document.
 UNREAD_MAPS = ("panels",)
-UNREAD_FREE = ("labels", "errors", "in", "nodes", "ids")
+UNREAD_FREE = ("labels", "errors", "in", "nodes", "ids", "with")
 UNREAD_NOTES = ()
 
 # --- fields that no script of this skill reads: the same lines in every render_spec.py (tools/unknown_fields_everywhere.py) ---
@@ -2886,6 +2947,12 @@ def main() -> None:
     if args.check:
         return
     images = write_mocks(data, labels, not args.no_images)
+    for (ident, state), tall in sorted((data.get("cut") or {}).items()):
+        frame = next((screen["frame"] for screen in data["screens"] if screen["id"] == ident), "")
+        print(f"WARNING: {ident}" + ("" if state == "default" else f" in state '{state}'") + f": what the screen holds is {tall} px tall and the surface of "
+              f"its frame '{frame}' is {data['frames'][frame]['height']} px and does not scroll, so the rest is not seen (the picture is cut "
+              "there). Tell the user: take something off the screen, move it to another screen, or change the type and shape of the frame "
+              "in the common UI design", file=sys.stderr)
     for name, text in (("screens.html", render(data, labels, images)), ("screens.md", render_md(data, labels, images))):
         (root / name).write_text(text, encoding="utf-8")
         print(f"wrote {root / name}")

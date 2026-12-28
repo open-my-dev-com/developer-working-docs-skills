@@ -192,9 +192,17 @@ def cmd_brief(args) -> int:
     else:
         out += ["## Tokens", "", "- no common UI design found: ask where colours and type come from before drawing", ""]
     if data["components"]:
-        out += ["## Components in use, with the rule for each", ""] + [f"- {entry.get('kind')}: {entry.get('use')}" for entry in data["components"] if isinstance(entry, dict)] + [""]
+        # A component of the project's own carries its name and what a screen gives it: the tool has no component of that kind yet.
+        out += ["## Components in use, with the rule for each", ""] + [
+            f"- {entry.get('kind')}" + (f" ({entry['name']})" if entry.get("name") else "") + f": {entry.get('use')}"
+            + ("; takes " + ", ".join(f"{name} ({text})" for name, text in entry["takes"].items()) if isinstance(entry.get("takes"), dict) and entry["takes"] else "")
+            for entry in data["components"] if isinstance(entry, dict)] + [""]
     if data["frames"]:
-        out += ["## Frames", ""] + [f"- `{frame.get('key')}` ({frame.get('kind')}): {frame.get('name')}"
+        out += ["## Frames", ""] + [f"- `{frame.get('key')}` ({frame.get('kind')}" + (f", {frame['width']} x {frame['height']} px" if frame.get("width") and frame.get("height") else "")
+                                    + (", does not scroll" if frame.get("scroll") is False else "")
+                                    + "".join(f", {part}.{name} {value} px" for part in ("font", "shape") if isinstance(frame.get(part), dict)
+                                              for name, value in frame[part].items())
+                                    + f"): {frame.get('name')}"
                                     + (f"; menu: {', '.join(menu_labels(frame['nav']))}" if frame.get("nav") else "") for frame in data["frames"] if isinstance(frame, dict)] + [""]
     shared = {str(entry.get("key")): entry for entry in data["project"].get("messages") or [] if isinstance(entry, dict)}
     for screen in chosen:

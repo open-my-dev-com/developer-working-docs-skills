@@ -3,6 +3,27 @@
   "lang": "en",
   "status": "draft",
   "summary": "The colours, type, components and page frames every screen of the shop and its admin site is drawn with.",
+  "shown_on": [
+    {
+      "what": "The admin site: a desk screen 1280 px wide or more, read at arm's length.",
+      "operated_by": "Staff, with a keyboard and a pointer."
+    },
+    {
+      "what": "The shop: a phone 375 px wide, held in the hand.",
+      "operated_by": "Members, by touch with one thumb."
+    }
+  ],
+  "sample": {
+    "title": "Order list",
+    "label": "Order number",
+    "value": "A-2026-0012",
+    "help": "Shown on the order and on the receipt.",
+    "info": "The order was received.",
+    "warning": "Stock is running low.",
+    "amount": "Amount",
+    "confirm": "Delete this order?",
+    "long": "Why the order is changed"
+  },
   "basis": [
     {
       "what": "Customer brand guide 2026: brand colour and typeface",

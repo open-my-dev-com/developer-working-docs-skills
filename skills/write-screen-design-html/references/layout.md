@@ -15,7 +15,7 @@ From top to bottom, `layout` lists blocks:
 | `tabs` | Tabs, and what each shows | `tabs`, `current`, `panels` (the blocks of each tab, by its name) |
 | `toolbar` | Conditions or small controls in a row | `fields`, `actions`, `text` (shown at the left, such as the number of rows), `plain` (no box), `labels` (`false` for controls that need no label), `actions_at` (`start`), `order` (fields and actions mixed, by key) |
 | `form` | Input items with labels | `fields`, `columns_count`, `wide` (fields that take a whole row) |
-| `details` | Items shown as label and value | `items`, `columns_count` |
+| `details` | Items shown as label and value | `items`, `columns_count`, `labels` (`false`: the items stand without their labels, for a thing that names itself) |
 | `table` | A list; a column whose item is an input kind is drawn as an input in every row | `columns` (item keys), `actions` (per row), `actions_at`, `actions_label`, `rows`, `empty_text`, `levels` (a tree: the depth of each row, from 0) |
 | `card` | A bordered group | `title`, `blocks`, `fold` (`true` when it can be folded away), `rule` (`true` or `false` when this card differs from the look of cards: a line under its title) |
 | `actions` | A row of buttons | `actions`, `align` (`end`, `between`) |
@@ -31,8 +31,14 @@ shape is fixed. Put the same blocks into its regions; items and actions keep the
 numbers. A region `at` `fill` covers the whole stage and is written first; the others
 sit over it. Apart from that, keep regions clear of each other (give them a `width`): the
 renderer does not know where two of them meet, so look at the picture. Use an `area` for the part no block can draw, and write the items a user reads or
-changes inside it as items all the same, in blocks inside the area. Give the screen its
-own `width` and `height` (pixels) when it is not the size of its frame.
+changes inside it as items all the same, in blocks inside the area. A screen is drawn
+at the size its frame gives in the common UI design, or at the size usual for the kind of
+frame when the frame gives none, and with the type and shape of the frame when the frame
+has its own. A stage that is all a frame without menus holds reaches the edges of the
+surface. In a frame that does not scroll the picture is cut at the height of the surface,
+and the render warns when a screen holds more than fits: tell the user and settle with
+them what leaves the screen; do not make the type smaller to fit it in. Give the screen its own `width` and `height` (pixels)
+only when it differs from its frame.
 
 **What starts an action** is not always a button. An action that is started by a key, a
 gesture, a controller, a voice command, a sensor, a timer or the opening of the screen

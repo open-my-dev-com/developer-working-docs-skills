@@ -6,6 +6,13 @@ The colours, type, components and page frames every screen of the shop and its a
 
 - Status: Draft
 
+## Shown on
+
+- The admin site: a desk screen 1280 px wide or more, read at arm's length.
+  - Staff, with a keyboard and a pointer.
+- The shop: a phone 375 px wide, held in the hand.
+  - Members, by touch with one thumb.
+
 ## What it rests on
 
 - Customer brand guide 2026: brand colour and typeface (`docs/inbox/brand-guide-2026.pdf`)
@@ -70,9 +77,11 @@ WCAG 2 asks at least 4.5:1 of body text.
 - `textarea` Text area: Free text longer than a line, such as a reason.
 - `breadcrumb` Breadcrumb: On every screen below a list, to show where it is.
 - `link` Link: A value in a table that opens its detail.
+- `order_steps` Order steps: Where an order stands, on the order detail of the shop. An order has five steps at most.
+  - `steps`: The steps in their order, each with `label`, and with `done` or `current` set to true.
 
 ## Page frames
 
 - `admin` Admin site: Every screen staff use.
 - `entry` Entry: Sign-up, login and other single-form screens.
-- `shop_mobile` Shop, mobile: What members see on a phone.
+- `shop_mobile` Shop, mobile (375 x 760 px, shape.control_height 44px): What members see on a phone.

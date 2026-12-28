@@ -33,9 +33,25 @@ COLORS = ("primary", "on_primary", "background", "surface", "text", "text_muted"
 PAIRS = (("text", "background"), ("text", "surface"), ("text_muted", "background"), ("text_muted", "surface"),
          ("on_primary", "primary"), ("primary", "background"), ("primary", "surface"), ("danger", "background"),
          ("danger", "surface"))
-COMPONENTS = ("button", "link", "field", "input", "select", "textarea", "checkbox", "radio", "table", "card", "tabs",
-              "alert", "toast", "badge", "modal", "pagination", "breadcrumb", "toolbar", "empty")
+COMPONENTS = kit.COMPONENTS     # the kinds the plugin draws; any other kind is a component of the project's own
 FRAMES = ("app", "plain", "bare", "mobile")
+# The limits of the numbers are wide on purpose: they catch a slip of the hand (a size in another unit, a digit too
+# many), and leave room for a display that is read from across a room and for one that is a few centimetres wide.
+LIMITS = {"size": (6, 96), "radius": (0, 999), "space": (1, 48), "nav_width": (40, 1600), "header_height": (12, 480), "control_height": (10, 320)}
+SURFACE = (16, 16000)           # the width and the height of a frame, in px
+# The words the guide draws its components with. A project gives its own under 'sample' in project.json.
+SAMPLE = ("title", "label", "value", "placeholder", "help", "long", "error", "info", "success", "warning", "save", "cancel", "delete", "more",
+          "search", "option", "state", "amount", "done", "waiting", "failed", "new", "confirm", "confirm_text", "home", "empty", "brand", "user")
+# The words whose built-in text says nothing about a product: without them the guide shows no word of the project.
+SAMPLE_FIRST = ("title", "label", "value")
+
+
+def plain(value) -> bool:
+    """Whether a value handed to a part is text, a number or yes/no, or a list of those or of objects holding those."""
+    one = lambda inner: isinstance(inner, (str, int, float, bool))
+    if isinstance(value, list):
+        return all(one(inner) or (isinstance(inner, dict) and all(one(deep) for deep in inner.values())) for inner in value)
+    return one(value)
 
 
 def fail(errors: list[str]) -> None:
@@ -256,6 +272,87 @@ def icon_css(data: dict | None = None) -> str:
     return "\n".join(out) + "\n"
 
 
+FRAME_SHAPE = ("radius", "space", "nav_width", "header_height", "control_height")
+
+
+def frame_tokens_problems(key: str, frame: dict) -> list[str]:
+    """What is wrong with the type and shape a frame gives for its own surface."""
+    errors = []
+    font, shape = frame.get("font"), frame.get("shape")
+    number = lambda value, name: isinstance(value, (int, float)) and not isinstance(value, bool) and LIMITS[name][0] <= value <= LIMITS[name][1]
+    if font is not None and not (isinstance(font, dict) and list(font) == ["size"] and number(font["size"], "size")):
+        errors.append(f"frames.json: {key}: 'font' of a frame gives the size of body text on that surface: {{\"size\": px}}, between "
+                      f"{LIMITS['size'][0]} and {LIMITS['size'][1]}. The typeface is the product's and stays in tokens.json")
+    if shape is not None and not (isinstance(shape, dict) and shape and all(name in FRAME_SHAPE and number(value, name) for name, value in shape.items())):
+        errors.append(f"frames.json: {key}: 'shape' of a frame gives what differs on that surface, in px: {', '.join(FRAME_SHAPE)}, "
+                      "within the limits tokens.json has for them")
+    return errors
+
+
+def frame_tokens(tokens: dict, frame: dict) -> tuple[dict, dict] | None:
+    """The type and shape one frame is drawn with, when it has its own: (font, shape). A frame that gives its own size
+    of type no longer takes the width of the menu and the heights from the product: they follow its type unless it
+    gives them too."""
+    if not kit.frame_class(frame):
+        return None
+    own_font = frame.get("font") if isinstance(frame.get("font"), dict) else {}
+    own_shape = frame.get("shape") if isinstance(frame.get("shape"), dict) else {}
+    font = dict(tokens["font"], **own_font)
+    shape = {name: value for name, value in tokens["shape"].items()
+             if name in ("radius", "space") or (name in FRAME_SHAPE and "size" not in own_font)}
+    shape.update(own_shape)
+    return font, shape
+
+
+RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
+
+
+def with_frames(data: dict, base: str) -> str:
+    """The style sheet of the product with the rules of each frame that has type or shape of its own. The sheet is made
+    again with the sizes of the frame, and a rule that came out differently is put right after the rule of the product,
+    under the class of the frame. It stands where the rule of the product stands and weighs the same (the class is
+    inside :where), so a rule further down, such as the one of a primary button, still wins over it."""
+    sheets = []
+    for frame in data.get("frames") or []:
+        own = frame_tokens(data["tokens"], frame) if isinstance(frame, dict) else None
+        if own is not None:
+            sheets.append((kit.frame_class(frame), RULE.findall(core_css(data, *own))))
+    if not sheets:
+        return base
+    out, last = [], 0
+    for index, rule in enumerate(RULE.finditer(base)):
+        out.append(base[last:rule.end()])
+        last = rule.end()
+        selector = re.sub(r"/\*.*?\*/", "", rule.group(1), flags=re.S).strip()
+        for under, rules in sheets:
+            if index < len(rules) and rules[index][1] != rule.group(2):
+                out.append("\n" + ",".join(f":where(.{under}) {part.strip()}" for part in selector.split(",")) + "{" + rules[index][1] + "}")
+    return "".join(out) + base[last:]
+
+
+def own_problems(kind: str, entry: dict) -> list[str]:
+    """What is wrong with a component of the project's own: it needs a name, and what it takes and its sample must agree."""
+    where, errors = f"components.json: {kind}", []
+    if not entry.get("name") or not isinstance(entry["name"], str):
+        errors.append(f"{where}: is not a component the plugin draws ({', '.join(COMPONENTS)}), so it is one of the project's own: "
+                      "it needs 'name', what people call it")
+    takes = entry.get("takes", {})
+    if not isinstance(takes, dict) or any(not KEY.match(str(name)) or name in kit.OWN_GIVEN or not isinstance(text, str) or not text
+                                           for name, text in takes.items()):
+        errors.append(f"{where}: 'takes' names what a screen gives this component besides its label and value: a lowercase name with a "
+                      f"text saying what it is. {', '.join(kit.OWN_GIVEN)} are given to every component and are not listed")
+        takes = {}
+    sample = entry.get("sample", {})
+    if not isinstance(sample, dict) or any(name not in takes and name not in ("label", "value", "tone", "disabled") for name in sample):
+        errors.append(f"{where}: 'sample' is what the guide draws the component with: 'label', 'value', 'tone', 'disabled' and what it "
+                      "names under 'takes'")
+    elif any(not plain(value) for value in sample.values()):
+        errors.append(f"{where}: a value of 'sample' is a text, a number, true or false, or a list of those or of objects that hold those")
+    if entry.get("look") is not None:
+        errors.append(f"{where}: 'look' is for a component the plugin draws; this one is drawn by its part in kit.html")
+    return errors
+
+
 def validate(data: dict) -> tuple[list[str], list[str]]:
     errors, warnings = [], []
     project, tokens = data["project"], data["tokens"]
@@ -272,6 +369,25 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
     if not isinstance(project.get("basis"), list) or not project["basis"]:
         errors.append("project.json: 'basis' lists what the design rests on (a brand guide, a Figma file, an existing "
                       "product, or 'nothing given: proposed by ...'), each with 'what' and, when there is one, 'ref'")
+    shown_on = project.get("shown_on")
+    if shown_on is None:
+        warnings.append("project.json: 'shown_on' says what the product is shown on and how it is operated, one entry per surface: 'what' "
+                        "(the surface, its size, from how far it is read) and 'operated_by'. The sizes of type and controls and the "
+                        "frames follow from it. Ask the user; do not take a desk and a pointer for granted")
+    elif not isinstance(shown_on, list) or not shown_on or any(
+            not isinstance(entry, dict) or not entry.get("what") or not isinstance(entry.get("operated_by", ""), str) for entry in shown_on):
+        errors.append("project.json: 'shown_on' lists each surface the product is shown on: an object with 'what' (the surface, its size, "
+                      "from how far it is read) and 'operated_by' (how a person operates it, or that nobody does)")
+    sample = project.get("sample")
+    if sample is None:
+        warnings.append("project.json: 'sample' is missing, so the guide draws its components with words that belong to no product. "
+                        f"Take words from the requirements and screens of this project ({', '.join(SAMPLE_FIRST)} first), show them to "
+                        "the user, and write them there")
+    elif not isinstance(sample, dict) or any(name not in SAMPLE or not isinstance(text, str) or not text.strip() for name, text in sample.items()):
+        errors.append(f"project.json: 'sample' gives the words the guide draws its components with, a text for each of: {', '.join(SAMPLE)}")
+    elif not all(name in sample for name in SAMPLE_FIRST):
+        warnings.append(f"project.json: 'sample' leaves out {', '.join(name for name in SAMPLE_FIRST if name not in sample)}, so the guide "
+                        "shows a word of no product in its place")
     if not isinstance(tokens, dict):
         return errors + ["tokens.json: must hold an object"], warnings
     colors = tokens.get("color") if isinstance(tokens.get("color"), dict) else {}
@@ -286,16 +402,17 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
     if not font.get("family"):
         errors.append("tokens.json: font.family is required: the font stack, as it would be written in CSS")
     size = font.get("size")
-    if not isinstance(size, (int, float)) or not 12 <= size <= 20:
-        errors.append("tokens.json: font.size is the size of body text in px, between 12 and 20")
+    if not isinstance(size, (int, float)) or isinstance(size, bool) or not LIMITS["size"][0] <= size <= LIMITS["size"][1]:
+        errors.append(f"tokens.json: font.size is the size of body text in px, between {LIMITS['size'][0]} and {LIMITS['size'][1]}: "
+                      "what is read at the distance the product is read from")
     shape = tokens.get("shape") if isinstance(tokens.get("shape"), dict) else {}
-    for name, low, high in (("radius", 0, 24), ("space", 2, 12)):
-        number = shape.get(name)
-        if not isinstance(number, (int, float)) or not low <= number <= high:
+    for name in ("radius", "space"):
+        number, (low, high) = shape.get(name), LIMITS[name]
+        if not isinstance(number, (int, float)) or isinstance(number, bool) or not low <= number <= high:
             errors.append(f"tokens.json: shape.{name} is a number of px between {low} and {high}"
                           + (" (the step every gap and padding is a multiple of)" if name == "space" else ""))
-    for name, low, high in (("nav_width", 120, 480), ("header_height", 32, 120), ("control_height", 20, 64)):
-        number = shape.get(name)
+    for name in ("nav_width", "header_height", "control_height"):
+        number, (low, high) = shape.get(name), LIMITS[name]
         if number is not None and (not isinstance(number, (int, float)) or isinstance(number, bool) or not low <= number <= high):
             errors.append(f"tokens.json: shape.{name}, when given, is a number of px between {low} and {high}; leave it out "
                           "and it is derived from font.size")
@@ -318,12 +435,21 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
     seen = set()
     for entry in components if isinstance(components, list) else []:
         kind = entry.get("kind") if isinstance(entry, dict) else None
-        if kind not in COMPONENTS or kind in seen:
-            errors.append(f"components.json: {kind}: 'kind' is one of {', '.join(COMPONENTS)}, each once")
+        own = isinstance(kind, str) and kind not in COMPONENTS
+        if kind in seen or not isinstance(kind, str) or (own and (not kit.OWN_KIND.match(kind) or kit.reserved(kind))):
+            errors.append(f"components.json: {kind}: 'kind' is one of {', '.join(COMPONENTS)}, or the name of a component of the project's "
+                          "own (lowercase letters, digits and _; not a name a screen design uses already, such as "
+                          f"{', '.join(kit.TAKEN[:4])}), each once")
             continue
         seen.add(kind)
         if not entry.get("use"):
             errors.append(f"components.json: {kind}: 'use' says when this component is used in this product")
+        if own:
+            errors += own_problems(kind, entry)
+            continue
+        if any(name in entry for name in ("takes", "sample")):
+            errors.append(f"components.json: {kind}: 'takes' and 'sample' belong to a component of the project's own; this one is drawn "
+                          "by the plugin, with the words of 'sample' in project.json")
         if entry.get("look") is not None and entry["look"] not in LOOKS.get(kind, {}):
             errors.append(f"components.json: {kind}: 'look' is " + (" or ".join(LOOKS[kind]) if kind in LOOKS else "not known for this component")
                           + "; only " + ", ".join(f"{name} ({', '.join(LOOKS[name])})" for name in LOOKS) + " have one")
@@ -350,6 +476,21 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
             errors.append(f"frames.json: {key}: needs 'kind' ({', '.join(FRAMES)}), 'name' and 'use'")
         if frame.get("kind") == "app" and not isinstance(frame.get("nav"), list):
             errors.append(f"frames.json: {key}: an app frame lists its menu in 'nav'")
+        size = [frame.get(name) for name in ("width", "height")]
+        if size != [None, None] and any(not isinstance(number, int) or isinstance(number, bool) or not SURFACE[0] <= number <= SURFACE[1]
+                                        for number in size):
+            errors.append(f"frames.json: {key}: 'width' and 'height' are the size of the surface in px, whole numbers between {SURFACE[0]} "
+                          f"and {SURFACE[1]}, given together; leave both out and the size follows from the kind of frame")
+        errors += frame_tokens_problems(str(key), frame)
+        if frame.get("scroll") not in (None, True, False) or (frame.get("scroll") is False and size == [None, None]):
+            errors.append(f"frames.json: {key}: 'scroll' is false for a surface that shows only what fits (it does not scroll), and such a "
+                          "frame gives its 'width' and 'height'")
+        shows = frame.get("sample")
+        if shows is not None and not (isinstance(shows, dict) and all(name in ("title", "components") for name in shows)
+                                      and isinstance(shows.get("title", ""), str) and isinstance(shows.get("components", []), list)
+                                      and all(isinstance(kind, str) and kind in seen for kind in shows.get("components", []))):
+            errors.append(f"frames.json: {key}: 'sample' says what the picture of this frame shows: 'title', and 'components', a list of "
+                          "kinds that components.json lists")
         if not isinstance(frame.get("nav") or [], list):
             continue
         flat = []
@@ -399,10 +540,16 @@ def in_style(css: str) -> str:
 
 
 def build_css(data: dict) -> str:
-    """The style sheet every mock-up of the project uses. Class names are a fixed contract."""
+    """The style sheet every mock-up of the project uses. Class names are a fixed contract. After the rules of the
+    product come those of each frame that has type or shape of its own, then the rules the project wrote itself."""
+    tokens = data["tokens"]
+    return with_frames(data, core_css(data, tokens["font"], tokens["shape"])) + icon_css(data) + extra_css(data)
+
+
+def core_css(data: dict, font: dict, shape: dict) -> str:
+    """The rules that follow from the colours and from one size of type and one shape."""
     tokens = data["tokens"]
     color = {name: value_of(token) for name, token in tokens["color"].items()}
-    font, shape = tokens["font"], tokens["shape"]
     size, space, radius = font["size"], shape["space"], shape["radius"]
     header, nav = round(shape.get("header_height") or size * 3.6), round(shape.get("nav_width") or size * 14)
     control = round(shape.get("control_height") or size * 2.5)
@@ -438,7 +585,7 @@ def build_css(data: dict) -> str:
 .ui-button[disabled],.ui-button.is-disabled{{opacity:.45; cursor:not-allowed}}
 .ui-link{{color:var(--ui-primary); text-decoration:underline; text-underline-offset:2px}}
 .ui-field{{display:flex; flex-direction:column; gap:var(--ui-space)}}
-.ui-label{{font-weight:600}} .ui-label .ui-required{{color:var(--ui-danger); margin-left:2px}}
+.ui-label{{font-weight:600}} .ui-label:empty{{display:none}} .ui-label .ui-required{{color:var(--ui-danger); margin-left:2px}}
 .ui-help{{color:var(--ui-muted); font-size:{round(size * 0.86)}px}}
 .ui-error{{color:var(--ui-danger); font-size:{round(size * 0.86)}px}}
 .ui-input,.ui-select,.ui-textarea{{width:100%; min-height:{control}px; padding:0 calc(var(--ui-space)*3);
@@ -463,7 +610,7 @@ def build_css(data: dict) -> str:
 .ui-alert--danger{{border-color:var(--ui-danger); background:var(--ui-danger-soft)}}
 .ui-alert--success{{border-color:var(--ui-success); background:var(--ui-success-soft)}}
 .ui-alert--warning{{border-color:var(--ui-warning); background:var(--ui-warning-soft)}}
-.ui-toast{{display:inline-block; max-width:360px; padding:calc(var(--ui-space)*3) calc(var(--ui-space)*4); border-radius:var(--ui-radius);
+.ui-toast{{display:inline-block; max-width:{max(360, round(size * 24))}px; padding:calc(var(--ui-space)*3) calc(var(--ui-space)*4); border-radius:var(--ui-radius);
   border-left:4px solid var(--ui-info); background:var(--ui-surface); box-shadow:0 6px 24px rgba(0,0,0,.2)}}
 .ui-toast--danger{{border-left-color:var(--ui-danger)}}
 .ui-toast--success{{border-left-color:var(--ui-success)}}
@@ -475,7 +622,7 @@ def build_css(data: dict) -> str:
 .ui-badge--danger{{background:var(--ui-danger-soft); border-color:var(--ui-danger)}}
 .ui-badge--info{{background:var(--ui-info-soft); border-color:var(--ui-info)}}
 .ui-modal-backdrop{{display:flex; align-items:center; justify-content:center; padding:calc(var(--ui-space)*8); background:rgba(0,0,0,.45)}}
-.ui-modal{{width:min(100%,480px); padding:calc(var(--ui-space)*6); border-radius:calc(var(--ui-radius)*2); background:var(--ui-surface);
+.ui-modal{{width:min(100%,{max(480, round(size * 32))}px); padding:calc(var(--ui-space)*6); border-radius:calc(var(--ui-radius)*2); background:var(--ui-surface);
   box-shadow:0 12px 40px rgba(0,0,0,.25)}}
 .ui-pagination{{display:inline-flex; gap:var(--ui-space)}}
 .ui-page{{min-width:{round(size * 2.2)}px; height:{round(size * 2.2)}px; display:inline-flex; align-items:center; justify-content:center;
@@ -558,9 +705,14 @@ def build_css(data: dict) -> str:
 .ui-table th .ui-icon{{width:1em; height:1em; margin-right:var(--ui-space); opacity:.6}}
 .ui-indent{{display:inline-block; width:calc(var(--ui-space)*5*var(--ui-level,0))}}
 .ui-twist{{display:inline-block; width:calc(var(--ui-space)*5); color:var(--ui-muted)}}
+.ui-own{{display:flex; flex-wrap:wrap; align-items:baseline; gap:calc(var(--ui-space)*2); padding:calc(var(--ui-space)*3) calc(var(--ui-space)*4);
+  border:1px dashed var(--ui-border); border-radius:var(--ui-radius); background:var(--ui-surface)}}
+.ui-own-name{{color:var(--ui-muted); font-size:{round(size * 0.86)}px; font-weight:600}}
+.ui-own--danger{{border-color:var(--ui-danger)}} .ui-own--success{{border-color:var(--ui-success)}}
+.ui-own--warning{{border-color:var(--ui-warning)}} .ui-own--info{{border-color:var(--ui-info)}}
 """ + RULED.replace("__WHICH__", ".ui .ui-card-title.is-ruled") + LOOKS["card"].get(looks.get("card"), "") + LOOKS["badge"].get(looks.get("badge"), "") \
         + LOOKS["table"].get(looks.get("table"), "").replace("__SHADE__", shade) + LOOKS["modal"].get(looks.get("modal"), "") \
-        + LOOKS["select"].get(looks.get("select"), "") + icon_css(data) + extra_css(data)
+        + LOOKS["select"].get(looks.get("select"), "")
 
 
 PAGE_CSS = """
@@ -579,17 +731,28 @@ table.plain{width:100%; border-collapse:collapse; font-size:13px} table.plain th
 table.plain th{background:#f3f5f7}
 .ok{color:#1c6b3c; font-weight:700} .low{color:#b42318; font-weight:700}
 .demo{padding:20px; border:1px solid #d5dde3; border-radius:8px; margin:8px 0 4px}
-.stage{border:1px solid #d5dde3; border-radius:8px; overflow:hidden; margin:8px 0}
+.stage{border:1px solid #d5dde3; border-radius:8px; overflow:auto; margin:8px 0}
 .pill{display:inline-block; padding:0 9px; border-radius:999px; border:1px solid #d5dde3; background:#f3f5f7; font-size:12px; font-weight:700}
 .pill.draft{background:#fdf3e0; border-color:#f0d39a} .pill.confirmed{background:#e9f6ee; border-color:#b9dfc6}
 """
 
 
 KIT: dict = {}     # the parts of the project, set once the source is read
+OWN: dict = {}     # the components of the project's own, by kind
+
+
+def own_demo(entry: dict) -> str:
+    """A component of the project's own, drawn by its part with the sample the project gives for it."""
+    sample = entry.get("sample") if isinstance(entry.get("sample"), dict) else {}
+    return kit.part(KIT, entry["kind"], name=str(entry.get("name") or ""), label=str(sample.get("label") or entry.get("name") or ""),
+                    value=sample.get("value", ""), tone=str(sample.get("tone") or ""), disabled=bool(sample.get("disabled")),
+                    **kit.own_values(entry, sample))
 
 
 def demo(kind: str, t: dict) -> str:
     """One component in the states it has, drawn with the kit of the project: the same parts the mock-ups are drawn with."""
+    if kind in OWN:
+        return own_demo(OWN[kind])
     u = {key: html.unescape(str(value)) for key, value in t.items()}
     p = lambda name, **values: kit.part(KIT, name, **values)
     button = lambda label, style="", **more: p("button", label=label, style=style, mark=kit.Safe(""), icon=kit.Safe(""), **more)
@@ -647,24 +810,69 @@ def demo(kind: str, t: dict) -> str:
     return p("empty", text=u["d_empty"])
 
 
-def frame_demo(frame: dict, t: dict) -> str:
+# What the picture of a frame shows when the frame does not say: the first of these the project lists, and nothing
+# the project does not list. A product that has no table is not shown one.
+FRAME_SHOWS = {"app": ("table", "card"), "plain": ("field", "card"), "bare": ("card",), "mobile": ("card", "button")}
+SHOWN_WIDE, SHOWN_HIGH = 1096, 640     # the room the guide has for the picture of a frame
+
+
+def frame_size(frame: dict) -> str:
+    """The size a frame is drawn at in the guide: its own when it gives one, else a piece of the usual size."""
+    if frame.get("width") and frame.get("height"):
+        return f'width:{frame["width"]}px; height:{frame["height"]}px' + ("; overflow:hidden" if frame.get("scroll") is False else "")
+    edge = "border-left:1px solid #d5dde3; border-right:1px solid #d5dde3"
+    return f"width:375px; height:560px; margin:0 auto; {edge}" if frame["kind"] == "mobile" else "height:420px"
+
+
+def frame_picture(frame: dict, t: dict, listed: tuple = ()) -> str:
+    """The picture of a frame as the guide shows it. A frame with a size is drawn whole at that size and made smaller to
+    fit the page, so that the proportions of the surface are seen; one with type or shape of its own is drawn with them."""
+    drawn, under = str(frame_demo(frame, t, listed)), kit.frame_class(frame)
+    if frame.get("width") and frame.get("height"):
+        wide, high = frame["width"], frame["height"]
+        scale = min(1, SHOWN_WIDE / wide, SHOWN_HIGH / high)
+        return (f'<div style="width:{round(wide * scale)}px; height:{round(high * scale)}px; overflow:hidden; margin:0 auto; outline:1px solid #d5dde3">'
+                f'<div class="{under}" style="width:{wide}px; height:{high}px; transform:scale({scale:.4f}); transform-origin:0 0">{drawn}</div></div>')
+    return f'<div class="{under}">{drawn}</div>' if under else drawn
+
+
+def frame_facts(frame: dict) -> str:
+    """What a frame has of its own, beside its name: the size of its surface, whether it scrolls, its type and shape."""
+    facts = [f'{frame["width"]} × {frame["height"]} px'] if frame.get("width") and frame.get("height") else []
+    own = dict(frame.get("font") if isinstance(frame.get("font"), dict) else {}, **(frame.get("shape") if isinstance(frame.get("shape"), dict) else {}))
+    names = {"size": "font.size"}
+    facts += [f"{names.get(name, 'shape.' + name)} {value}px" for name, value in own.items()]
+    return " · ".join(facts)
+
+
+def frame_demo(frame: dict, t: dict, listed: tuple = ()) -> str:
+    """A frame with a little of the product in it: the title and the components the frame names under 'sample', else
+    the title of the project's sample and the components a frame of its kind usually holds, of those the project lists."""
     kind = frame["kind"]
     entries = nav_entries(frame)
     current = entries[0]["label"] if entries else ""
     brand = str(frame.get("brand") or html.unescape(t["d_brand"]))
     shown = dict(frame, user=frame.get("user") or html.unescape(t["d_user"])) if kind == "app" else frame
-    if kind == "app":
-        body = (f'<div class="ui-row ui-row--between"><h1 class="ui-h1">{t["d_title"]}</h1>'
-                f'<button class="ui-button ui-button--primary">{t["d_save"]}</button></div>{demo("table", t)}')
-        return kit.frame(KIT, shown, current, body, "height:420px", brand)
-    if kind == "bare":
-        return kit.frame(KIT, shown, current, f'<h1 class="ui-h1">{t["d_title"]}</h1>{demo("card", t)}', "height:420px", brand)
-    if kind == "plain":
-        body = (f'<div class="ui-card"><div class="ui-stack"><h1 class="ui-h1">{t["d_entry"]}</h1>{demo("field", t)}'
-                f'<button class="ui-button ui-button--primary">{t["d_save"]}</button></div></div>')
-        return kit.frame(KIT, shown, current, body, "height:420px", brand)
-    body = f'<h1 class="ui-h1">{t["d_title"]}</h1>{demo("card", t)}{demo("button", t)}'
-    return kit.frame(KIT, shown, current, body, "width:375px; height:560px; margin:0 auto; border-left:1px solid #d5dde3; border-right:1px solid #d5dde3", brand)
+    given = frame.get("sample") if isinstance(frame.get("sample"), dict) else {}
+    named = isinstance(given.get("components"), list)
+    if named:
+        shows = [name for name in given["components"] if name in listed]
+    else:
+        shows = [name for name in FRAME_SHOWS[kind] if name in listed][:2 if kind == "mobile" else 1]
+    title = f'<h1 class="ui-h1">{html.escape(given["title"]) if given.get("title") else t["d_title"]}</h1>'
+    inner = "".join(str(demo(name, t)) for name in shows)
+    save = f'<button class="ui-button ui-button--primary">{t["d_save"]}</button>' if "button" in listed and not named else ""
+    if kind == "app" and save:
+        title = f'<div class="ui-row ui-row--between">{title}{save}</div>'
+    if kind == "plain":     # one block in the middle of the surface
+        body = f'<div class="ui-card"><div class="ui-stack">{title}{inner}{save if "field" in shows else ""}</div></div>'
+        return kit.frame(KIT, shown, current, body, frame_size(frame), brand)
+    return kit.frame(KIT, shown, current, title + inner, frame_size(frame), brand)
+
+
+def component_name(entry: dict, labels: dict) -> str:
+    """What a component is called: the plugin's word for one it draws, the project's for one of its own."""
+    return str(labels.get("c_" + entry["kind"]) or entry.get("name") or entry["kind"])
 
 
 def taken_from(part: dict, name: str) -> str:
@@ -687,6 +895,9 @@ def shape_rows(tokens: dict, labels: dict) -> list[tuple[str, str, str]]:
 def render(data: dict, labels: dict, css: str) -> str:
     KIT.clear()
     KIT.update(data.get("kit") or {})
+    OWN.clear()
+    OWN.update({entry["kind"]: entry for entry in data["components"] if entry["kind"] not in COMPONENTS})
+    listed = tuple(entry["kind"] for entry in data["components"])
     project, tokens = data["project"], data["tokens"]
     status = project.get("status", "draft")
     state = f'<span class="pill {status}">{html.escape(labels["status_" + status])}</span>'
@@ -706,18 +917,25 @@ def render(data: dict, labels: dict, css: str) -> str:
         rows.append(f'<tr><td><code>{front}</code> / <code>{back}</code></td><td><span style="padding:3px 10px; border-radius:4px; '
                     f'color:{value_of(tokens["color"][front])}; background:{value_of(tokens["color"][back])}">{html.escape(labels["sample_text"])}</span></td>'
                     f'<td class="{"ok" if ratio >= 4.5 else "low"}">{ratio:.2f}:1</td></tr>')
-    comps = "".join(f'<h3>{html.escape(labels["c_" + entry["kind"]])} <code>{entry["kind"]}</code></h3>'
-                    f'<p class="note">{inline(entry["use"])}</p><div class="demo ui">{demo(entry["kind"], labels)}</div>'
+    takes = lambda entry: ('<table class="plain"><tbody>' + "".join(
+        f"<tr><td><code>{html.escape(str(name))}</code></td><td>{inline(text)}</td></tr>" for name, text in entry["takes"].items())
+                           + "</tbody></table>") if entry.get("takes") else ""
+    comps = "".join(f'<h3>{html.escape(component_name(entry, labels))} <code>{entry["kind"]}</code></h3>'
+                    f'<p class="note">{inline(entry["use"])}</p>{takes(entry)}<div class="demo ui">{demo(entry["kind"], labels)}</div>'
                     for entry in data["components"])
-    frames = "".join(f'<h3>{inline(frame["name"])} <code>{frame["key"]}</code></h3><p class="note">{inline(frame["use"])}</p>'
-                     f'<div class="stage">{frame_demo(frame, labels)}</div>' for frame in data["frames"])
+    surface = lambda frame: f' <span class="note">{html.escape(frame_facts(frame))}</span>' if frame_facts(frame) else ""
+    frames = "".join(f'<h3>{inline(frame["name"])} <code>{frame["key"]}</code>{surface(frame)}</h3><p class="note">{inline(frame["use"])}</p>'
+                     f'<div class="stage">{frame_picture(frame, labels, listed)}</div>' for frame in data["frames"])
+    shown_on = "".join(f'<li>{inline(entry.get("what", ""))}' + (f'<br><span class="note">{inline(entry["operated_by"])}</span>' if entry.get("operated_by") else "")
+                       + "</li>" for entry in project.get("shown_on") or [])
     return (f'<!doctype html>\n<html lang="{html.escape(str(project["lang"]))}">\n<head>\n<meta charset="utf-8">\n'
             f'<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>{html.escape(project["title"])}</title>\n'
             f'<style>{PAGE_CSS}</style>\n<style>{in_style(css)}</style>\n</head>\n<body>\n<main class="sheet">\n'
             f'<p class="kind">{html.escape(labels["document"])}</p><h1>{html.escape(project["title"])}</h1>\n'
             f'<dl class="meta"><dt>{html.escape(labels["summary"])}</dt><dd>{inline(project["summary"])}</dd>'
             f'<dt>{html.escape(labels["status"])}</dt><dd>{state}</dd>'
-            f'<dt>{html.escape(labels["basis"])}</dt><dd><ul style="margin:0; padding-left:18px">{basis}</ul></dd></dl>\n'
+            + (f'<dt>{html.escape(labels["shown_on"])}</dt><dd><ul style="margin:0; padding-left:18px">{shown_on}</ul></dd>' if shown_on else "")
+            + f'<dt>{html.escape(labels["basis"])}</dt><dd><ul style="margin:0; padding-left:18px">{basis}</ul></dd></dl>\n'
             + (f'<h2>{html.escape(labels["open_title"])} <span class="pill draft">{len(waiting(data))}</span></h2>'
                f'<p class="note">{html.escape(labels["open_note"])}</p><table class="plain"><tbody>'
                + "".join(f'<tr><td><code>{html.escape(item["id"])}</code></td><td><b>{inline(item.get("title", ""))}</b><br>'
@@ -727,9 +945,9 @@ def render(data: dict, labels: dict, css: str) -> str:
             + f'<h2>{html.escape(labels["colors"])}</h2><div class="swatches">{"".join(swatches)}</div>\n'
             f'<h3>{html.escape(labels["contrast"])}</h3><p class="note">{html.escape(labels["contrast_note"])}</p>'
             f'<table class="plain"><tbody>{"".join(rows)}</tbody></table>\n'
-            f'<h2>{html.escape(labels["type_and_shape"])}</h2><div class="demo ui"><div class="ui-stack"><div class="ui-h1">{html.escape(labels["d_title"])} (h1)</div>'
-            f'<div class="ui-h2">{html.escape(labels["d_title"])} (h2)</div><div>{html.escape(labels["d_help"])}</div>'
-            f'<div class="ui-small ui-muted">{html.escape(labels["d_help"])}</div></div></div>'
+            f'<h2>{html.escape(labels["type_and_shape"])}</h2><div class="demo ui"><div class="ui-stack"><div class="ui-h1">{labels["d_title"]} (h1)</div>'
+            f'<div class="ui-h2">{labels["d_title"]} (h2)</div><div>{labels["d_help"]}</div>'
+            f'<div class="ui-small ui-muted">{labels["d_help"]}</div></div></div>'
             '<table class="plain"><tbody>'
             + "".join(f'<tr><td><code>{name}</code></td><td><code>{html.escape(value)}</code></td><td>{inline(source)}</td></tr>'
                       for name, value, source in shape_rows(tokens, labels)) + "</tbody></table>\n"
@@ -741,7 +959,13 @@ def render(data: dict, labels: dict, css: str) -> str:
 def render_md(data: dict, labels: dict) -> str:
     project, tokens = data["project"], data["tokens"]
     out = [f"# {project['title']}", "", f"<!-- {labels['generated']} -->", "", str(project["summary"]), "",
-           f"- {labels['status']}: {labels['status_' + project.get('status', 'draft')]}", "", f"## {labels['basis']}", ""]
+           f"- {labels['status']}: {labels['status_' + project.get('status', 'draft')]}", ""]
+    if project.get("shown_on"):
+        out += [f"## {labels['shown_on']}", ""]
+        for entry in project["shown_on"]:
+            out += [f"- {entry.get('what', '')}"] + ([f"  - {entry['operated_by']}"] if entry.get("operated_by") else [])
+        out.append("")
+    out += [f"## {labels['basis']}", ""]
     out += [f"- {entry.get('what', '')}" + (f" (`{entry['ref']}`)" if entry.get("ref") else "") for entry in project["basis"]]
     out += ["", f"## {labels['colors']}", "", f"| {labels['h_token']} | {labels['h_value']} | {labels['h_source']} |", "|---|---|---|"]
     for name, token in tokens["color"].items():
@@ -751,9 +975,12 @@ def render_md(data: dict, labels: dict) -> str:
     out += ["", f"## {labels['type_and_shape']}", "", f"| {labels['h_token']} | {labels['h_value']} | {labels['h_source']} |", "|---|---|---|"]
     out += [f"| `{name}` | `{value}` | {source} |" for name, value, source in shape_rows(tokens, labels)]
     out += ["", f"## {labels['components']}", ""]
-    out += [f"- `{entry['kind']}` {labels['c_' + entry['kind']]}: {entry['use']}" for entry in data["components"]]
+    for entry in data["components"]:
+        out.append(f"- `{entry['kind']}` {component_name(entry, labels)}: {entry['use']}")
+        out += [f"  - `{name}`: {text}" for name, text in (entry.get("takes") or {}).items()]
     out += ["", f"## {labels['frames']}", ""]
-    out += [f"- `{frame['key']}` {frame['name']}: {frame['use']}" for frame in data["frames"]]
+    out += [f"- `{frame['key']}` {frame['name']}" + (f" ({frame_facts(frame).replace(' × ', ' x ').replace(' · ', ', ')})" if frame_facts(frame) else "")
+            + f": {frame['use']}" for frame in data["frames"]]
     if waiting(data):
         out += ["", f"## {labels['open_title']}", ""]
         out += [f"- `{item['id']}` {item.get('title', '')} ({', '.join(map(str, item.get('waiting_on') or []))})" for item, _ in waiting(data)]
@@ -962,8 +1189,8 @@ def _index_again() -> None:
 # Where a source document holds names the author chose, not fields. Under the keys of UNREAD_MAPS the names are
 # chosen and what they hold is checked; under the keys of UNREAD_FREE everything is data of the author.
 # UNREAD_NOTES are fields the references give that no script reads: a note for whoever writes the document.
-UNREAD_MAPS = ("color",)
-UNREAD_FREE = ("labels", "icons")
+UNREAD_MAPS = ("color", "takes")
+UNREAD_FREE = ("labels", "icons", "sample")
 UNREAD_NOTES = ()
 
 # --- fields that no script of this skill reads: the same lines in every render_spec.py (tools/unknown_fields_everywhere.py) ---
@@ -1113,6 +1340,12 @@ def main() -> None:
     lang = str(data["project"].get("lang") or "en")
     labels = load_labels(lang) or {}
     labels.update(data["project"].get("labels") or {})
+    for name in ("shown_on",):      # a label a project with labels of its own may not have yet: the English word until it does
+        labels.setdefault(name, (load_labels("en") or {}).get(name, name))
+    sample = data["project"].get("sample")
+    # The words of the project take the place of the built-in ones. They stand escaped, as every word the guide draws.
+    labels.update({"d_" + name: html.escape(text, quote=False) for name, text in (sample if isinstance(sample, dict) else {}).items()
+                   if name in SAMPLE and isinstance(text, str)})
     missing = sorted(set(load_labels("en") or {}) - set(labels))
     if missing:
         fail([f"labels for language '{lang}' lack: {', '.join(missing)}. Give them in a 'labels' object in "

@@ -109,7 +109,14 @@ by ten so that a screen can be put between two later. An id is never reused.
   hidden under which condition, where the cursor starts.
 - `notes`: what a developer must know and no table holds.
 - **Items.** `kind` is `display`, `input`, `password`, `number`, `date`, `select`,
-  `textarea`, `checkbox`, `radio`, `badge` or `link`. `required`, `rules` (sentences),
+  `textarea`, `checkbox`, `radio`, `badge` or `link`, or the kind of a component of the
+  project's own that the common UI design lists (`components.json` there, with a `name`).
+  Such an item says in `io` whether the person gives it a value, only reads it or both,
+  gives what the component takes under `with` (`"with": { "steps": [ ... ] }`, the names
+  under `takes` of the component), and is drawn by the part of the project, or as a box
+  with the name of the component while it has no part. When a screen holds something that
+  none of the kinds is, do not make it a `display` with a note: have the component added
+  to the common UI design first. `required`, `rules` (sentences),
   `options` or `options_from` for a choice, `source` (the entity and attribute of the
   database design it shows or fills, written `entity.attribute` with the keys of that
   design, such as `order.order_no`; the renderer warns when the database design has no

@@ -16,7 +16,10 @@
     "kind": "plain",
     "name": "Entry",
     "brand": "Shop",
-    "use": "Sign-up, login and other single-form screens."
+    "use": "Sign-up, login and other single-form screens.",
+    "sample": {
+      "title": "Sign in"
+    }
   },
   {
     "key": "shop_mobile",
@@ -28,6 +31,18 @@
       "Home",
       "Orders",
       "Me"
-    ]
+    ],
+    "width": 375,
+    "height": 760,
+    "shape": {
+      "control_height": 44
+    },
+    "sample": {
+      "title": "Order A-2026-0012",
+      "components": [
+        "order_steps",
+        "card"
+      ]
+    }
   }
 ]
