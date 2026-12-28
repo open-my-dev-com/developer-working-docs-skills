@@ -14,6 +14,16 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
+## Next
+
+- **The name of the project.** Changed: `docs/index.html` lists each document by the name of its kind and carries
+  the name of the project at its head, taken from `docs/devdocs.json` and no longer from the title of the
+  requirements specification. Find: `devdocs.py project` prints the name recorded, the wordings the titles of the
+  documents carry, and the documents whose title carries another name. Do: when no name is recorded, show the user
+  the wordings and ask what the project is called, then `devdocs.py project --set "NAME"` with their answer. Do
+  not choose one yourself and do not take the name of the folder. Where a title carries another name, tell the
+  user; change `title` in that document's `source/project.json` and render it again only on their word.
+
 ## 1.1.4
 
 - **The list of the unit test specifications.** Changed: the row of a specification shows the points of its

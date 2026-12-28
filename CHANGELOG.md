@@ -3,6 +3,23 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## Next
+
+- The page that lists the documents (`docs/index.html`) names each document by its kind: requirements
+  specification, decisions needed, screen design and so on, the same in every project. Until now an entry was the
+  title of the document, which is written for each document alone, so the entries of one project differed: the
+  name of the project alone, the name with the document after a colon, another wording of the name, or no name at
+  all. A page inside a document (a screen, a test specification, an API) keeps its number and name. (#27)
+- The head of that list is the name of the project as the user gave it. It was the title of the requirements
+  specification. `devdocs.py project` prints the name recorded and the wordings the documents carry in their
+  titles, and `devdocs.py project --set "NAME"` records what the user answered in `docs/devdocs.json`. While no
+  name is recorded the head names no project, and the session start and `devdocs.py index` say so and tell the
+  agent to ask. The name is never taken from the folder, the repository or the most frequent title. A document
+  whose title carries another name is listed and is changed only on the user's word. (#27)
+- The titles of the examples have one form, `Online shop: <the document>`. Five were `Online shop renewal` and
+  four were `Decisions needed`, and an agent writes the form it sees there. `tools/list_names.py` checks the
+  list, the name of the project and the titles of the examples. (#27)
+
 ## 1.1.4
 
 - The list of the unit test specifications says what each one verifies. Its column was empty for a specification

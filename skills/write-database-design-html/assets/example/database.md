@@ -1,4 +1,4 @@
-# Online shop renewal
+# Online shop: database design
 
 Database Design · [HTML](database.html)
 

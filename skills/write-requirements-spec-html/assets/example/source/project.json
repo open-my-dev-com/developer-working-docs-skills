@@ -1,6 +1,6 @@
 {
   "lang": "en",
-  "title": "Online shop renewal",
+  "title": "Online shop: requirements specification",
   "summary": "Defines what the renewed online shop must do for members, guests and administrators, as agreed with the customer.",
   "scope_in": [
     "Membership, orders, and the parts of payment visible to the shop"

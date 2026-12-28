@@ -22,12 +22,30 @@ answers in a few lines.
 `index` also writes `docs/index.html`, the page a person opens to move between the rendered
 documents: a list of them on the left, the chosen one on the right, and a second one beside it
 when two are to be read together (requirements next to the decisions, for example). It lists
-every rendered page except mock-ups, under the title the page has. After a document was
-rendered for the first time, run `index` so that it appears there, and give the user
-`docs/index.html` as the place to open. A file of that name that this skill did not write is
-left alone. In the list, the pages of one document (its screens, the specifications of one
-kind of test) are one line that opens on a click, and a box finds a page by its number or
-name.
+every rendered page except mock-ups. The main page of a document stands there under the name
+of its kind (requirements specification, screen design), the same in every project, and not
+under the title somebody gave it; a page inside a document (a screen, a test specification,
+an API) stands under its number and name. After a document was rendered for the first time,
+run `index` so that it appears there, and give the user `docs/index.html` as the place to
+open. A file of that name that this skill did not write is left alone. In the list, the pages
+of one document (its screens, the specifications of one kind of test) are one line that
+opens on a click, and a box finds a page by its number or name.
+
+The head of that list is the name of the project, and **the name is the user's to give**.
+While none is recorded the head names no project, and the session start says so with the
+wordings the documents carry in their titles.
+
+```bash
+python3 <skill-dir>/scripts/devdocs.py project                      # the name recorded, and what the documents carry
+python3 <skill-dir>/scripts/devdocs.py project --set "Online shop"  # what the user answered
+```
+
+- Show the user the wordings and ask what the project is called. Record only what they
+  answer. Do not pick the wording most documents carry, and do not take the name of the
+  folder or of the repository: a name that looks obvious to you may be a working title.
+- A document whose title carries another name is listed by `project`. Tell the user; the
+  title may be meant as it is. Change one only on their word, in `title` of that document's
+  `source/project.json`, and render the document again.
 
 `index` also writes the list of the unit, integration and system test specifications,
 `docs/test/<kind>/<kind>.html`: one row per specification with what it verifies, its number

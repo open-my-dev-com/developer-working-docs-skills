@@ -1,4 +1,4 @@
-# Online shop renewal
+# Online shop: requirements specification
 
 Requirements Specification · [HTML](requirements.html)
 
