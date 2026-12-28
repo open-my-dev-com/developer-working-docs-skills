@@ -18,6 +18,9 @@ Kinds: `button`, `link`, `field`, `input`, `select`, `textarea`, `checkbox`, `ra
 `table`, `card`, `tabs`, `alert`, `toast`, `badge`, `modal`, `pagination`, `breadcrumb`, `toolbar`,
 `empty`.
 
+These are what a form, a list and a message are made of. What the product is made of
+besides is listed as a component of the project's own (below).
+
 How a message reaches the user is decided here, once, in the `use` of `field` (errors of
 one item), `alert` (at the top of the content), `toast` and `modal`: which kind of message
 goes which way. The screen designs then only say which way each message is shown.
@@ -55,5 +58,43 @@ look like the product. It is not a place to design.
 Do not list a component because products usually have it. Start from what the requirements
 and processes call for (a list to search needs `toolbar`, `table`, `pagination`, `empty`; a
 form needs `field` and its inputs; something that cannot be undone needs `modal`) and add a
-kind when a screen first needs it. The `use` rule is what keeps two people from solving the
-same thing two ways; write it so that it decides a real case.
+kind when a screen first needs it. A product that has no form lists no `field`, and one
+that nobody operates lists no `button`. The `use` rule is what keeps two people from
+solving the same thing two ways; write it so that it decides a real case.
+
+## Components of the project's own
+
+A product is often made of things that are none of the kinds above: the steps something
+goes through, a reading, a place that holds one of several things, a number that is called
+out. **Do not force such a thing into a kind above, and do not leave it out because no
+kind exists.** List it under a kind you name:
+
+```json
+{ "kind": "order_steps", "name": "Order steps",
+  "use": "Where an order stands, on the order detail of the shop. An order has five steps at most.",
+  "takes": { "steps": "The steps in their order, each with `label`, and with `done` or `current` set to true." },
+  "sample": { "steps": [ { "label": "Ordered", "done": true }, { "label": "Paid", "current": true }, { "label": "Shipped" } ] } }
+```
+
+- `kind`: a name of your own, in lowercase letters, digits and `_`. It is not a kind above
+  and not a word the screen design uses for its items and blocks (`display`, `number`,
+  `date`, `form`, `details`, `area`, `stage` and the like); the render says so.
+- `name`: what people call it. `use`: the rule, as for every component.
+- `takes`: what a screen gives the component besides the label and the value of its item,
+  each name with a text that says what it is. Leave it out when a label and a value are
+  enough. The guide lists it, so that whoever designs a screen knows what to give.
+- `sample`: what the guide draws it with: `label`, `value`, `tone`, `disabled`, and what it
+  names under `takes`. A value is a text, a number, `true` or `false`, or a list of those
+  or of objects that hold those. Take the sample from this project.
+
+How it is drawn is a part of the same name in `kit.html` (`kit.md`), with its style in
+`extra.css`. **Until it has a part it is drawn as a box that carries its name and its
+value**, so screens can place the component before anybody drew it. Say so when you show
+the guide: the box is a place holder, not a design.
+
+A screen places it as an item whose `kind` is this kind and gives it what it takes under
+`with` (the screen design skill, `references/source.md`).
+
+Ask what the product is made of before you list anything, and name the components with
+the user's words. A kind is added for a thing the product has, not for a thing a kind of
+product is known to have.

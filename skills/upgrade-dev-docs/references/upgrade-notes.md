@@ -14,6 +14,27 @@ note: put `(replaced in 0.7.0)` right after its title. A project that jumps from
 earlier version to 0.7.0 or later is then not asked for work the later version undoes; a
 project that stops in between still is.
 
+## Next
+
+- **The words of the guide of the common UI design.** Changed: the guide no longer draws its components with the
+  words of a shop; without `sample` in `docs/design/ui/source/project.json` it shows words that belong to no
+  product. Find: render the common UI design and read the warning about `sample`. Do: take a title, a label and a
+  value (and further words as needed) from the requirements and screens of the project, show them to the user, and
+  write what they agree to under `sample`. Do not copy the words of the example. A project that gives its own
+  `labels` for another language may take `d_entry` out, which is no longer drawn.
+- **What the product is shown on.** Changed: `project.json` of the common UI design has `shown_on`, and the render
+  warns while it is missing. Do: ask the user what the product is shown on, from how far it is read and how it is
+  operated, and record one entry per surface (`what`, `operated_by`). Where the answer shows that the size of type
+  or of the controls does not fit, tell the user; a change of a token is theirs to decide. A project with its own
+  `labels` adds `shown_on`; until then the English word is shown.
+- **Components of the project's own.** Changed: `components.json` takes kinds the project names, and a screen
+  places them as items. Find: screens where a `display` item, an `area` or a note stands for something none of the
+  built-in kinds is. Do: nothing unless the user wants it. With their word, list the component in the common UI
+  design (`references/components.md` there), render it, and give the items that kind.
+- **The size of a frame.** Changed: a frame of the common UI design may give `width` and `height`. Find: frames
+  whose screens all give the same `width` and `height`. Do: with the user's word, move the size to the frame and
+  take it off the screens; the mock-ups stay the same.
+
 ## 1.1.4
 
 - **The list of the unit test specifications.** Changed: the row of a specification shows the points of its

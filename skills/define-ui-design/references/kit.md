@@ -42,6 +42,24 @@ the part you need into `source/kit.html` and change it:
   (`frame_top`, `frame_side`, `frame_plain`, `frame_mobile`, `page_tabs`, `tab_bar`) and
   `icon`.
 
+**A component of the project's own** (`components.md`) is drawn by a part named after its
+kind. There is no default to copy; write it:
+
+```html
+<template data-part="order_steps">
+<ol class="ui-steps">{{#steps}}<li class="ui-step{{#done}} is-done{{/done}}{{#current}} is-current{{/current}}">{{label}}</li>{{/steps}}</ol>
+</template>
+```
+
+- It is given `name` (of the component), `label` and `value` (of the item of the screen),
+  `tone`, `disabled`, and what the component names under `takes`. Inside a list it is given
+  the names the entries of the list have in the component's `sample`.
+- The component is listed in `components.json` first; a part for a kind that is not listed
+  there is refused. The rules above hold for it as for every part.
+- Its classes start with `ui-` and are styled in `extra.css`, from the tokens
+  (`var(--ui-primary)`, `var(--ui-space)`), so that a change of a token reaches it.
+- Without a part the component is drawn as a box with its name and value.
+
 **For a product that is already built**, this is where its components are taken over. For
 each component the product has, read its code (the markup it renders and the classes on
 it), and when the default part does not draw the same thing, write the part: the user box

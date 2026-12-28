@@ -34,19 +34,38 @@ Ask, before proposing anything:
 A product that runs already has its design: it is in the code. **Read `references/built-product.md` before you
 propose anything, and propose only what the code leaves open.**
 
+## What the product is shown on
+
+Before colours and components, settle what the product is shown on and how a person
+operates it. **Ask. Do not take a screen on a desk, a pointer and a keyboard for granted,**
+and do not take any other kind of product for granted in their place. The rest of the
+design follows from the answers:
+
+| Ask | It decides |
+|---|---|
+| What it is shown on and how large that is: one surface or several, a size that is fixed or one that varies | The frames and their size (`references/frames.md`) |
+| From how far it is read, and in what light | The size of type, and how much contrast is enough (`references/tokens.md`) |
+| How a person operates it: with what, how precisely, or not at all | The height of what is pressed, and which components the product has at all |
+| What its screens are made of | Whether the built-in components are enough or the project names its own (`references/components.md`) |
+
+Record the answers in `shown_on` of `project.json`, one entry per surface, in the user's
+words. When neither the requirements nor the user can say, it is a requirement that is
+missing (see below); do not fill it with what products usually are.
+
 ## Settle it in conversation
 
 The design is worked out by talking with the user, the same way the other documents are.
 You do not hand over a finished look to accept or reject.
 
 - **Read first.** What the customer gave (the guide, the design file, the existing product)
-  and what the requirements and processes say the product is: who uses it, on what device,
-  for how long at a time. An admin site used all day and a shop opened on a phone want
+  and what the requirements and processes say the product is: who uses it, on what it is
+  shown, for how long at a time. Something worked on all day at a desk, something opened
+  for a minute in the hand and something read in passing from across a room want
   different things.
-- **Ask a few things at a time**, the most deciding first: who uses it and on which
-  devices; whether there is a brand to follow; what it should feel like, in their words or
-  by products they point to; anything it must not look like. Let each answer decide the
-  next question.
+- **Ask a few things at a time**, the most deciding first: who uses it, on what and how
+  (the table above); whether there is a brand to follow; what it should feel like, in their
+  words or by products they point to; anything it must not look like. Let each answer
+  decide the next question.
 - **Show, then ask.** Colours and spacing are hard to judge in words. After the first
   answers render a draft and let the user react to the guide; ask about what they see.
 - **Recommend, with the reason and what it costs**, and let the user decide. "A side menu
@@ -64,7 +83,7 @@ You do not hand over a finished look to accept or reject.
 Working out the look often shows that the requirements do not say something the design
 depends on: whether members use it on a phone, whether staff with different roles see
 different menus, which languages it must be shown in, whether it has to be usable with a
-keyboard or a screen reader. **Do not decide such a thing as a matter of design.** It is a
+keyboard or a screen reader, what it is shown on and how it is operated. **Do not decide such a thing as a matter of design.** It is a
 requirement that is missing.
 
 Stop on that point, say what is missing and why the design needs it, and have it settled
@@ -118,6 +137,11 @@ write, every time, and do not write a field from memory.**
   "lang": "en",
   "status": "draft",
   "summary": "The colours, type, components and page frames every screen is drawn with.",
+  "shown_on": [
+    { "what": "The admin site: a desk screen 1280 px wide or more, read at arm's length.", "operated_by": "Staff, with a keyboard and a pointer." },
+    { "what": "The shop: a phone 375 px wide, held in the hand.", "operated_by": "Members, by touch with one thumb." }
+  ],
+  "sample": { "title": "Order list", "label": "Order number", "value": "A-2026-0012", "help": "Shown on the order and on the receipt." },
   "basis": [
     { "what": "Customer brand guide 2026: brand colour and typeface", "ref": "docs/inbox/brand-guide-2026.pdf" },
     { "what": "Everything the guide does not cover is proposed by the project team." }
@@ -128,6 +152,21 @@ write, every time, and do not write a field from memory.**
 `basis` is required and honest: what the design was taken from, and what was not given and
 is therefore proposed. `status` becomes `confirmed`, with `confirmed_by` and
 `confirmed_on`, only when the user says the customer agreed.
+
+`shown_on` lists each surface the product is shown on: `what` (the surface, its size, from
+how far it is read) and `operated_by` (how a person operates it, or that nobody does). The
+render warns while it is missing.
+
+`sample` gives the words the guide draws its components with, so that the customer
+confirms a guide that shows their own product. **Take them from the requirements and the
+screens of this project, show them to the user, and write what they agree to.** Give
+`title`, `label` and `value` first; the others are `placeholder`, `help`, `long`, `error`,
+`info`, `success`, `warning`, `save`, `cancel`, `delete`, `more`, `search`, `option`,
+`state`, `amount`, `done`, `waiting`, `failed`, `new`, `confirm`, `confirm_text`, `home`,
+`empty`, `brand` and `user`. A word that is left out is drawn with a word that belongs to
+no product ("Title of the screen"), and the render warns while `title`, `label` or `value`
+is missing. Do not fill them with the words of another business, and do not copy the ones
+of the example.
 
 ## Render and confirm
 
@@ -189,4 +228,8 @@ deliverable.
   file; a change to it is a proposal shown beside the present value.
 - Do not embed font files or other licensed assets.
 - Do not add components or frames no screen needs yet.
+- Do not bend the product into the built-in components. What a screen holds that is not a
+  form, a list or a message is a component of the project's own (`references/components.md`).
+- Do not settle the surface, the distance or the way of operating by what products usually
+  are. Ask, and record the answer in `shown_on`.
 - Do not edit `ui.css`, `ui.html` or `ui.md`.

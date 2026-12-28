@@ -1,0 +1,4 @@
+.ui-steps{display:flex; gap:calc(var(--ui-space)*2); margin:0; padding:0; list-style:none}
+.ui-step{flex:1; padding-top:calc(var(--ui-space)*2); border-top:3px solid var(--ui-border); color:var(--ui-muted); font-size:.86em}
+.ui-step.is-done{border-top-color:var(--ui-primary); color:var(--ui-text)}
+.ui-step.is-current{border-top-color:var(--ui-primary); color:var(--ui-primary); font-weight:700}

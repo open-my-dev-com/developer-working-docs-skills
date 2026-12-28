@@ -3,6 +3,28 @@
 The version is the one in the plugin manifests (`python3 tools/version.py`). Users who installed the plugin
 receive a change when the version changes.
 
+## Next
+
+- The guide of the common UI design shows the project's own words. It drew every component and frame with words of
+  the plugin ("Order list", "Order number"), the same in every project. `sample` in `project.json` gives the words
+  now, taken from the requirements and the screens of the project and agreed with the user. A word that is left out
+  is drawn with one that belongs to no product ("Title of the screen"), in all thirteen languages, and the render
+  warns while the title, the label or the value is missing. (#28)
+- A project lists components of its own. `components.json` took nineteen kinds, those a form and a list are made
+  of, and refused any other, so a product made of other things could not write them down. An entry under a kind
+  the project names has a `name`, the rule for its use, what a screen gives it (`takes`) and a `sample`. It is drawn
+  by a part of that name in `kit.html`, and as a box with its name while it has no part. A screen places it as an
+  item of that kind, gives it what it takes under `with`, and says in `io` whether it is given or read. (#28)
+- A frame gives the size of its surface, `width` and `height`. The size came from the kind of frame, so a product
+  with another display repeated its size on every screen. The mock-ups of the screens in the frame are drawn at that
+  size and the guide shows it. The picture of a frame in the guide shows only components the project lists, or the
+  ones the frame names under `sample`; it showed a table, a card and a save button in every project. (#28)
+- `shown_on` in `project.json` records what the product is shown on and how it is operated, one entry per surface.
+  The skill asks this first and takes no kind of product for granted; the render warns while it is missing. The
+  limits of the tokens are wide enough for a display read from across a room and for a small panel (body text 6 to
+  96 px, where it was 12 to 20), and still refuse a slip of the hand. `tools/ui_of_the_project.py` checks all of
+  this with a display that nobody operates. (#28)
+
 ## 1.1.4
 
 - The list of the unit test specifications says what each one verifies. Its column was empty for a specification

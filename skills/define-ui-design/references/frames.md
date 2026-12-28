@@ -18,7 +18,27 @@ The frames: what surrounds the content of a screen. Read it before you write or 
 `bare` (nothing but the screen itself: a full-screen view, a display, a window without
 the product's menus) or `mobile` (a phone-width column, with a tab bar when `nav` is
 given). Every screen names
-the frame it sits in, so define one per kind of place the product has, no more.
+the frame it sits in, so define one per kind of place the product has, no more. The kind
+says what stands around the content, not what the product is: a `bare` frame with a size
+is any surface with nothing around it.
+
+A frame gives the size of its surface when the surface has one, `width` and `height` in
+px, together:
+
+```json
+{ "key": "display", "kind": "bare", "name": "Counter display", "use": "The display above the pick-up counter.",
+  "width": 1920, "height": 1080, "sample": { "title": "Orders ready", "components": ["order_call"] } }
+```
+
+- `width`, `height`: the mock-up of every screen in the frame is drawn at this size, and
+  the guide shows it beside the name. Leave both out for a surface whose size varies; the
+  size usual for the kind is then used (1280 by 800 for `app` and `plain`, 1280 by 720 for
+  `bare`, 375 by 760 for `mobile`), and one screen may still give its own. Take the size
+  from `shown_on` of `project.json`; do not guess one.
+- `sample`: what the picture of the frame in the guide shows: `title`, and `components`,
+  the kinds of `components.json` drawn under it. Without it the picture shows the title of
+  the project's sample and one or two components a frame of its kind usually holds, of
+  those the project lists. Nothing the project does not list is drawn.
 
 An `app` frame can be shaped like the product it is for:
 

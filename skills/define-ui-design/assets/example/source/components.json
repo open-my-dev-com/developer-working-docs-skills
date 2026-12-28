@@ -62,5 +62,32 @@
   {
     "kind": "link",
     "use": "A value in a table that opens its detail."
+  },
+  {
+    "kind": "order_steps",
+    "name": "Order steps",
+    "use": "Where an order stands, on the order detail of the shop. An order has five steps at most.",
+    "takes": {
+      "steps": "The steps in their order, each with `label`, and with `done` or `current` set to true."
+    },
+    "sample": {
+      "steps": [
+        {
+          "label": "Ordered",
+          "done": true
+        },
+        {
+          "label": "Paid",
+          "done": true
+        },
+        {
+          "label": "Shipped",
+          "current": true
+        },
+        {
+          "label": "Delivered"
+        }
+      ]
+    }
   }
 ]

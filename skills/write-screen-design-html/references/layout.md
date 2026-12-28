@@ -31,8 +31,10 @@ shape is fixed. Put the same blocks into its regions; items and actions keep the
 numbers. A region `at` `fill` covers the whole stage and is written first; the others
 sit over it. Apart from that, keep regions clear of each other (give them a `width`): the
 renderer does not know where two of them meet, so look at the picture. Use an `area` for the part no block can draw, and write the items a user reads or
-changes inside it as items all the same, in blocks inside the area. Give the screen its
-own `width` and `height` (pixels) when it is not the size of its frame.
+changes inside it as items all the same, in blocks inside the area. A screen is drawn
+at the size its frame gives in the common UI design, or at the size usual for the kind of
+frame when the frame gives none. Give the screen its own `width` and `height` (pixels)
+only when it differs from its frame.
 
 **What starts an action** is not always a button. An action that is started by a key, a
 gesture, a controller, a voice command, a sensor, a timer or the opening of the screen

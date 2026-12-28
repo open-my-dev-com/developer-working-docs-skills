@@ -7,6 +7,10 @@ mock-ups of a product that is already built are drawn the way the product draws 
 What a screen is (its items, actions, messages and blocks) is not decided here. The renderer hands every part the
 values of the screen; a part decides only the markup around them.
 
+The components the plugin knows are those a form and a list are made of. A product made of other things lists them
+in `components.json` under a kind of its own, and draws each with a part of that name in `kit.html`. Without such a
+part the component is drawn as a box that carries its name, so a screen can place it before anybody drew it.
+
     {{name}}            a value, escaped
     {{{name}}}          markup the renderer made (another part, an icon, the number of an item); a value that is
                         not such markup is escaped all the same, so a part cannot let text of a screen through as HTML
@@ -19,6 +23,7 @@ Standard library only.
 from __future__ import annotations
 
 import html
+import json
 import re
 from pathlib import Path
 
@@ -71,6 +76,18 @@ PARTS: dict[str, tuple[str, ...]] = {
     "frame_bare": ("size", "body"),
     "frame_mobile": ("size", "brand", "nav", "body", "label", "icon", "current"),
 }
+# The components the plugin draws itself. Any other kind in components.json is a component of the project's own.
+COMPONENTS = ("button", "link", "field", "input", "select", "textarea", "checkbox", "radio", "table", "card", "tabs",
+              "alert", "toast", "badge", "modal", "pagination", "breadcrumb", "toolbar", "empty")
+# What a part of the project's own is given whatever the component is: the name of the component, the label and the
+# value of the item of the screen, its tone and whether it is read only. The rest is what the component says it takes.
+OWN_GIVEN = ("name", "label", "value", "tone", "disabled")
+# Drawn where a component of the project's own has no part yet.
+OWN_DEFAULT = ('<div class="ui-own{{#tone}} ui-own--{{tone}}{{/tone}}"><span class="ui-own-name">{{name}}</span>'
+               '{{#value}}<span class="ui-own-value">{{value}}</span>{{/value}}</div>')
+OWN_KIND = re.compile(r"^[a-z][a-z0-9_]{1,39}$")
+# What a screen design calls its items and blocks: a kind of the project's own takes none of these names.
+TAKEN = ("display", "password", "number", "date", "heading", "text", "form", "details", "actions", "area", "stage", "region")
 # What a part of the project must still hold, so that nothing of the screen can be left out by a template.
 NEEDS = {"button": ("mark",), "field": ("control", "mark", "label", "error"), "field_check": ("control", "mark"), "detail": ("control", "mark"),
          "joined": ("lead", "input"), "table": ("head", "rows", "cells", "html", "mark", "actions"), "card": ("body",), "modal": ("body",),
@@ -241,7 +258,7 @@ _TREES: dict[str, list] = {}
 
 def part(kit: dict, which: str, /, **values) -> Safe:
     """One part, filled with the values of the screen. The result is markup of the renderer."""
-    template = (kit or {}).get(which) or DEFAULT[which]
+    template = (kit or {}).get(which) or DEFAULT.get(which, OWN_DEFAULT)
     tree = _TREES.get(template)
     if tree is None:
         tree = _TREES[template] = _parse(template)
@@ -256,6 +273,44 @@ def names_in(template: str) -> set[str]:
     return {match.group(1) or match.group(3) for match in TOKEN.finditer(template)}
 
 
+def reserved(kind) -> bool:
+    """Whether a kind is a name the plugin uses already, so that a component of the project's own cannot have it."""
+    return kind in PARTS or kind in COMPONENTS or kind in TAKEN
+
+
+def own_components(source: Path) -> dict[str, dict]:
+    """The components a project defines itself: each entry of source/components.json whose kind the plugin does not
+    draw. Only entries with a usable kind are returned; the common UI design says what is wrong with the others."""
+    try:
+        listed = json.loads((Path(source) / "components.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    found = {}
+    for entry in listed if isinstance(listed, list) else []:
+        kind = entry.get("kind") if isinstance(entry, dict) else None
+        if isinstance(kind, str) and OWN_KIND.match(kind) and not reserved(kind) and kind not in found:
+            found[kind] = entry
+    return found
+
+
+def own_names(entry: dict) -> set[str]:
+    """Every name a part of this component may use: what each such part is given, what the component takes, and the
+    names inside the lists of its sample (the entries of a list are read by name)."""
+    names = set(OWN_GIVEN) | {str(name) for name in (entry.get("takes") if isinstance(entry.get("takes"), dict) else {})}
+    for value in (entry.get("sample") if isinstance(entry.get("sample"), dict) else {}).values():
+        for inner in value if isinstance(value, list) else []:
+            if isinstance(inner, dict):
+                names.update(str(name) for name in inner)
+    return names
+
+
+def own_values(entry: dict, given: dict | None) -> dict:
+    """What a component of the project's own is handed besides the label and the value: only what it says it takes,
+    so that nothing else of a screen reaches a part."""
+    takes = entry.get("takes") if isinstance(entry.get("takes"), dict) else {}
+    return {str(name): value for name, value in (given or {}).items() if name in takes and name not in OWN_GIVEN}
+
+
 def read(source: Path) -> tuple[dict, list[str]]:
     """The parts a project gives in source/kit.html, with what is wrong with them. A part that is wrong is left out,
     so the default draws in its place and the error says why."""
@@ -264,14 +319,16 @@ def read(source: Path) -> tuple[dict, list[str]]:
         return {}, []
     text = path.read_text(encoding="utf-8")
     kit, errors = {}, []
+    own = own_components(source)
     found = re.findall(r'<template\s+data-part="([^"]*)"\s*>(.*?)</template>', text, flags=re.S)
     if not found:
         errors.append('kit.html: holds one <template data-part="name">...</template> per part the project draws its own way; none was found')
     for name, body in found:
         body = body.strip()
         where = f"kit.html: part '{name}'"
-        if name not in PARTS:
-            errors.append(f"{where} is not a part. Parts: {', '.join(sorted(PARTS))}")
+        if name not in PARTS and name not in own:
+            errors.append(f"{where} is not a part. Parts: {', '.join(sorted(PARTS))}. A component of the project's own is listed in "
+                          "components.json under that kind first")
             continue
         if name in kit:
             errors.append(f"{where} is given twice")
@@ -287,10 +344,12 @@ def read(source: Path) -> tuple[dict, list[str]]:
             errors.append(f"{where}: {error}")
             continue
         used = names_in(body)
-        unknown = sorted(used - set(PARTS[name]))
+        given = PARTS[name] if name in PARTS else tuple(sorted(own_names(own[name])))
+        unknown = sorted(used - set(given))
         missing = sorted(set(NEEDS.get(name, ())) - used)
         if unknown:
-            errors.append(f"{where} uses {', '.join(unknown)}, which this part is not given. It is given: {', '.join(PARTS[name])}")
+            errors.append(f"{where} uses {', '.join(unknown)}, which this part is not given. It is given: {', '.join(given)}"
+                          + ("" if name in PARTS else ". What else the component takes is named under 'takes' in components.json"))
         elif missing:
             errors.append(f"{where} leaves out {', '.join(missing)}. Without it something of the screen would not be drawn")
         else:

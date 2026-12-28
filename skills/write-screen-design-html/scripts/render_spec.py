@@ -37,6 +37,8 @@ SCREEN_ID = re.compile(r"^SCR-[A-Z0-9]{2,4}-\d{3,}$")
 REQ_ID = re.compile(r"^REQ-[A-Z0-9]{2,4}-\d{3,}$")
 KEY = re.compile(r"^[a-z][a-z0-9_]*$")
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+# The kinds of item the plugin draws. A product made of other things lists them as components of its own in the common
+# UI design, and an item takes the kind of one of those (OWN_KINDS, read with the common UI design).
 ITEM_KINDS = ("display", "input", "password", "number", "date", "select", "textarea", "checkbox", "radio", "badge", "link")
 ACTION_STYLES = ("primary", "default", "danger", "quiet")
 MESSAGE_WHERE = ("field", "top", "toast", "dialog")
@@ -53,6 +55,16 @@ ITEM_NEEDS = {"input": "input", "password": "input", "number": "input", "date": 
               "textarea": "textarea", "checkbox": "checkbox", "radio": "radio", "badge": "badge", "link": "link"}
 IMAGES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp"}
 SIZES = {"app": (1280, 800), "plain": (1280, 800), "bare": (1280, 720), "mobile": (375, 760)}
+
+
+def surface(frame: dict, screen: dict) -> tuple[int, int]:
+    """The size a screen is drawn at: its own where it gives one, else the size its frame gives in the common UI design,
+    else the size usual for the kind of frame."""
+    width, height = SIZES.get(frame.get("kind"), SIZES["app"])
+    given = lambda value: isinstance(value, int) and not isinstance(value, bool) and value > 0
+    if given(frame.get("width")) and given(frame.get("height")):
+        width, height = frame["width"], frame["height"]
+    return int(screen.get("width") or width), int(screen.get("height") or height)
 BROWSERS = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "msedge", "microsoft-edge",
             "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
             "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
@@ -717,6 +729,8 @@ def load(root: Path) -> dict:
         parts, wrong = kit.read(base / "source")
         KIT.clear()
         KIT.update(parts)
+        OWN_KINDS.clear()
+        OWN_KINDS.update(kit.own_components(base / "source"))
         data["problems"] += [f"the common UI design: {text}. Correct it there and render the common UI design again" for text in wrong]
         data["components"] = {entry.get("kind") for entry in read_json(base / "source" / "components.json", []) or []
                               if isinstance(entry, dict)}
@@ -1238,8 +1252,22 @@ def validate(data: dict) -> tuple[list[str], list[str]]:
                 elif entry.get("status") in ("rejected", "withdrawn"):
                     errors.append(f"{place}: {ref} was {entry['status']}; take out what waited for it")
         for key, item in items.items():
-            if not item.get("label") or item.get("kind") not in ITEM_KINDS:
-                errors.append(f"{where} item {key}: needs 'label' and 'kind' ({', '.join(ITEM_KINDS)})")
+            if not item.get("label") or (item.get("kind") not in ITEM_KINDS and item.get("kind") not in OWN_KINDS):
+                errors.append(f"{where} item {key}: needs 'label' and 'kind' ({', '.join(ITEM_KINDS)}"
+                              + (f"; or a component of this project's own: {', '.join(sorted(OWN_KINDS))})" if OWN_KINDS else
+                                 "; or a component of the project's own, once the common UI design lists it in components.json)"))
+            elif item["kind"] in OWN_KINDS:
+                takes = OWN_KINDS[item["kind"]].get("takes") if isinstance(OWN_KINDS[item["kind"]].get("takes"), dict) else {}
+                given = item.get("with", {})
+                if item.get("io") not in ("in", "out", "both"):
+                    errors.append(f"{where} item {key}: '{item['kind']}' is a component of the project's own, so the item says in 'io' "
+                                  "whether the person gives it a value (in), only reads it (out) or both")
+                if not isinstance(given, dict) or any(name not in takes for name in given):
+                    errors.append(f"{where} item {key}: 'with' gives the component '{item['kind']}' what it takes"
+                                  + (f" ({', '.join(takes)})" if takes else " (it takes nothing besides the label and the value)")
+                                  + "; what a component takes is named in components.json of the common UI design")
+            elif "with" in item:
+                errors.append(f"{where} item {key}: 'with' is for an item whose kind is a component of the project's own")
             elif item["kind"] in ("select", "radio") and not item.get("options") and not item.get("options_from"):
                 errors.append(f"{where} item {key}: a {item['kind']} lists its 'options', or says in 'options_from' where they come from")
             if "lead" in item and not (isinstance(item["lead"], list) and item["lead"] and all(isinstance(text, str) and text for text in item["lead"])
@@ -1489,6 +1517,13 @@ def mark(kind: str, key) -> str:
 
 
 KIT: dict = {}     # the parts the project draws its own way (docs/design/ui/source/kit.html); empty: the default kit
+OWN_KINDS: dict = {}     # the components of the project's own, by kind (components.json of the common UI design)
+
+
+def kind_name(item: dict, labels: dict) -> str:
+    """What the kind of an item is called: the plugin's word, or the name the project gave a component of its own."""
+    kind = str(item.get("kind"))
+    return str(labels.get("kind_" + kind) or (OWN_KINDS.get(kind) or {}).get("name") or kind)
 S = kit.Safe
 
 
@@ -1499,6 +1534,10 @@ def icon(name) -> str:
 def control(item: dict, error: str = "", opened: bool = False) -> str:
     kind, sample = item.get("kind"), value_text(item)
     disabled = bool(item.get("readonly"))
+    if kind in OWN_KINDS:     # a component of the project's own: its part, or a box with its name while it has none
+        own = OWN_KINDS[kind]
+        return kit.part(KIT, kind, name=str(own.get("name") or kind), label=item.get("label") or "", value=sample, tone=item.get("tone") or "",
+                        disabled=disabled, **kit.own_values(own, item.get("with") if isinstance(item.get("with"), dict) else {}))
     if kind == "display":
         return kit.part(KIT, "display", value=sample)
     if kind == "badge":
@@ -1642,8 +1681,7 @@ def mock(data: dict, screen: dict, state: dict) -> str:
     """One screen in one state, inside its frame."""
     frame = data["frames"][screen["frame"]]
     kind = frame.get("kind")
-    width, height = SIZES.get(kind, SIZES["app"])
-    width, height = int(screen.get("width") or width), int(screen.get("height") or height)
+    width, height = surface(frame, screen)
     messages = {entry["key"]: entry for entry in screen.get("messages") or []}
     shown = over = ""
     for key in state.get("show") or []:
@@ -2024,7 +2062,7 @@ def render_screen(data: dict, screen: dict, labels: dict, images: dict[str, list
                 f'<tr><td class="center"><span class="mk">{marks["item:" + item["key"]]}</span></td>'
                 f'<td><b>{inline(item.get("label"))}</b>{need if item.get("required") else ""}<span class="sub"><code>{esc(item["key"])}</code></span>'
                 + (f'<span class="sub">{reqs_html(item)}</span>' if reqs_of(item) else "") + f'{asks_html(data, item, labels)}</td>'
-                f'<td>{html.escape(labels["kind_" + item["kind"]])}<span class="sub">{html.escape(labels["io_" + io])}{" · " + esc(size) if size else ""}</span></td>'
+                f'<td>{html.escape(kind_name(item, labels))}<span class="sub">{html.escape(labels["io_" + io])}{" · " + esc(size) if size else ""}</span></td>'
                 f'<td>{rules}</td>'
                 f'<td class="brk">{inline(item.get("source") or "")}'
                 + (f'<span class="sub">{esc(ref(item["from"].get("api")))} <code>{esc(item["from"].get("field"))}</code></span>' if isinstance(item.get("from"), dict) else "")
@@ -2312,7 +2350,7 @@ def render_screen_md(data: dict, screen: dict, labels: dict, images: dict) -> st
                 + ([f"{labels['editable']}: {item['editable']}"] if item.get("editable") else []) + ([str(item["note"])] if item.get("note") else []) \
                 + [f"`{entry.get('code')}` → {entry.get('label')}" for entry in item.get("values") or [] if isinstance(entry, dict)]
             source = "<br>".join(part for part in (str(item.get("source") or ""), f"{item['from'].get('api')} `{item['from'].get('field')}`" if isinstance(item.get("from"), dict) else "") if part)
-            rows.append([number, areas.get(item["key"]) or labels["area_main"], f"{item.get('label')} (`{item['key']}`)", labels["io_" + io], " ".join(part for part in (labels["kind_" + item["kind"]], size) if part), "●" if item.get("required") else "",
+            rows.append([number, areas.get(item["key"]) or labels["area_main"], f"{item.get('label')} (`{item['key']}`)", labels["io_" + io], " ".join(part for part in (kind_name(item, labels), size) if part), "●" if item.get("required") else "",
                          item.get("default") if item.get("default") is not None else "", join(rules), source, ", ".join(ref(req) for req in reqs_of(item))])
         out += [f"## {labels['items']}", ""] + table_md([labels["no"], labels["shows_area"], labels["item"], labels["io"], labels["kind"], labels["required"], labels["default"], labels["rules"], labels["data_source"], labels["requirements"]], rows)
     messages = {entry["key"]: entry for entry in screen.get("messages") or [] if isinstance(entry, dict) and entry.get("key")}
@@ -2459,8 +2497,7 @@ def write_mocks(data: dict, labels: dict, take_images: bool) -> dict[str, list[t
     for screen in data["screens"]:
         if designed(screen):
             continue
-        width, height = SIZES.get(data["frames"][screen["frame"]].get("kind"), SIZES["app"])
-        width, height = int(screen.get("width") or width), int(screen.get("height") or height)
+        width, height = surface(data["frames"][screen["frame"]], screen)
         folder = data["root"] / "screen" / screen["id"] / "mock"
         folder.mkdir(parents=True, exist_ok=True)
         versions = [(state, numbered) for state in states_of(screen, labels) for numbered in (False, True)]
@@ -2722,7 +2759,7 @@ def numbered(prefix: str, number: int, ids, least: int = 3) -> str:
 # chosen and what they hold is checked; under the keys of UNREAD_FREE everything is data of the author.
 # UNREAD_NOTES are fields the references give that no script reads: a note for whoever writes the document.
 UNREAD_MAPS = ("panels",)
-UNREAD_FREE = ("labels", "errors", "in", "nodes", "ids")
+UNREAD_FREE = ("labels", "errors", "in", "nodes", "ids", "with")
 UNREAD_NOTES = ()
 
 # --- fields that no script of this skill reads: the same lines in every render_spec.py (tools/unknown_fields_everywhere.py) ---
