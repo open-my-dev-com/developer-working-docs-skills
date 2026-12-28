@@ -1722,6 +1722,31 @@ NAV_MARK = "<!-- dev-docs:navigation -->"
 NAV_FOLD = 8
 NAV_TESTS = ("unit", "integration", "system", "acceptance")
 NAV_ORDER = ("plan", "requirements", "decisions", "rules", "design", "test", "meetings")
+# The main page of each kind of document: the skill that renders it, the label that names the kind there, and that
+# name in three languages for when the skill is not installed beside this one. An entry of the menu is the name of the
+# kind, the same in every project, and not the title somebody gave the document (tools/list_names.py keeps the names
+# here equal to the labels).
+NAV_KINDS = {
+    "plan/plan.html": ("write-project-plan-html", "document", {"en": "Project plan", "ko": "프로젝트 일정 계획", "ja": "プロジェクト計画"}),
+    "requirements/requirements.html": ("write-requirements-spec-html", "kind", {"en": "Requirements Specification", "ko": "요구사항 정의서", "ja": "要件定義書"}),
+    "decisions/decisions.html": ("track-decisions", "document", {"en": "Decisions needed", "ko": "결정 필요 사항", "ja": "決定が必要な事項"}),
+    "rules/rules.html": ("define-working-rules", "document_kind", {"en": "Working rules", "ko": "작업 규칙", "ja": "作業ルール"}),
+    "rules/coding/coding.html": ("define-coding-rules", "document_kind", {"en": "Coding rules", "ko": "코딩 규칙", "ja": "コーディングルール"}),
+    "processes/processes.html": ("write-business-process-html", "document", {"en": "Business Processes", "ko": "업무 프로세스 정의서", "ja": "業務プロセス定義書"}),
+    "design/architecture/architecture.html": ("write-system-architecture-html", "document", {"en": "System architecture design", "ko": "시스템 아키텍처 설계서", "ja": "システムアーキテクチャ設計書"}),
+    "design/database/database.html": ("write-database-design-html", "document", {"en": "Database Design", "ko": "데이터베이스 설계서", "ja": "データベース設計書"}),
+    "design/codes/codes.html": ("write-code-definitions-html", "document_kind", {"en": "Code definitions", "ko": "코드 정의서", "ja": "コード定義書"}),
+    "design/ui/ui.html": ("define-ui-design", "document", {"en": "Common UI design", "ko": "공통 UI 디자인", "ja": "共通UIデザイン"}),
+    "design/screens/screens.html": ("write-screen-design-html", "document", {"en": "Screen design", "ko": "화면 설계", "ja": "画面設計"}),
+    "design/api/api.html": ("write-api-design-html", "document", {"en": "API design", "ko": "API 설계", "ja": "API設計"}),
+    "design/modules/modules.html": ("write-module-design-html", "document_kind", {"en": "Module design", "ko": "모듈 설계", "ja": "モジュール設計"}),
+    "design/environment/environment.html": ("write-environment-design-html", "document", {"en": "Environment design", "ko": "환경 구축 설계", "ja": "環境構築設計"}),
+    "design/operation/operation.html": ("write-operation-scenario-html", "document", {"en": "Operation scenarios", "ko": "운영 시나리오", "ja": "運用シナリオ"}),
+    "test/acceptance/acceptance.html": ("write-acceptance-test-spec-html", "uat_index", {"en": "Acceptance test overview", "ko": "인수 테스트 전체 목록", "ja": "受入テスト全体一覧"}),
+}
+# The head of the menu while no name of the project is recorded: a word that names no project.
+NAV_HEAD = {"en": "Documents", "ko": "문서", "ja": "文書", "de": "Dokumente", "es": "Documentos", "fr": "Documents", "id": "Dokumen",
+            "it": "Documenti", "pt": "Documentos", "ru": "Документы", "vi": "Tài liệu", "zh": "文档", "zh-TW": "文件"}
 NAV_PAGE = """<!DOCTYPE html>
 <html lang="__LANG__">
 <head>
@@ -1916,15 +1941,93 @@ __LINKS__
 """
 
 
+def documents_lang(root: Path) -> str:
+    settings = load_json(root / "docs" / "devdocs.json")
+    return settings["lang"] if isinstance(settings, dict) and isinstance(settings.get("lang"), str) and settings["lang"] else "en"
+
+
+def kind_name(path: str, lang: str) -> str:
+    """The name of the kind of document whose main page this is, in the language of the documents. Empty for any other
+    page, and for a language neither the skill nor this script has the name in: such a page keeps its own title."""
+    found = NAV_KINDS.get(path)
+    if not found:
+        return ""
+    skill, key, names = found
+    for name in dict.fromkeys((lang, lang.split("-")[0])):
+        if not re.fullmatch(r"[A-Za-z]{2,3}(-[A-Za-z]{2,4})?", name):
+            continue
+        labels = load_json(Path(__file__).resolve().parents[2] / skill / "labels" / f"{name}.json")
+        if isinstance(labels, dict) and isinstance(labels.get(key), str) and labels[key].strip():
+            return labels[key].strip()
+    return names.get(lang) or names.get(lang.split("-")[0]) or ""
+
+
+def project_name(root: Path) -> str:
+    """The name of the project as the user gave it (docs/devdocs.json). Empty until somebody was asked."""
+    settings = load_json(root / "docs" / "devdocs.json")
+    project = settings.get("project") if isinstance(settings, dict) else None
+    name = project.get("name") if isinstance(project, dict) else None
+    return " ".join(name.split()) if isinstance(name, str) else ""
+
+
+def named_as(root: Path) -> tuple[dict[str, list[str]], dict[str, str]]:
+    """What the documents call the project. The title of a document is written for that document alone, so the name of
+    the project may stand in it in several wordings. Returns each wording with the documents that carry it, and the
+    title of each document. A wording is the title without the name of its kind, or what stands before a colon; a title
+    that is neither counts with a wording it begins with, and is left out when it begins with none: nothing is
+    guessed from it."""
+    lang = documents_lang(root)
+    titles, sure, rest = {}, {}, {}
+    for path, (_, _, names) in NAV_KINDS.items():
+        folder = path.rsplit("/", 1)[0]
+        data = load_json(root / "docs" / folder / "source" / "project.json")
+        title = " ".join(data["title"].split()) if isinstance(data, dict) and isinstance(data.get("title"), str) else ""
+        if not title:
+            continue
+        titles[folder] = title
+        kinds = sorted({kind_name(path, lang), *names.values()} - {""}, key=len, reverse=True)
+        cut = next((title[:-len(kind)] for kind in kinds if title.casefold().endswith(kind.casefold())), None)
+        if cut is None and ":" in title:
+            cut = title.rsplit(":", 1)[0]
+        if cut is None:
+            rest[folder] = title
+        elif cut.strip(" :-|/,"):
+            sure.setdefault(cut.strip(" :-|/,"), []).append(folder)
+    for folder, title in rest.items():
+        for wording in sorted(sure, key=len, reverse=True):
+            if title.casefold().startswith(wording.casefold()):
+                sure[wording].append(folder)
+                break
+    return sure, titles
+
+
+def project_unnamed(root: Path) -> str:
+    """What a session is told while no name of the project is recorded: the wordings the documents carry, to be shown
+    to the user. The script chooses none of them."""
+    if project_name(root) or not isinstance(load_json(root / "docs" / "devdocs.json"), dict):
+        return ""
+    wordings, _ = named_as(root)
+    shown = sorted(wordings.items(), key=lambda pair: (-len(pair[1]), pair[0]))[:4]
+    carried = ("The documents carry " + "; ".join(f'"{wording}" ({len(folders)})' for wording, folders in shown) + ". Show the user these and ask "
+               if shown else "Ask the user ")
+    return ("No name of the project is recorded, so the page that lists the documents (docs/index.html) has none at its head. " + carried
+            + "what the project is called. Do not choose a name yourself, and do not take the name of the folder or of the repository. "
+            f'Record the answer: python3 "{Path(__file__).resolve()}" project --set "NAME"')
+
+
 def nav_documents(root: Path) -> list[tuple[str, str, str, bool]]:
-    """(group, path below docs/, title, nested) for every rendered document: each HTML page that is not a mock-up."""
-    docs, found = root / "docs", []
+    """(group, path below docs/, name, nested) for every rendered document: each HTML page that is not a mock-up. The
+    main page of a document is named by its kind; every other page by the title it has (the number and name of a
+    screen, a test specification, an API)."""
+    docs, found, lang = root / "docs", [], documents_lang(root)
     for path in sorted(docs.rglob("*.html")) if docs.is_dir() else []:
         parts = path.relative_to(docs).parts
         if len(parts) < 2 or parts[0] in ("archive", "local") or "mock" in parts or "assets" in parts or "source" in parts:
             continue
-        match = re.search(r"<title[^>]*>(.*?)</title>", read(path)[:4000], re.S | re.I)
-        title = re.sub(r"\s+", " ", unescape(match.group(1))).strip() if match else ""
+        title = kind_name("/".join(parts), lang)
+        if not title:
+            match = re.search(r"<title[^>]*>(.*?)</title>", read(path)[:4000], re.S | re.I)
+            title = re.sub(r"\s+", " ", unescape(match.group(1))).strip() if match else ""
         found.append((parts[0], "/".join(parts), title or path.stem, len(parts) > 3))
     order = {name: number for number, name in enumerate(NAV_ORDER)}
     # The pages of a document (one screen, one test specification) stand right under their document, not after the last
@@ -1940,9 +2043,10 @@ def build_nav(root: Path) -> str:
     documents = nav_documents(root)
     if not documents:
         return ""
-    settings = load_json(root / "docs" / "devdocs.json")
-    project = load_json(root / "docs" / "requirements" / "source" / "project.json")
-    name = (project.get("name") or project.get("title") or "") if isinstance(project, dict) else ""
+    lang = documents_lang(root)
+    # The head is the name the user gave the project. Until they were asked it names no project: the title of one
+    # document and the name of the folder are both somebody's guess.
+    name = project_name(root) or NAV_HEAD.get(lang) or NAV_HEAD.get(lang.split("-")[0]) or NAV_HEAD["en"]
     links, group, fold = [], None, None
 
     def close() -> None:
@@ -1971,9 +2075,8 @@ def build_nav(root: Path) -> str:
         else:
             links.append(link)
     close()
-    lang = settings.get("lang") if isinstance(settings, dict) and isinstance(settings.get("lang"), str) else "en"
     return (NAV_PAGE.replace("__MARK__", NAV_MARK).replace("__LANG__", escape(lang, quote=True))
-            .replace("__TITLE__", escape(str(name) or root.name)).replace("__LINKS__", "\n".join(links)))
+            .replace("__TITLE__", escape(name)).replace("__LINKS__", "\n".join(links)))
 
 
 def write_nav(root: Path) -> bool:
@@ -2561,6 +2664,8 @@ def cmd_index(args: argparse.Namespace) -> int:
         sys.exit(f"no working documents found under {root / 'docs'}")
     changed = write_index(root)
     print(f"{'wrote' if changed else 'up to date'}: {INDEX.as_posix()}")
+    if project_unnamed(root):
+        print(project_unnamed(root))
     return 0
 
 
@@ -2879,6 +2984,48 @@ def cmd_seen(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_project(args: argparse.Namespace) -> int:
+    """The name of the project: what is recorded, what the documents carry, and recording what the user said."""
+    root = Path(args.root).resolve()
+    path = root / "docs" / "devdocs.json"
+    settings = load_json(path)
+    if not isinstance(settings, dict):
+        sys.exit(f"{path} is missing: the project is not set up for the working documents yet (the init-dev-docs skill)")
+    if args.set is not None:
+        name = " ".join(args.set.split())
+        if not name:
+            sys.exit("the name of the project is empty. Ask the user what the project is called, and record that")
+        settings["project"] = {"name": name, "on": f"{datetime.now():%Y-%m-%d}", **({"by": person(root)} if person(root) else {})}
+        path.write_text(json.dumps(settings, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if has_documents(root):
+            write_index(root)
+        print(f"the project is called: {name} (recorded in docs/devdocs.json; docs/index.html carries it at its head)")
+    name = project_name(root)
+    wordings, titles = named_as(root)
+    if not name:
+        print("no name of the project is recorded.")
+        for wording, folders in sorted(wordings.items(), key=lambda pair: (-len(pair[1]), pair[0])):
+            print(f'  "{wording}"  {len(folders)} document(s): {", ".join(folders)}')
+        print(("The documents carry the wordings above. Show the user these and ask " if wordings else "Ask the user ")
+              + "what the project is called. Do not choose a name yourself, and do not take the name of the folder or of the repository. "
+              'Record the answer with: project --set "NAME"')
+        return 0
+    if args.set is None:
+        recorded = settings.get("project") or {}
+        print(f"the project is called: {name}" + (f" (recorded on {recorded.get('on')}" + (f" by {recorded.get('by')}" if recorded.get("by") else "") + ")"
+                                                  if recorded.get("on") else ""))
+    other = {wording: folders for wording, folders in wordings.items()
+             if name.casefold() not in wording.casefold() and wording.casefold() not in name.casefold()}
+    if other:
+        print("These documents carry another name of the project in their title:")
+        for wording, folders in sorted(other.items()):
+            for folder in folders:
+                print(f'  docs/{folder}  "{titles[folder]}"')
+        print("Tell the user. A title may be meant as it is: change one only on the user's word, in 'title' of source/project.json of that "
+              "document, and render the document again.")
+    return 0
+
+
 def find_root(starts: list[str | None]) -> Path | None:
     for start in starts:
         if not start:
@@ -2958,6 +3105,7 @@ def run_hook(part: str = "index") -> int:
                         "\nNo name is known for the person working in this session. Before you write an entry that names a person, ask "
                         "them once which name to record under (the name their colleagues know them by) and keep it: python3 "
                         f"\"{Path(__file__).resolve()}\" who --set \"NAME\". Do not write a role (developer, user) or a tool in its place.")
+                     + (f"\n{project_unnamed(root)}" if project_unnamed(root) else "")
                      + (f"\n{skills_updated(root)}" if skills_updated(root) else "")
                      + (f"\n{answers_waiting(root)}" if answers_waiting(root) else "")
                      + (f"\n{work_unfinished(root)}" if work_unfinished(root) else "")
@@ -3009,6 +3157,10 @@ def main() -> int:
     who.add_argument("--unset", action="store_true", help="forget the name given on this computer; the one git has is used again")
     who.add_argument("--root", default=".")
     who.set_defaults(run=cmd_who)
+    project = commands.add_parser("project", help="the name of the project at the head of docs/index.html: what is recorded and what the documents carry")
+    project.add_argument("--set", metavar="NAME", help="the name the user gave when asked what the project is called, kept in docs/devdocs.json")
+    project.add_argument("--root", default=".")
+    project.set_defaults(run=cmd_project)
     work = commands.add_parser("work", help="the steps of a job, kept in a file so that a session that stops leaves them behind")
     work.add_argument("action", choices=("start", "add", "done", "note", "close", "list"))
     work.add_argument("name", nargs="?", help="a short name of the job, such as screens-of-orders")

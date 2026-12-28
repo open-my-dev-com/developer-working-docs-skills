@@ -1,4 +1,4 @@
-# Online shop renewal
+# Online shop: business processes
 
 Business Processes · [HTML](processes.html)
 

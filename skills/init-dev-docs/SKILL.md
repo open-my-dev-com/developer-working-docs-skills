@@ -85,6 +85,20 @@ promised to whom.
 Write the heading and the labels in the language of the file. Keep out anything that
 should not be read by everyone with access to the repository (pay, contract price).
 
+### The name of the project
+
+The page that lists the documents (`docs/index.html`) carries the name of the project at its
+head. Ask the user what the project is called and record the answer, once the setup has
+written `docs/devdocs.json`:
+
+```bash
+python3 <find-dev-docs skill dir>/scripts/devdocs.py project --set "NAME"
+```
+
+Do not take the name of the folder or of the repository, and do not take one from a file
+without asking: either may be a working title. A user who has no name yet leaves it open;
+the head then names no project, and the session start asks again.
+
 ## 2. Survey
 
 **A new project with nothing in it yet needs no survey.** Say so and go on to the plan.

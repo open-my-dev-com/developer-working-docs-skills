@@ -1,4 +1,4 @@
--- Online shop renewal
+-- Online shop: database design
 -- PostgreSQL 17
 -- Generated from docs/design/database/source. Do not edit; change the source and render again.
 

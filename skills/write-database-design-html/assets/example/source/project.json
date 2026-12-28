@@ -1,7 +1,7 @@
 {
   "decisions_root": "decisions",
   "lang": "en",
-  "title": "Online shop renewal",
+  "title": "Online shop: database design",
   "summary": "Data the renewed online shop keeps about members, their orders and what was ordered.",
   "requirements_root": "docs/requirements",
   "stages": {
