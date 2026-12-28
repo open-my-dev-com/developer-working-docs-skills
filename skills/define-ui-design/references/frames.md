@@ -40,6 +40,31 @@ px, together:
   the project's sample and one or two components a frame of its kind usually holds, of
   those the project lists. Nothing the project does not list is drawn.
 
+A product is often shown on surfaces that are read and operated differently: one at a
+desk, one held in a hand, one on a wall across the room, one a few centimetres wide. The
+colours, the typeface and the components are the product's and stay the same on all of
+them. What differs is given by the frame:
+
+```json
+{ "key": "display", "kind": "bare", "name": "Counter display", "use": "The display above the pick-up counter.",
+  "width": 1920, "height": 1080, "scroll": false, "font": { "size": 40 }, "shape": { "space": 10 } }
+```
+
+- `font`: `{ "size": px }`, the size of body text on this surface. Every size of type in the
+  frame follows from it, as it does from `font.size` of `tokens.json` elsewhere.
+- `shape`: what differs on this surface, in px: `radius`, `space`, `nav_width`,
+  `header_height`, `control_height`. A frame that gives its own size of type and not these
+  heights and widths has them follow its type.
+- `scroll`: `false` for a surface that shows only what fits and cannot be scrolled (a
+  display, a panel of a device). Needs `width` and `height`. The mock-up of a screen in
+  such a frame is cut at that height, as the product would cut it, and the screen design
+  warns when a screen holds more than fits.
+
+Give these only where the surface differs from the product's usual one, and take each
+value from `shown_on` (how far it is read from, how it is operated); do not guess. A frame
+that gives none of them is drawn with `tokens.json` as it is. The guide draws a frame
+with a size whole, made smaller to fit the page, so that its proportions are seen.
+
 An `app` frame can be shaped like the product it is for:
 
 ```json

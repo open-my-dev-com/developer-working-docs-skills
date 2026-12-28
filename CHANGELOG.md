@@ -24,6 +24,19 @@ receive a change when the version changes.
   limits of the tokens are wide enough for a display read from across a room and for a small panel (body text 6 to
   96 px, where it was 12 to 20), and still refuse a slip of the hand. `tools/ui_of_the_project.py` checks all of
   this with a display that nobody operates. (#28)
+- A product that is shown on surfaces that differ gives each frame the type and shape of its surface. There was one
+  size of type for the whole product, so a desk screen and a display read from across a room could not be in the
+  same design. A frame takes `font.size` and the values of `shape` that differ; colours, typeface and components
+  stay the product's. The style sheet carries the rules of a frame under the class of that frame, each right after
+  the rule of the product it stands for and weighing the same, and the mock-ups of the screens in the frame are
+  drawn with them. `"scroll": false` says that a surface shows only what fits: the mock-up is cut at its height and
+  the screen design warns when a screen holds more. (#28)
+- Found by drawing one product on five surfaces and looking at the pictures: the guide cut the picture of a frame
+  larger than the page and now draws it whole, made smaller; a dialog and a toast kept the width of a desk screen
+  however large the type and now follow it; a `details` block takes `"labels": false` for items that name
+  themselves; a stage that is all a frame without menus holds reaches the edges of the surface; the gaps of a stage
+  and an area follow `shape.space`; and the number of an item in a mock-up grows with the type around it, where it
+  could not be read on a large surface. (#28)
 
 ## 1.1.4
 

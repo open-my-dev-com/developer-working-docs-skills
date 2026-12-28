@@ -199,6 +199,9 @@ def cmd_brief(args) -> int:
             for entry in data["components"] if isinstance(entry, dict)] + [""]
     if data["frames"]:
         out += ["## Frames", ""] + [f"- `{frame.get('key')}` ({frame.get('kind')}" + (f", {frame['width']} x {frame['height']} px" if frame.get("width") and frame.get("height") else "")
+                                    + (", does not scroll" if frame.get("scroll") is False else "")
+                                    + "".join(f", {part}.{name} {value} px" for part in ("font", "shape") if isinstance(frame.get(part), dict)
+                                              for name, value in frame[part].items())
                                     + f"): {frame.get('name')}"
                                     + (f"; menu: {', '.join(menu_labels(frame['nav']))}" if frame.get("nav") else "") for frame in data["frames"] if isinstance(frame, dict)] + [""]
     shared = {str(entry.get("key")): entry for entry in data["project"].get("messages") or [] if isinstance(entry, dict)}

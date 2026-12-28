@@ -34,6 +34,9 @@
     ],
     "width": 375,
     "height": 760,
+    "shape": {
+      "control_height": 44
+    },
     "sample": {
       "title": "Order A-2026-0012",
       "components": [

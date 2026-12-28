@@ -84,4 +84,4 @@ WCAG 2 asks at least 4.5:1 of body text.
 
 - `admin` Admin site: Every screen staff use.
 - `entry` Entry: Sign-up, login and other single-form screens.
-- `shop_mobile` Shop, mobile (375 x 760 px): What members see on a phone.
+- `shop_mobile` Shop, mobile (375 x 760 px, shape.control_height 44px): What members see on a phone.

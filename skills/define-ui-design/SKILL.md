@@ -46,6 +46,7 @@ design follows from the answers:
 | What it is shown on and how large that is: one surface or several, a size that is fixed or one that varies | The frames and their size (`references/frames.md`) |
 | From how far it is read, and in what light | The size of type, and how much contrast is enough (`references/tokens.md`) |
 | How a person operates it: with what, how precisely, or not at all | The height of what is pressed, and which components the product has at all |
+| Whether the surfaces differ in any of this | Whether a frame gives type and shape of its own, and whether it scrolls (`references/frames.md`) |
 | What its screens are made of | Whether the built-in components are enough or the project names its own (`references/components.md`) |
 
 Record the answers in `shown_on` of `project.json`, one entry per surface, in the user's

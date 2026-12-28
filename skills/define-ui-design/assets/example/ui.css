@@ -20,6 +20,9 @@
 .ui-button{display:inline-flex; align-items:center; justify-content:center; gap:var(--ui-space); min-height:38px;
   padding:0 calc(var(--ui-space)*4); border:1px solid var(--ui-border); border-radius:var(--ui-radius); background:var(--ui-surface);
   color:var(--ui-text); font:inherit; font-weight:600; cursor:pointer; white-space:nowrap}
+:where(.ui-on-shop_mobile) .ui-button{display:inline-flex; align-items:center; justify-content:center; gap:var(--ui-space); min-height:44px;
+  padding:0 calc(var(--ui-space)*4); border:1px solid var(--ui-border); border-radius:var(--ui-radius); background:var(--ui-surface);
+  color:var(--ui-text); font:inherit; font-weight:600; cursor:pointer; white-space:nowrap}
 .ui-button--primary{background:var(--ui-primary); border-color:var(--ui-primary); color:var(--ui-on-primary)}
 .ui-button--primary:hover{background:var(--ui-primary-hover)}
 .ui-button--danger{background:var(--ui-danger); border-color:var(--ui-danger); color:#fff}
@@ -27,10 +30,12 @@
 .ui-button[disabled],.ui-button.is-disabled{opacity:.45; cursor:not-allowed}
 .ui-link{color:var(--ui-primary); text-decoration:underline; text-underline-offset:2px}
 .ui-field{display:flex; flex-direction:column; gap:var(--ui-space)}
-.ui-label{font-weight:600} .ui-label .ui-required{color:var(--ui-danger); margin-left:2px}
+.ui-label{font-weight:600} .ui-label:empty{display:none} .ui-label .ui-required{color:var(--ui-danger); margin-left:2px}
 .ui-help{color:var(--ui-muted); font-size:13px}
 .ui-error{color:var(--ui-danger); font-size:13px}
 .ui-input,.ui-select,.ui-textarea{width:100%; min-height:38px; padding:0 calc(var(--ui-space)*3);
+  border:1px solid var(--ui-border); border-radius:var(--ui-radius); background:var(--ui-surface); color:var(--ui-text); font:inherit}
+:where(.ui-on-shop_mobile) .ui-input,:where(.ui-on-shop_mobile) .ui-select,:where(.ui-on-shop_mobile) .ui-textarea{width:100%; min-height:44px; padding:0 calc(var(--ui-space)*3);
   border:1px solid var(--ui-border); border-radius:var(--ui-radius); background:var(--ui-surface); color:var(--ui-text); font:inherit}
 .ui-textarea{padding:calc(var(--ui-space)*2) calc(var(--ui-space)*3); min-height:90px; resize:vertical}
 .ui-input::placeholder,.ui-textarea::placeholder{color:var(--ui-muted); opacity:.8}

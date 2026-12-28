@@ -34,6 +34,14 @@ project that stops in between still is.
 - **The size of a frame.** Changed: a frame of the common UI design may give `width` and `height`. Find: frames
   whose screens all give the same `width` and `height`. Do: with the user's word, move the size to the frame and
   take it off the screens; the mock-ups stay the same.
+- **Surfaces that differ.** Changed: a frame of the common UI design may give `font` (`size`), `shape` and
+  `"scroll": false` for its own surface. Find: `shown_on` with more than one surface, read from different
+  distances or operated differently, while every frame is drawn with the same type. Do: show the user the mock-up
+  of one screen per surface and ask whether the type and the controls fit that surface; write what they decide on
+  the frame (`references/frames.md` of the common UI design) and render both documents. Where the render then warns
+  that a screen holds more than a surface that does not scroll, tell the user; what leaves the screen is theirs to
+  decide. Nothing changes for a project that gives none of these, except that the gaps of a stage and an area
+  follow `shape.space` where it is not 4.
 
 ## 1.1.4
 

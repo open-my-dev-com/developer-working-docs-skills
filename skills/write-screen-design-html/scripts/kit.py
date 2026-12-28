@@ -357,6 +357,13 @@ def read(source: Path) -> tuple[dict, list[str]]:
     return kit, errors
 
 
+def frame_class(spec: dict) -> str:
+    """The class around a frame that has type or shape of its own: the style sheet carries the sizes of that surface
+    under it. Empty for a frame that is drawn with the sizes of the product."""
+    own = any(isinstance(spec.get(name), dict) and spec[name] for name in ("font", "shape"))
+    return f"ui-on-{spec.get('key')}" if own and re.match(r"^[a-z][a-z0-9_]*$", str(spec.get("key") or "")) else ""
+
+
 def nav_entries(frame: dict) -> list[dict]:
     """The menu of a frame, flat: every entry as {'label', 'icon', 'group'}. An entry of the source is a text, an object
     with 'label' and 'icon', or a group ({'group': name, 'items': [entries]})."""
